@@ -15,7 +15,7 @@ var head:Node3D
 var print_key:=""
 var pivot_up:=.082
 
-func build_likeness(index:int)->void:
+func photo_material(index:int)->void:
 	person=index
 	face_mat=ShaderMaterial.new()
 	face_mat.shader=SKIN_SHADER
@@ -25,6 +25,12 @@ func build_likeness(index:int)->void:
 	print_key="family37_"+str(get_instance_id())
 	lib.cache[print_key]=face_mat
 	eyes_center=(EYES[person][0]+EYES[person][1])*.5
+	if not lib.cache.has(HAIR_KEY):
+		var shade:=ShaderMaterial.new()
+		shade.shader=LOCKS
+		lib.cache[HAIR_KEY]=shade
+
+func build_likeness()->void:
 	push(Vector3(.0,pivot_up,.024))
 	cranium()
 	scalp()
@@ -204,10 +210,6 @@ func hair_patch(rows:Array[PackedVector3Array],tint:Color,span:float,flip:=false
 func scalp()->void:
 	var mother:=person==0
 	var dye:=Color("241b19") if person!=1 else Color("2d201d")
-	if not lib.cache.has(HAIR_KEY):
-		var shade:=ShaderMaterial.new()
-		shade.shader=LOCKS
-		lib.cache[HAIR_KEY]=shade
 	var rows:Array[PackedVector3Array]=[]
 	for j in 19:
 		var sweep:=PackedVector3Array()

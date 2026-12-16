@@ -2,6 +2,7 @@ extends "res://scripts/film37/vault_racks.gd"
 ## The hidden store. Brass tracks lead across the mobile stacks. The far wall
 ## is impenetrable even when the door is an available interaction.
 const FloorPlan=preload("res://scripts/film37/floorplan.gd")
+const Mounts=preload("res://scripts/film37/mount.gd")
 const ROOT=Vector3(-31.,.0,-24.)
 const BOUNDS=Rect2(-7.52,-9.286,15.04,17.893)
 const START=Vector3(.184,.017,7.673)
@@ -45,7 +46,8 @@ func generate_part(library,quality:int)->void:
 			lib.plain("sodium",Color("ebaf5f"),.0,.198,2.648)
 			lib.plain("green_lens",Color("77df82"),.0,.236,2.381)
 			lib.plain("reserve",Color("076359"),.0,.553,.417)
-			enclosure()
+			if Mounts.use_model(self,"cold"):chunk=13
+			else:enclosure()
 		1:aisles()
 		10:telephone()
 		11:camera_dock()

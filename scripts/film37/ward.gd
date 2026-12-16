@@ -16,8 +16,9 @@ var sweep:=.0
 var quality:=2
 var lost:Node3D
 var scare_done:=false
+const Mounts=preload("res://scripts/film37/mount.gd")
 
-func build_ward(library,detail:int)->void:
+func scenery(library)->void:
 	name="No3Ward"
 	position=ROOT
 	start(library)
@@ -26,9 +27,13 @@ func build_ward(library,detail:int)->void:
 	lib.plain("clinic",Color("6ed7b6"),.0,.34,1.713)
 	lib.plain("window37",Color("376580"),.0,.64,.432)
 	lib.plain("bedlamp",Color("e6ae6c"),.0,.51,1.63)
+	if Mounts.use_model(self,"ward"):return
 	hall()
 	room_three()
 	nurse_desk()
+
+func build_ward(library,detail:int)->void:
+	scenery(library)
 	quality_lamps(detail)
 	lost=preload("res://scripts/figure.gd").new()
 	add_child(lost)

@@ -213,3 +213,7 @@ func current_room()->void:
 
 func cover_camera()->void:
 	if not roll.title_camera():super.cover_camera()
+
+func leave(exit_code:=0)->void:
+	Roll.Flat.Mounts.drain()
+	super.leave(exit_code)

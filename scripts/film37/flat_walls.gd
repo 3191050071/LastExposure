@@ -39,10 +39,12 @@ func shader_for(label:String,shader:Shader)->ShaderMaterial:
 	material_keys.append(label)
 	return fx
 
-func foundation()->void:
+func bind_surfaces()->void:
 	lining=shader_for("brocade",preload("res://shaders/brocade.gdshader"))
 	city=shader_for("horizon",preload("res://shaders/pool_window.gdshader"))
 	tv=shader_for("paper_boat",preload("res://shaders/paper_boat.gdshader"))
+
+func foundation()->void:
 	begin("UnderFloor")
 	brick("planks",.0,-.092,.02,14.986,.18,13.728,Color("c08559"))
 	brick("tile",-3.912,-.058,-4.16,6.989,.118,5.218,Color("d1c7ad"))

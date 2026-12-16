@@ -8,6 +8,7 @@ const BONE=[.292,.239,.318]
 const REACH=[.249,.218,.269]
 const PAINTS=[Color("a54028"),Color("dbb76c"),Color("387a67")]
 const TROUSERS=Color("434442")
+const Mounts=preload("res://scripts/film37/mount.gd")
 var arms:Array[Node3D]=[]
 var elbows:Array[Node3D]=[]
 var hands:Array[Node3D]=[]
@@ -25,20 +26,34 @@ func create_person(library,n:int)->void:
 	shoulder=SHOULDER_HEIGHT[n]
 	width=W[n]
 	rng.seed=812+n*73
+	photo_material(n)
+	if Mounts.use_model(self,("home" if domestic else "studio")+str(n),face_mat):
+		reconnect()
+	else:
+		sculpt(n)
+	lib.cache.erase(print_key)
+	if domestic:pose(.0,global_position+Z+Y*1.5,.0,.0)
+
+func reconnect()->void:
+	chest=groups.Shirt
+	head=groups.Head
+	for k in 2:
+		arms.append(groups["Upper"+str(k)])
+		elbows.append(groups["Lower"+str(k)])
+		hands.append(groups["Hand"+str(k)])
+
+func sculpt(n:int)->void:
 	begin("Lap")
 	legs()
 	finish()
 	chest=begin("Shirt",Y*SEAT[n])
 	garment()
 	head=begin("Head",Y*(shoulder-SEAT[n]+.105*width))
-	build_likeness(n)
+	build_likeness()
 	finish()
 	finish()
-	lib.cache.erase(print_key)
 	for i in 2:arm(i)
-	if domestic:
-		if n==2:newspaper()
-		pose(.0,global_position+Z+Y*1.5,.0,.0)
+	if domestic and n==2:newspaper()
 
 # A seam follows the shirt's own surface, including its creases and taper.
 func stitch(rows:Array[PackedVector3Array],side:float,row:float,lift:=.002)->Vector3:

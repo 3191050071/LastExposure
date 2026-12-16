@@ -1,6 +1,7 @@
 extends "res://scripts/film37/sitting_room.gd"
 
 const FloorPlan=preload("res://scripts/film37/floorplan.gd")
+const Mounts=preload("res://scripts/film37/mount.gd")
 const Person=preload("res://scripts/film37/relative.gd")
 const CURTAIN=["tv","bowl","letters","news","fish"]
 var plan=FloorPlan.new()
@@ -29,7 +30,9 @@ func generate_part(library,quality:int)->void:
 			name="Home1996"
 			batch_depth=true
 			start(library)
-			foundation()
+			bind_surfaces()
+			if Mounts.use_model(self,"home"):chunk=8
+			else:foundation()
 		1:back_rooms()
 		2:three_doors()
 		3:dining()

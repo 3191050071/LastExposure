@@ -32,6 +32,7 @@ try {
     }
     Test-LastExposureScene 'storage' '^STORAGE .+ 0 failures'
     Test-LastExposureScene 'workshop' '^WORKSHOP .+ 0 failures'
+    Test-LastExposureScene 'cast_check' '^CAST_CHECK .+ 0 failures'
     Test-LastExposureScene 'reel_run' '^FIRST_REEL .+ 0 failures'
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'

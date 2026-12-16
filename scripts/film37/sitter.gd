@@ -9,6 +9,14 @@ var shoes:Array[Node3D]=[]
 var hip_y:=.0
 var hem:Node3D
 
+func reconnect()->void:
+	super.reconnect()
+	hem=groups.Hem
+	for i in 2:
+		thighs.append(groups["Thigh"+str(i)])
+		shins.append(groups["Shin"+str(i)])
+		shoes.append(groups["Shoe"+str(i)])
+
 func dress(library,index:int)->void:
 	domestic=false
 	create_person(library,index)
