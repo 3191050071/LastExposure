@@ -36,6 +36,8 @@ try {
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures' @('silent','assist','reduced') '_silent'
+    Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures'
+    Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures' @('other','silent','assist','reduced') '_other'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures' @('flash','assist','reduced') '_flash'
     Test-LastExposureScene 'itinerary' '^ITINERARY .+ 0 failures'

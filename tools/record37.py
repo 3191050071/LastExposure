@@ -21,7 +21,7 @@ def speech():
         a, sr = sf.read(RAW / (name + ".wav"), dtype="float32")
         samples = np.flatnonzero(abs(a) > .005)
         a = sig.resample_poly(a[max(0, samples[0] - int(sr*.04)):samples[-1]+int(sr*.1)], SR, sr)
-        ratio = {"self": .966, "mother": 1.039, "phone": .978, "dad": .912,
+        ratio = {"self": .966, "little": 1.178, "mother": 1.039, "phone": .978, "dad": .912,
                  "hospital": 1.016, "copy": .981, "close": .915}[role]
         t = time(len(a)/SR)
         speed = ratio * (1 + .009*sine(1.18, t) + .011*sine(.32, t, 1.74))

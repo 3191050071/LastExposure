@@ -52,6 +52,9 @@ func walk(x:float,z:float,run:=false,exact:=true)->void:
 	if r.in_vault():
 		to+=r.Vault.ROOT
 		path=r.cold_store.plan.path(g.player.position,to)
+	elif r.in_flat():
+		to+=r.Flat.ROOT
+		path=r.apartment.plan.path(g.player.position,to)
 	elif g.street.active or r.in_hospital():path=PackedVector3Array([to])
 	else:path=g.room.nav.path(g.player.position,to)
 	if path.is_empty():
@@ -286,12 +289,79 @@ func act_store()->void:
 	key(KEY_ESCAPE)
 	await elapsed(.514)
 	verify(r.stage=="passage37","Leave the store")
-	if r.stage=="passage37":await walk(16.871,-3.611)
+	if r.stage=="passage37":await act_four()
+
+func take_experiment(id:String,x:float,z:float)->void:
+	await visit(id,x,z)
+	if interrupted:return
+	await elapsed(.91)
+	key(KEY_Q)
+	await elapsed(1.126)
+	key(KEY_E)
+	verify(r.journal.has(id),"Photograph "+id)
+	if not r.journal.has(id):interrupted=true
+
+func act_four()->void:
+	await visit("home",16.871,-3.611)
+	key(KEY_ESCAPE)
+	if interrupted or not r.in_flat():return
+	await visit("tap",-2.49,-5.213)
+	key(KEY_ESCAPE)
+	await visit("flat_room",2.347,-.258)
+	key(KEY_ESCAPE)
+	await elapsed(.748)
+	await visit("little",3.098,-3.348)
+	key(KEY_ESCAPE)
+	if interrupted:return
+	if "flash" in options:
+		await take_experiment("tv",2.597,1.32)
+		await take_experiment("news",2.521,1.603)
+	else:
+		await take_experiment("fish",-2.748,3.291)
+		await take_experiment("bowl",-4.475,-2.121)
+	if interrupted:return
+	await elapsed(2.414)
+	key(KEY_ESCAPE)
+	verify(r.stage=="seat37","Reach table")
+	await visit("mounted",-1.924,2.784)
+	await visit("framed",5.842,1.631,true)
+	key(KEY_ESCAPE)
+	verify(r.work=="rhythm","Reach frame before shutter")
+	if interrupted or r.work!="rhythm":return
+	key(KEY_SPACE)
+	await elapsed(5.4)
+	keys([KEY_E,KEY_SPACE])
+	await elapsed(5.4)
+	keys([KEY_D,KEY_E,KEY_ESCAPE,KEY_ESCAPE])
+	verify(r.stage=="escape37","Identify father")
+	if interrupted or r.stage!="escape37":return
+	await walk(4.873,5.243)
+	await look(r.point("exit37_2").pos)
+	key(KEY_Q)
+	await elapsed(.91)
+	key(KEY_Q)
+	await elapsed(.431)
+	key(KEY_E)
+	verify(r.stage=="corridor37" and g.entity.active(),"Through the mirror")
+	if r.stage!="corridor37":return
+	chases+=1
+	await elapsed(.56)
+	if "flash" in options:
+		await look(g.entity.main.global_position+Vector3.UP*1.364)
+		key(KEY_E)
+		verify(g.entity.stun>1. and g.cooldown>0.,"Flash during final chase")
+	await walk(g.RED_LIGHT.x,g.RED_LIGHT.z,true,false)
+	verify(r.stage=="film37" and not g.entity.active(),"Back under the red light")
+	if r.stage!="film37":interrupted=true
+	if g.mode=="dialogue":key(KEY_ESCAPE)
 
 func go()->void:
 	await setup_game()
 	started=g.elapsed
-	if "cold" in options:
+	if "flat" in options:
+		r.start("passage37")
+		await act_four()
+	elif "cold" in options:
 		r.start("glass37")
 		await act_store()
 	else:await route()

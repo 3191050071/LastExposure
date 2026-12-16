@@ -1,8 +1,8 @@
 extends "res://scripts/game.gd"
 ## The original campaign uses its own chapter and interaction tables.
 ## Only route actions to the new roll while it owns the scene.
-const Roll=preload("res://scripts/film37/vault.gd")
-const Frame=preload("res://scripts/film37/vault_ui.gd")
+const Roll=preload("res://scripts/film37/flat.gd")
+const Frame=preload("res://scripts/film37/flat_ui.gd")
 var roll=Roll.new()
 var release_id:=0
 
@@ -151,11 +151,14 @@ func _input(event:InputEvent)->void:
 		roll.plate.drag(ui.point(event.position))
 
 func key_event(event:InputEventKey)->void:
+	if event.pressed and not event.echo and mode=="work" and roll.work=="rhythm" and event.keycode==KEY_SPACE:
+		roll.action("tap3")
+		return
 	if event.pressed and mode=="work" and roll.work=="book" and event.keycode in [KEY_M,KEY_TAB] and not event.echo:
 		if event.keycode==KEY_M and roll.section!=3:roll.action("tab37_3")
 		else:back()
 		return
-	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels"]:
+	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)

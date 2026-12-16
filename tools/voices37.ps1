@@ -15,6 +15,7 @@ try {
         $voice = switch ($parts[2]) {
             'dad' {'Kangkang'}
             'self' {'Yaoyao'}
+            'little' {'Yaoyao'}
             'hospital' {'Yaoyao'}
             default {'Huihui'}
         }

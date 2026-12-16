@@ -1,0 +1,168 @@
+extends "res://tests/second_reel.gd"
+## Deliberately fail both the timer and the identification. Compare two routes.
+var root37:Vector3
+
+func go()->void:
+	await setup_game()
+	r.start("passage37")
+	await physics_frame
+	use("home",Vector3(16.871,.015,-3.611))
+	verify(r.in_flat(),"Open the door")
+	if not r.in_flat():finish();return
+	await physics_frame
+	root37=r.Flat.ROOT
+	tick(.84)
+	await photo("supper37")
+	skip_dialogue()
+	verify(g.current_zone==5 and not g.room.visible and r.apartment.visible,"Living room")
+	flat_use("flat_room",2.357,-.237)
+	verify(r.stage=="wash37","Go to kitchen before opening door")
+	flat_use("mum",-4.496,-1.949)
+	skip_dialogue()
+	flat_use("tap",-2.491,-5.238)
+	verify(r.stage=="call37","Wash")
+	skip_dialogue()
+	reload_stage()
+	verify(g.current_zone==5 and r.apartment.visible and r.apartment.plan.clear(g.player.position,.16),"Stable kitchen checkpoint")
+	flat_use("flat_room",2.357,-.237)
+	skip_dialogue()
+	tick(.8)
+	verify(r.apartment.hatch.disabled and r.apartment.door_gap>.99,"Bedroom unlocked")
+	await physics_frame
+	flat_use("little",3.083,-3.336)
+	tick(1.1)
+	await photo("home_who")
+	skip_dialogue()
+	verify(r.stage=="verify37","Girl")
+	if errors:finish();return
+	keys([KEY_M,KEY_H])
+	verify(r.section==3 and r.map_trace,"Family plan")
+	await photo("flat_map")
+	key(KEY_M)
+	if "other" in options:
+		await evidence("news",2.652,1.569)
+		await evidence("tv",2.618,1.319)
+	else:
+		await evidence("fish",-2.834,3.317)
+		await evidence("bowl",-4.471,-2.058)
+	verify(r.one_sided() and r.repeating() and r.stage=="seat37","Two categories")
+	if errors:finish();return
+	tick(2.38)
+	skip_dialogue()
+	verify(r.journal.has("secret37"),"Diary")
+	await evidence("letters",3.156,-3.383)
+	verify(r.prints.size()==3,"Optional evidence")
+	flat_use("framed",5.373,1.615)
+	verify(r.stage=="seat37" and r.last_alert>.0,"Cannot take with camera in hand")
+	flat_use("mounted",-1.933,2.787)
+	tick(.527)
+	verify(r.watch>9. and not g.player.camera_owned,"Timer")
+	g.checkpoint(false)
+	g.restore_session()
+	verify(r.stage=="seat37" and g.player.camera_owned and r.journal.has("letters"),"No unsafe reload during timer")
+	flat_use("mounted",-1.933,2.787)
+	tick(3.41)
+	await photo("tenclock")
+	tick(13.31)
+	verify(r.stage=="seat37" and r.facts.get("retry_watch",false),"Timer reset")
+	flat_use("mounted",-1.933,2.787)
+	verify(r.watch_span==(16. if g.opts.assist else 10.),"Accessible timer")
+	flat_use("framed",5.835,1.614)
+	skip_dialogue()
+	verify(r.stage=="knock37" and r.work=="rhythm","Found glass")
+	if errors:finish();return
+	await beats()
+	if errors:finish();return
+	await doors()
+	finish()
+
+func flat_use(name:String,x:float,z:float)->void:
+	use(name,root37+Vector3(x,.014,z))
+
+func finish()->void:
+	g.title()
+	verify(g.room.visible and (not is_instance_valid(r.apartment) or not r.apartment.visible),"Main hall restored")
+	verify(before==g.store.read_dict("last"),"Classic save untouched")
+	print("SUPPER ",checks," checks, ",errors," failures")
+	g.leave(1 if errors else 0)
+
+func evidence(id:String,x:float,z:float)->void:
+	flat_use(id,x,z)
+	verify(r.look_for==id,"Moved "+id)
+	if r.look_for!=id:return
+	tick(.91)
+	if r.stage=="verify37" and not r.one_sided() and not r.repeating():
+		reload_stage()
+		verify(r.look_for==id and r.apartment.shown[id]>.99,"Save modified object")
+	key(KEY_Q)
+	tick(1.373)
+	verify(g.player.focused and g.focus_data.get("valid",false),"Expose "+id)
+	await photo("check_"+id)
+	key(KEY_E)
+	verify(r.prints.has(id) and r.journal.has(id),"Evidence "+id)
+
+func beats()->void:
+	var model=r.taps
+	await photo("knock0")
+	r.action("tap4")
+	verify(r.warning_time>.0 and r.work=="rhythm","No early guessing")
+	key(KEY_SPACE)
+	tick(2.22)
+	await photo("knock1")
+	tick(2.7)
+	verify(model.first==1 and model.beats(1,1)==model.beats(2,1),"Initial coincidence")
+	keys([KEY_SPACE])
+	tick(5.21)
+	verify(not model.ready(),"Need a different word")
+	reload_stage()
+	verify(r.work=="rhythm" and model.first==1,"Keep comparison")
+	tap(JOY_BUTTON_A)
+	key(KEY_SPACE)
+	tick(5.26)
+	verify(model.ready() and model.first!=model.second,"Answers recorded")
+	await photo("knock2")
+	key(KEY_E)
+	verify(g.mode=="dialogue","Wrong answer")
+	skip_dialogue()
+	verify(r.work=="rhythm" and model.ready(),"Retry listening")
+	key(KEY_E)
+	verify(r.journal.has("answer37") and g.mode=="dialogue","Glass")
+	key(KEY_ESCAPE)
+	verify(g.mode=="dialogue" and r.stage=="escape37","They notice")
+	tick(1.226)
+	await photo("turn37")
+	tick(1.941)
+	await photo("turn38")
+	skip_dialogue()
+
+func doors()->void:
+	flat_use("exit37_0",-4.13,5.223)
+	verify(r.stage=="escape37" and g.player.position.distance_to(root37+r.STAND_POINT)<.31,"False door sends back")
+	flat_use("exit37_2",4.913,5.119)
+	verify(r.stage=="escape37","Require inspection")
+	key(KEY_Q)
+	tick(.8)
+	verify(r.facts.get("found_door",false),"Uneven flower")
+	await photo("door37")
+	key(KEY_Q)
+	tick(.42)
+	key(KEY_E)
+	verify(r.stage=="corridor37" and g.entity.active(),"Start chase")
+	if r.stage!="corridor37":return
+	await physics_frame
+	reload_stage(true)
+	verify(g.entity.active() and g.player.position.distance_to(r.FALLBACK)<.16,"Hall reset")
+	await photo("run37")
+	for j in 610:
+		if g.mode!="play":break
+		g.entity.tick(.01667)
+	verify(g.mode=="death","Caught at home")
+	tick(6.879)
+	g.execute("retry_now")
+	verify(g.mode=="play" and g.entity.active(),"Retry hallway")
+	place(g.RED_LIGHT,g.TRAY_VIEW)
+	g.entity.tick(.01667)
+	verify(r.stage=="film37" and not g.entity.active(),"Reach darkroom alive")
+	skip_dialogue()
+	reload_stage()
+	verify(r.stage=="film37","Last roll")
