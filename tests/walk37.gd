@@ -43,7 +43,8 @@ func walk(x:float,z:float,run:=false,exact:=true)->void:
 	if interrupted:return
 	var to:=Vector3(x,.0,z)
 	if g.street.active:to+=g.street.ROAD_ORIGIN
-	var path:PackedVector3Array=PackedVector3Array([to]) if g.street.active else g.room.nav.path(g.player.position,to)
+	if r.in_hospital():to+=r.Ward.ROOT
+	var path:PackedVector3Array=PackedVector3Array([to]) if g.street.active or r.in_hospital() else g.room.nav.path(g.player.position,to)
 	if path.is_empty():
 		verify(false,"Path to "+str(to))
 		interrupted=true
@@ -154,6 +155,58 @@ func route()->void:
 	await elapsed(1.38)
 	await walk(1.632,-1.258)
 	verify(g.current_zone==2,"Pass studio curtain")
+	if not interrupted:await act_two()
+
+func keys(list:Array)->void:
+	for k in list:key(k)
+
+func act_two()->void:
+	await visit("large_camera",1.578,-1.784)
+	keys([KEY_A,KEY_W,KEY_R,KEY_A,KEY_S,KEY_R,KEY_W,KEY_E])
+	verify(g.mode=="dialogue" and r.stage=="candles","Restore birthday")
+	key(KEY_ESCAPE)
+	await visit("candles37",2.186,-3.125)
+	await elapsed(3.75)
+	verify(r.stage=="ward","Enter county hospital")
+	if interrupted or not r.in_hospital():return
+	await visit("roster37",-.32,3.529)
+	key(KEY_E)
+	await walk(-.368,.097)
+	await walk(-3.24,.061)
+	await visit("bed37",-4.113,-2.26)
+	key(KEY_E)
+	await walk(-3.271,-.048)
+	await walk(-.336,.022)
+	await walk(.184,-7.473)
+	await visit("ward_note",1.557,-7.515)
+	key(KEY_E)
+	await visit("jack37",1.541,-8.13)
+	keys([KEY_S,KEY_S,KEY_D,KEY_S,KEY_D,KEY_W,KEY_E])
+	await elapsed(1.28)
+	verify(g.mode=="dialogue","County telephone call")
+	key(KEY_ESCAPE)
+	if interrupted or r.in_hospital():return
+	await visit("large_camera",1.404,-1.674)
+	keys([KEY_W,KEY_W,KEY_E,KEY_D,KEY_S,KEY_S,KEY_E,KEY_D,KEY_W,KEY_E])
+	await elapsed(1.69)
+	await look(r.lamps.TARGET)
+	key(KEY_Q)
+	await elapsed(.862)
+	key(KEY_E)
+	verify(g.mode=="dialogue","Photograph the impostor")
+	key(KEY_ESCAPE)
+	await elapsed(.46)
+	verify(g.entity.active(),"Evade the figure")
+	chases+=1
+	if "flash" in options:
+		await look(g.entity.main.global_position+Vector3.UP*1.45)
+		key(KEY_E)
+		verify(g.entity.stun>1. and g.cooldown>0.,"Stun with a head-on flash")
+		shot_count+=1
+	await walk(g.RED_LIGHT.x,g.RED_LIGHT.z,true)
+	verify(r.stage=="fragments" and not g.entity.active(),"Safe in the lab")
+	if "verbose" in options:print("Closest during flight ",threat_min)
+	if r.stage!="fragments":interrupted=true
 
 func go()->void:
 	await setup_game()

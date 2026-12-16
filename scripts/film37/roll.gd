@@ -348,6 +348,9 @@ func primary()->bool:
 	return true
 
 func action(id:String)->void:
+	trial_tools(id)
+
+func trial_tools(id:String)->void:
 	if id=="":return
 	match work:
 		"roll":

@@ -1,0 +1,71 @@
+extends "res://scripts/film37/second.gd"
+## Scoring and the captured POV can also be used by later sets.
+const Retouch=preload("res://scripts/film37/retouch.gd")
+var retouch
+var record_player:AudioStreamPlayer
+var underscoring:=""
+var loop_record:=false
+var death_stage:=""
+
+func stop()->void:
+	if is_instance_valid(retouch):retouch.end_shot()
+	soundtrack("")
+	super.stop()
+
+func soundtrack(id:String,db:=-14.,again:=true,bus:="Score")->void:
+	if id==underscoring:return
+	if not is_instance_valid(record_player):
+		record_player=g.sound.player_2d(bus)
+	record_player.stop()
+	record_player.stream=null
+	underscoring=id
+	if id.is_empty():return
+	record_player.bus=bus
+	record_player.stream=g.sound.get_clip("r37_"+id)
+	record_player.volume_db=db
+	loop_record=again
+	record_player.play()
+
+func prepare_sitting()->void:
+	if is_instance_valid(retouch):return
+	retouch=Retouch.new()
+	g.view.add_child(retouch)
+	retouch.make(g)
+
+func apply_stage(instant:bool)->void:
+	super.apply_stage(instant)
+	if not story():return
+	if stage in ["lights37","apparition","flight"]:prepare_sitting()
+	if stage=="candles":soundtrack("musicbox",-13.5)
+	elif in_hospital():soundtrack("clinic",-15.,true,"Weather")
+	elif Guide.chapter(stage)<=2:soundtrack("")
+
+func light_tick(dt:float)->void:
+	super.light_tick(dt)
+	if not story():return
+	if g.mode=="death":
+		if is_instance_valid(retouch) and retouch.initiated:
+			g.stock.set_shader_parameter("fade",.0)
+			g.stock.set_shader_parameter("fear",.0 if retouch.elapsed>=retouch.PLATE else .22+.337*retouch.rush)
+		return
+	if not underscoring.is_empty():
+		record_player.stream_paused=g.mode in ["pause","settings","help","confirm"]
+		if loop_record and not record_player.playing and not record_player.stream_paused:record_player.play()
+
+func activate(id:String)->void:
+	if stage=="candles" and id=="candles37" and strike<=.0:soundtrack("break",-10.8,false)
+	super.activate(id)
+
+func taken()->void:
+	if g.mode!="play":return
+	death_stage=stage
+	soundtrack("")
+	prepare_sitting()
+	retouch.catch(g)
+
+func death_tick(dt:float)->void:
+	if not is_instance_valid(retouch):return
+	if g.pad_active and not g.testing:
+		var vec:=Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
+		if vec.length()>.21:retouch.steer(vec*dt*1.35)
+	retouch.advance(g,dt)

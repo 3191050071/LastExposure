@@ -1,8 +1,8 @@
 extends "res://scripts/game.gd"
 ## The original campaign uses its own chapter and interaction tables.
 ## Only route actions to the new roll while it owns the scene.
-const Roll=preload("res://scripts/film37/campaign.gd")
-const Frame=preload("res://scripts/film37/prints_ui.gd")
+const Roll=preload("res://scripts/film37/performance.gd")
+const Frame=preload("res://scripts/film37/second_ui.gd")
 var roll=Roll.new()
 var release_id:=0
 
@@ -109,16 +109,32 @@ func open_album(tab:int=-1)->void:
 	super.open_album(tab)
 
 func execute(id:String)->void:
+	if mode=="death" and roll.story():
+		if not roll.retouch.can_retry():return
+		if id=="retry_now":restore_session(true)
+		elif id=="assist_retry":
+			if opts.assist:title()
+			else:
+				opts.assist=true
+				apply_settings()
+				store.save_options()
+				restore_session(true)
+		elif id=="back":title()
+		return
 	if mode=="title" and id=="roll37":roll.load_menu()
 	elif mode=="work":roll.action(id)
 	else:super.execute(id)
 
 func back()->void:
-	if roll.story() and mode=="play" and roll.use_photo:roll.hold_picture(false)
+	if roll.story() and mode=="death":execute("back")
+	elif roll.story() and mode=="play" and roll.use_photo:roll.hold_picture(false)
 	elif mode=="work":roll.action("back")
 	else:super.back()
 
 func primary(source:String)->void:
+	if roll.story() and mode=="death":
+		execute("assist_retry" if ui.action_id()=="assist_retry" else "retry_now")
+		return
 	if mode=="work" and roll.primary():return
 	super.primary(source)
 
@@ -127,6 +143,8 @@ func lift(source:String)->void:
 	super.lift(source)
 
 func _input(event:InputEvent)->void:
+	if ready_for_input and mode=="death" and roll.story() and event is InputEventMouseMotion:
+		roll.retouch.steer(event.screen_relative*.00171)
 	super._input(event)
 	if not ready_for_input or frozen or stop_requested or mode!="work":return
 	if event is InputEventMouseMotion and roll.plate.slip:
@@ -137,7 +155,7 @@ func key_event(event:InputEventKey)->void:
 		if event.keycode==KEY_M and roll.section!=3:roll.action("tab37_3")
 		else:back()
 		return
-	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse"]:
+	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)
@@ -164,3 +182,17 @@ func menu_scroll(step:int,p:Vector2)->void:
 func sheet(direction:int)->void:
 	if mode=="work" and roll.turn(direction):return
 	super.sheet(direction)
+
+
+func go_safe()->void:
+	if roll.story():roll.survived()
+	else:super.go_safe()
+
+
+func caught()->void:
+	if roll.story():roll.taken()
+	else:super.caught()
+
+func death_tick(dt:float)->void:
+	if roll.story():roll.death_tick(dt)
+	else:super.death_tick(dt)

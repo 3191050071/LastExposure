@@ -5,8 +5,13 @@ func studio() -> void:
 	backdrop()
 	# A pair of chairs, pulled a little askew.
 	plane("rug",Vector3(1.716,.007,-5.011),X*3.954,-Z*3.407,Color("f1d6ad"))
-	chair(Vector3(1.053,.012,-5.334),.091)
-	chair(Vector3(2.391,.011,-5.462),-.225)
+	# The two seats can be lifted out of the 1996 arrangement separately.
+	begin("SeatLeft",Vector3(1.053,.012,-5.334),.091)
+	chair(V)
+	finish()
+	begin("SeatRight",Vector3(2.391,.011,-5.462),-.225)
+	chair(V)
+	finish()
 	mark("chairs",Vector3(1.72,1.101,-5.42),.768,2.23)
 	begin("veil",Vector3(1.053,.016,-5.334),.091)
 	shawl(Color("b61b21"))
