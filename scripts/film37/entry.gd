@@ -1,8 +1,8 @@
 extends "res://scripts/game.gd"
 ## The original campaign uses its own chapter and interaction tables.
 ## Only route actions to the new roll while it owns the scene.
-const Roll=preload("res://scripts/film37/performance.gd")
-const Frame=preload("res://scripts/film37/second_ui.gd")
+const Roll=preload("res://scripts/film37/vault.gd")
+const Frame=preload("res://scripts/film37/vault_ui.gd")
 var roll=Roll.new()
 var release_id:=0
 
@@ -155,7 +155,7 @@ func key_event(event:InputEventKey)->void:
 		if event.keycode==KEY_M and roll.section!=3:roll.action("tab37_3")
 		else:back()
 		return
-	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard"]:
+	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)
@@ -196,3 +196,11 @@ func caught()->void:
 func death_tick(dt:float)->void:
 	if roll.story():roll.death_tick(dt)
 	else:super.death_tick(dt)
+
+
+func current_room()->void:
+	if roll.story() and roll.offsite_zone()!=-1:
+		current_zone=roll.offsite_zone()
+		zone_time=.0
+		return
+	super.current_room()

@@ -14,6 +14,8 @@ def speech():
     source = Path(__file__).resolve().parents[1] / 'scripts/film37/lines.gd'
     records = json.loads(source.read_text(encoding="utf8").split("const LINES=", 1)[1])
     for ident, (_, words, role, pace) in records.items():
+        if len(sys.argv) > 2 and sys.argv[1] == "speech" and not ident.startswith(sys.argv[2]):
+            continue
         name = "r37_" + ident
         s.restart(name)
         a, sr = sf.read(RAW / (name + ".wav"), dtype="float32")

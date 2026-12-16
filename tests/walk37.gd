@@ -11,15 +11,19 @@ var chases:=0
 var safe_frames:=0
 var shot_count:=0
 var interrupted:=false
+var probe:=.0
 
 func elapsed(seconds:float)->void:
 	if interrupted:return
 	var stop:float=g.elapsed+seconds
-	while g.elapsed<stop and not g.stop_requested:await physics_frame
+	while g.elapsed<stop and not g.stop_requested:
+		await physics_frame
+		trace_store()
 
 func step()->void:
 	var old:Vector3=g.player.position
 	await physics_frame
+	trace_store()
 	meters+=g.player.position.distance_to(old)
 	movement_frames+=1
 	if g.entity.active():
@@ -44,7 +48,12 @@ func walk(x:float,z:float,run:=false,exact:=true)->void:
 	var to:=Vector3(x,.0,z)
 	if g.street.active:to+=g.street.ROAD_ORIGIN
 	if r.in_hospital():to+=r.Ward.ROOT
-	var path:PackedVector3Array=PackedVector3Array([to]) if g.street.active or r.in_hospital() else g.room.nav.path(g.player.position,to)
+	var path:PackedVector3Array
+	if r.in_vault():
+		to+=r.Vault.ROOT
+		path=r.cold_store.plan.path(g.player.position,to)
+	elif g.street.active or r.in_hospital():path=PackedVector3Array([to])
+	else:path=g.room.nav.path(g.player.position,to)
 	if path.is_empty():
 		verify(false,"Path to "+str(to))
 		interrupted=true
@@ -207,10 +216,84 @@ func act_two()->void:
 	verify(r.stage=="fragments" and not g.entity.active(),"Safe in the lab")
 	if "verbose" in options:print("Closest during flight ",threat_min)
 	if r.stage!="fragments":interrupted=true
+	if not interrupted and not "early" in options:await act_three()
+
+func act_three()->void:
+	await visit("trays",-4.227,-2.066)
+	keys([KEY_Q,KEY_A,KEY_A,KEY_W,KEY_R,KEY_S,KEY_R,KEY_W,KEY_W,KEY_E])
+	key(KEY_ESCAPE)
+	verify(r.stage=="index37","Ink marks in order")
+	await visit("index0",-4.266,1.503)
+	key(KEY_E)
+	await visit("index2",-.665,-.985)
+	key(KEY_E)
+	await visit("index1",4.387,-1.5)
+	key(KEY_E)
+	await visit("records",-.884,-5.274)
+	keys([KEY_S,KEY_D,KEY_S,KEY_S,KEY_S,KEY_S,KEY_D,KEY_W,KEY_W,KEY_E])
+	await elapsed(1.364)
+	await visit("board",-4.642,-5.664)
+	var layer_controls:=[[KEY_Q,KEY_Q,KEY_W],[KEY_R,KEY_R,KEY_A,KEY_A,KEY_A,KEY_S],[KEY_R,KEY_A,KEY_A],[KEY_Q,KEY_W,KEY_W]]
+	for choice in layer_controls:
+		keys(choice)
+		key(KEY_E)
+		await elapsed(1.52)
+		key(KEY_E)
+	key(KEY_ESCAPE)
+	await visit("recorder",-4.673,-5.594)
+	keys([KEY_S,KEY_D,KEY_S,KEY_D,KEY_S,KEY_D,KEY_S,KEY_E])
+	await elapsed(.847)
+	keys([KEY_ESCAPE,KEY_ESCAPE])
+	verify(r.stage=="reverse","Interview and shortcut")
+	await elapsed(1.721)
+	await visit("trays",-4.217,-1.958)
+	keys([KEY_R,KEY_R,KEY_R])
+	for i in 8:key(KEY_A)
+	for i in 5:key(KEY_S)
+	key(KEY_E)
+	await elapsed(2.367)
+	await visit("base37",-3.417,-2.114)
+	key(KEY_ESCAPE)
+	await visit("large_camera",1.476,-1.855)
+	await elapsed(12.17)
+	verify(g.mode=="dialogue" and r.prints.has("dryrun"),"Timed witness")
+	key(KEY_ESCAPE)
+	await elapsed(.317)
+	verify(r.stage=="glass37","Try mirror")
+	await act_store()
+
+func trace_store()->void:
+	if not "trace" in options or not r.in_vault() or g.elapsed<probe:return
+	probe=g.elapsed+.641
+	var ai=r.lookout
+	var p:Vector3=g.player.position-r.Vault.ROOT
+	var q:Vector3=ai.actor.position
+	print("%s pos %.1f %.1f  hunter %.1f %.1f θ%.0f  alert %.3f  sight %s  clock %.1f"%[r.stage,p.x,p.z,q.x,q.z,rad_to_deg(ai.actor.rotation.y),ai.alert,ai.clear_view,ai.ticking])
+
+func act_store()->void:
+	await visit("mirror",3.777,-3.591)
+	if interrupted or not r.in_vault():return
+	await elapsed(1.921)
+	await visit("alarm37",-3.826,6.649)
+	await walk(-1.17,6.415)
+	await walk(3.981,6.164)
+	await visit("tripod37",3.92,-.106)
+	verify(r.stage=="evade" and r.lookout.ticking>8.9,"Set timer")
+	await walk(3.953,-2.815 if "exposed" in options else -4.359)
+	await elapsed(9.5)
+	verify(r.lookout.locked,"Camera flash opens vault")
+	await visit("escape37",4.133,-7.647)
+	key(KEY_ESCAPE)
+	await elapsed(.514)
+	verify(r.stage=="passage37","Leave the store")
+	if r.stage=="passage37":await walk(16.871,-3.611)
 
 func go()->void:
 	await setup_game()
 	started=g.elapsed
-	await route()
+	if "cold" in options:
+		r.start("glass37")
+		await act_store()
+	else:await route()
 	print("WALK_37 ",movement_frames," frames, %.1f m, %.1f s, %d failures"%[meters,g.elapsed-started,errors])
 	g.leave(0 if errors==0 and not interrupted else 1)

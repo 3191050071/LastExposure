@@ -34,6 +34,8 @@ try {
     Test-LastExposureScene 'workshop' '^WORKSHOP .+ 0 failures'
     Test-LastExposureScene 'reel_run' '^FIRST_REEL .+ 0 failures'
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
+    Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'
+    Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures' @('flash','assist','reduced') '_flash'
     Test-LastExposureScene 'itinerary' '^ITINERARY .+ 0 failures'
