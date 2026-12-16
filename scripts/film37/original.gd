@@ -122,7 +122,7 @@ func capture(kind:String,t:=.0,amount:=.0)->void:
 		d.limbs(0,Vector3(-.489,1.217-.211*(1.-travel),.243),Vector3(.051,-.813,.014))
 		d.limbs(1,Vector3(.193,1.417,.326-.035*step),Vector3(-.586,-.74,-.543))
 		var target:Vector3=d.hands[0].global_position
-		c.hold(1,target+Vector3(-.119,-.041,-.062),Vector3(-.359,.972,.157))
+		c.hold(1,target+Vector3(-.138,-.022,-.045),Vector3(-.229,1.031,.157))
 		m.limbs(1,Vector3(.218,1.188,.232),Vector3(-.743,-.919,.138))
 		m.limbs(0,Vector3(-.121,.771,.357),Vector3(.178,.566,.119))
 	elif kind=="rise":

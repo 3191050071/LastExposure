@@ -330,11 +330,13 @@ func daybreak(g,t:float)->void:
 func hold_hand(g,t:float)->void:
 	if t<6.64:
 		people.capture("test")
+		people.brightness(.457 if compatibility else .788)
 		var m=people.family[0]
 		var ease:=smoothstep(.41,5.823,t)
-		m.face_light(.74*(1.-ease),.69*ease)
-		m.head.rotation.y=lerpf(-.29,.311,ease)
-		m.head.rotation.z=-.106-.053*ease
+		var blink:=1.-smoothstep(.016,.134,absf(t-3.191))
+		m.face_light(.74*(1.-ease),.89*ease,blink)
+		m.head.rotation.y=lerpf(.218,-.556,ease)
+		m.head.rotation.z=-.106-.013*ease
 		m.head.rotation.x=-.119
 		m.limbs(1,Vector3(.166,.834,.318),Vector3(.271,-.194,.167))
 		var p:=Group.CAMERA.lerp(Vector3(1.392,1.382,-4.48),smoothstep(.0,4.57,t))

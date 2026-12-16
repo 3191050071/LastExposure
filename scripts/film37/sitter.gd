@@ -84,6 +84,10 @@ func seat(height:float,bend:Vector3,angles:Vector3,step:float,walk:=.0,stand:=.0
 
 func face_light(amount:float,smile:float,lid:=.0)->void:
 	follow_eye(Vector2(.0,.0),lid,amount)
+	if person==0:
+		var true_print:=smoothstep(.01,.633,smile)*(1.-amount)
+		face_mat.set_shader_parameter("remember",true_print)
+		groups.Petal37.scale=Vector3.ONE*(1.-.39*true_print)
 	face_mat.set_shader_parameter("smile",smile)
 	face_mat.set_shader_parameter("print_strength",.056+.097*amount)
 

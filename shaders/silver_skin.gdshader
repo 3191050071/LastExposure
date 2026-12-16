@@ -8,6 +8,14 @@ uniform float lid=0.;
 uniform float decay=0.;
 uniform float smile=0.;
 uniform float print_strength=.1;
+uniform float remember=0.;
+
+float pencil(vec2 p, vec2 a, vec2 b, float width){
+	vec2 path=b-a;
+	float f=clamp(dot(p-a,path)/dot(path,path),.0,1.);
+	float d=length((p-a)-f*path);
+	return (1.-smoothstep(.05,width,d))*sin(f*3.14159);
+}
 
 void fragment(){
 	vec2 uv=UV;
@@ -23,6 +31,28 @@ void fragment(){
 	uv.y+=smile*lip_edge*.0114;
 	uv.x-=sign(cheek.x)*smile*lip_edge*.0043;
 	vec3 c=texture(album,uv).rgb;
+	// On the test exposure the retoucher's ink is lifting. These are the
+	// same three creases and the little diagonal mark as on the enlargements.
+	if(remember>.001){
+		float wrinkles=0.;
+		for(int k=-1;k<2;k++){
+			vec2 a=vec2(294.,280.+1.25*float(k));
+			vec2 b=vec2(309.,281.+6.4*float(k));
+			vec2 curve=vec2(.0,.91*sin((pixels.x-294.)*.211));
+			wrinkles+=pencil(pixels-curve,a,b,1.29);
+		}
+		vec2 at=pixels+vec2(.21*cos(pixels.y*1.08),.0);
+		float scar=pencil(at,vec2(286.,301.),vec2(298.,329.),1.18);
+		float shine=pencil(at+vec2(1.,.0),vec2(286.,301.),vec2(298.,329.),1.61);
+		c*=1.-.53*remember*(scar+wrinkles);
+		c+=vec3(.18,.131,.096)*remember*shine;
+	}
+	vec2 tangent=normalize(right_eye-left_eye);
+	float u=abs(dot(cheek,tangent));
+	float jaw=dot(cheek,vec2(-tangent.y,tangent.x));
+	float band=smoothstep(54.,73.,u+smoothstep(14.,62.,jaw)*8.)*smoothstep(-18.,19.,jaw);
+	band=max(band,smoothstep(74.,95.,jaw));
+	c=mix(c,vec3(.513,.247,.148),band);
 	vec3 lip=texture(album,uv-vec2(0.,8.5/600.)).rgb;
 	c=mix(c,lip,lid*sclera);
 	float ink=1.-smoothstep(.6,8.,length(eye*vec2(.746,1.54)));
@@ -33,7 +63,7 @@ void fragment(){
 	c=mix(c,paper,decay);
 	c=mix(c,vec3(.002),ink*decay);
 	c+=scratch*decay;
-	ALBEDO=c*1.18;
+	ALBEDO=c*(OUTPUT_IS_SRGB ? .88 : 1.057);
 	ROUGHNESS=.727;
 	SPECULAR=.136;
 	float glint=1.-smoothstep(.25,1.46,length(eye-shift));

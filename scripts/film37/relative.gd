@@ -18,9 +18,10 @@ var domestic:=true
 
 func create_person(library,n:int)->void:
 	start(library)
+	if not lib.cache.has("skin37"):lib.plain("skin37",Color("fff5ee"),.0,.674)
 	person=n
 	batch_depth=true
-	name=["Mei","Ning","Qiao"][n]
+	name=["Haitang","Ning","Jianguo"][n]
 	shoulder=SHOULDER_HEIGHT[n]
 	width=W[n]
 	rng.seed=812+n*73
@@ -29,7 +30,7 @@ func create_person(library,n:int)->void:
 	finish()
 	chest=begin("Shirt",Y*SEAT[n])
 	garment()
-	head=begin("Head",Y*(shoulder-SEAT[n]+.115*width))
+	head=begin("Head",Y*(shoulder-SEAT[n]+.105*width))
 	build_likeness(n)
 	finish()
 	finish()
@@ -39,11 +40,101 @@ func create_person(library,n:int)->void:
 		if n==2:newspaper()
 		pose(.0,global_position+Z+Y*1.5,.0,.0)
 
+# A seam follows the shirt's own surface, including its creases and taper.
+func stitch(rows:Array[PackedVector3Array],side:float,row:float,lift:=.002)->Vector3:
+	var x:=fposmod(side,48.)
+	var y:=clampf(row,.0,8.999)
+	var i:=floori(x)
+	var j:=floori(y)
+	var a:=rows[j][i].lerp(rows[j][i+1],x-i)
+	var b:=rows[j+1][i].lerp(rows[j+1][i+1],x-i)
+	return a.lerp(b,y-j)+Vector3(sin(TAU*side/48.),.0,cos(TAU*side/48.))*lift
+
+func facing(rows:Array[PackedVector3Array],origin:Vector3)->void:
+	var color:Color=STYLES[person]
+	var collar:Color=[Color("2f493a"),Color("ffe3a1"),Color("eee1c8")][person]
+	var dark:Color=collar.darkened(.233)
+	var thin:=Color("baa383") if person==0 else Color("e5ca99")
+	var v:=width
+	# Form a soft slope between the neck and the first shirt ring.
+	var top:=origin+Y*v*(.072 if person==0 else .061)
+	tube("linen",origin+Y*.014*v,top,.078*v,collar,36,.059*v)
+	ring("silk",top,Y,.059*v,.0024,collar,32)
+	if person==0:
+		cord("silk",[top+Z*.06,origin+Vector3(.006,.043,.078),stitch(rows,.18,1.3),stitch(rows,.18,2.4)],.0026,dark)
+	else:
+		for side:float in [-1.,1.]:
+			var fall:Array[PackedVector3Array]=[]
+			for j in 8:
+				var strip:=PackedVector3Array()
+				var q:=j/7.
+				for k in 14:
+					var t:=k/13.
+					var roundness:=pow(maxf(.0,sin(t*PI)),.612)
+					var angle:=side*(.062+t*1.127)
+					var hi:=top+Vector3(sin(angle)*.062,-.019*(1.-t),cos(angle)*.064)*v
+					var lo:Vector3
+					if person==2:
+						lo=stitch(rows,side*lerpf(.526,5.062,t),lerpf(3.15,1.17,t*t),.014)
+						if k<7:lo+=Y*.083*(1.-k/7.)
+					else:
+						lo=stitch(rows,side*lerpf(.119,5.241,t),1.367+1.719*roundness-.37*t,.01)
+					var spot:=hi.lerp(lo,q)
+					spot+=Vector3(.004*sin(angle),.006,.011)*sin(q*PI)
+					strip.append(spot)
+				fall.append(strip)
+			smooth_fabric(fall,collar,Vector2(.123,.079))
+			cord("linen",fall[7],.0021,dark)
+			if person==1:
+				for a in [3,6,9]:
+					var p:Vector3=fall[5][a]+Z*.003+Y*.001
+					var paint:=Color("e28b4f") if a==6 else Color("ebae53")
+					for k in 5:
+						var theta:=k*TAU/5.
+						ell("silk",p+Vector3(cos(theta)*.0037,sin(theta)*.0037,.0),Vector3(.0022,.0025,.0017),paint,6,4)
+					ell("linen",p+Z*.001,Vector3.ONE*.0021,thin,6,4)
+					ell("silk",p+side*X*.008-Y*.005,Vector3(.0037,.0019,.0024),Color("77956a"),6,4)
+	for j in 6:
+		var start:=1.57+j*1.23
+		if j==0 and person!=0:continue
+		var p:=stitch(rows,.0,start,.005)
+		if person==0:
+			for side:float in [-1.,1.]:
+				var loop:=PackedVector3Array()
+				for k in 15:
+					var t:=k*TAU/14.
+					loop.append(stitch(rows,side*(.116+.661*(1.+cos(t))),start+.043*sin(t),.004))
+				cord("linen",loop,.0022,Color("48624b"),6)
+			ell("silk",p,Vector3(.0068,.0048,.0049),Color("657962"),9,6)
+		else:
+			ell("porcelain",p,Vector3(.0052,.0052,.0023),collar,11,7)
+			for k:float in [-1.,1.]:ell("silk",p+X*.0019*k+Z*.0022,Vector3.ONE*.00072,dark,5,3)
+	var seam:=PackedVector3Array()
+	for i in 33:seam.append(stitch(rows,.382,1.67+i*.221,.002))
+	cord("silk",seam,.0012,color.darkened(.18),5)
+
+func shirt_pocket(rows:Array[PackedVector3Array])->void:
+	var fold:Array[PackedVector3Array]=[]
+	for j in 6:
+		var strip:=PackedVector3Array()
+		for i in 10:
+			var edge:=absf(i-4.5)/4.5
+			var d:=3.918+j*.224+(1.-edge)*.128*pow(j/5.,3.)
+			strip.append(stitch(rows,-5.53+.451*i,d,.011+.006*(1.-edge)))
+		fold.append(strip)
+	smooth_fabric(fold,STYLES[2],Vector2(.174,.115))
+	cord("linen",fold[0],.0028,Color("eee1c8"))
+	cord("linen",fold[5],.0017,Color("d1c6aa"))
+	var pen:Vector3=fold[0][7]
+	tube("bakelite",pen-Y*.017-Z*.007,pen+Y*.029-Z*.007,.0058,INK,10)
+	tube("brass",pen+Y*.019,pen-Y*.029,.0017,WARM,7)
+	ell("brass",pen+Y*.029-Z*.006,Vector3(.006,.003,.006),WARM,10,5)
+
 func garment()->void:
 	var fabric:Array[PackedVector3Array]=[]
 	var color:Color=STYLES[person]
 	var heights:float=shoulder-SEAT[person]
-	var contour=[Vector3(.075,.066,.071),Vector3(.041,.142,.091),Vector3(.008,.184,.107),Vector3(-.052,.196,.114),Vector3(-.135,.191,.134),Vector3(-.234,.177,.123),Vector3(-.339,.16,.109),Vector3(-.406,.167,.123),Vector3(-.512,.176,.126),Vector3(-.57,.184,.119)]
+	var contour=[Vector3(.034,.066,.071),Vector3(.021,.142,.091),Vector3(.008,.184,.107),Vector3(-.052,.196,.114),Vector3(-.135,.191,.134),Vector3(-.234,.177,.123),Vector3(-.339,.16,.109),Vector3(-.406,.167,.123),Vector3(-.512,.176,.126),Vector3(-.57,.184,.119)]
 	for j in contour.size():
 		var p:Vector3=contour[j]*width
 		if not domestic and person==2:
@@ -60,23 +151,16 @@ func garment()->void:
 		fabric.append(points)
 	smooth_fabric(fabric,color,Vector2(1.218,1.421))
 	var p0:=Y*heights
-	tube("paint",p0+Y*.023,p0+Y*.172,.059*width,COLOR_SKIN,19,.05*width)
-	var collar:=Color("e9ddbd") if person!=2 else Color("c9bd9e")
-	tube("linen",p0+Y*.053*width,p0+Y*.086*width,.084*width,collar,34,.072*width)
-	for side:float in [-1.,1.]:
-		var a:=p0+Vector3(.023*side,.076,.077)*width
-		var b:=p0+Vector3(.116*side,.049,.094)*width
-		var c:=p0+Vector3(.068*side,-.072,.155)*width
-		var d:=p0+Vector3(.0,-.039,.158)*width
-		quad("linen",a,b,c,d,collar)
-		quad("linen",a,d,c,b,collar)
-		cord("linen",[a,b,c,d],.0029,collar)
-	for i in 5:
-		ell("porcelain",fabric[i+3][0]+Z*.003,Vector3(.007,.007,.003),collar)
+	tube("skin37",p0-Y*.011,p0+Y*.156,.061*width,COLOR_SKIN.darkened(.125),28,.046*width)
+	facing(fabric,p0)
 	if person==0 and domestic:
 		var apron:=Color("c1b290")
 		for s:float in [-1.,1.]:
-			cord("linen",[p0+Vector3(s*.134,.027,-.041),p0+Vector3(s*.121,.051,.044),p0+Vector3(s*.117,-.123,.132)],.013,apron)
+			var tie:=PackedVector3Array([p0+Vector3(s*.11,-.112,-.097),p0+Vector3(s*.109,.0,-.086),p0+Vector3(s*.107,.02,-.033),p0+Vector3(s*.104,.029,.0),p0+Vector3(s*.104,.016,.051)])
+			for i in 14:
+				tie.append(stitch(fabric,s*(5.307-i*.077),1.16+i*.229,.015))
+			tie.append(p0+Vector3(s*.103,-.119,.158))
+			cord("linen",tie,.0087,apron,8)
 		var rows:Array[PackedVector3Array]=[]
 		for j in 11:
 			var row:=PackedVector3Array()
@@ -89,15 +173,7 @@ func garment()->void:
 		cord("linen",rows[0],.008,PAINTS[0])
 		for j in [8,9,10]:cord("linen",rows[j],.004,PAINTS[0])
 		cord("linen",fabric[7],.0154,apron)
-	if person==2:
-		var pocket:=Vector3(-.096,heights-.182,.145)
-		brick("linen",pocket.x,pocket.y,pocket.z,.098,.101,.013,color)
-		tube("iron",pocket+Y*.013,pocket+Y*.091,.006,INK,8)
-		ell("brass",pocket+Y*.091,Vector3.ONE*.006,WARM)
-	if person==1:
-		for s:float in [-1.,1.]:
-			ell("silk",p0+Vector3(.024*s,-.042,.162),Vector3(.031,.02,.015),PAINTS[0])
-		ell("linen",p0+Vector3(.0,-.042,.173),Vector3.ONE*.014,PAINTS[0].lightened(.123))
+	if person==2:shirt_pocket(fabric)
 
 func legs()->void:
 	var kid:=person==1
@@ -126,12 +202,12 @@ func arm(i:int)->void:
 	ell("silk",V,Vector3(.071,.065,.074)*width,mat,19,11)
 	tube("silk",V,Y*a*.694,.074*width,mat,19,.062*width)
 	ring("linen",Y*a*.694,Y,.061*width,.006,mat.lightened(.114))
-	tube("paint",Y*a*.658,Y*a,.048*width,COLOR_SKIN,14,.04*width)
+	tube("skin37",Y*a*.658,Y*a,.048*width,COLOR_SKIN,14,.04*width)
 	finish()
 	elbows.append(begin("Lower"+str(i)))
-	ell("paint",V,Vector3.ONE*.041*width,COLOR_SKIN)
-	tube("paint",V,Y*b,.044*width,COLOR_SKIN,15,.027*width)
-	ell("paint",Y*b,Vector3.ONE*.027*width,COLOR_SKIN)
+	ell("skin37",V,Vector3.ONE*.041*width,COLOR_SKIN)
+	tube("skin37",V,Y*b,.044*width,COLOR_SKIN,15,.027*width)
+	ell("skin37",Y*b,Vector3.ONE*.027*width,COLOR_SKIN)
 	if i==0 and person!=1:
 		ring("brass",Y*(b-.045),Y,.036,.004,WARM)
 		if person==2:
@@ -201,7 +277,7 @@ func pose(t:float,target:Vector3,attention:float,bleach:float,turn:=.0)->void:
 	var pitch:float=-atan2(to.y,Vector2(to.x,to.z).length())
 	var rest_yaw:=.074*idle*sin(t*1.521+.0+person)
 	head.rotation.y=lerpf(rest_yaw,clampf(yaw,-1.48-1.658*bleach,1.48+1.658*bleach),attention)
-	head.rotation.x=lerpf([.39,.49,.27][person]+.021*breath,clampf(pitch,-.65,.68),attention)
+	head.rotation.x=lerpf([.289,.381,.219][person]+.021*breath,clampf(pitch,-.65,.68),attention)
 	head.rotation.z=.033*idle*sin(t*.831+person)+[-.136,.131,.047][person]*attention
 	var blink:=1.-smoothstep(.019,.079,absf(fposmod(t+.381+person,3.819)-.134))
 	follow_eye(Vector2(yaw,pitch)*attention+.65*Vector2(.0,idle),blink*idle,bleach)
