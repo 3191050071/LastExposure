@@ -6,19 +6,52 @@ const FORMAT=1
 static var procedural:bool="raw37" in OS.get_cmdline_user_args()
 static var queued:Dictionary={}
 static var hits:Dictionary={}
+static var photos:Dictionary={}
+const NEXT={
+	"power":["r37_jasmine","r37_empty"],
+	"clip":["r37_back","r37_extra"],
+	"crop":["r37_corner","r37_party","r37_floor"],
+	"birthday":["r37_ward","r37_bed","r37_desk_ward"],
+	"candles":["r37_seat","r37_stand","r37_shape","ning"],
+	"bed":["r37_approach0"],
+	"fragments":["r37_timer","r37_desk","r37_approach1"],
+	"reels":["r37_approach2"],
+	"verify37":["r37_emptyroom","r37_corrected","r37_zero"],
+	"knock37":["r37_lane","r37_official","r37_corner","r37_jasmine"],
+	"film37":["r37_emptyroom","r37_corrected","r37_zero","r37_lane","r37_official","r37_corner","r37_jasmine"]
+}
 
-static func anticipate(stage:String)->void:
+static func anticipate(stage:String,library)->void:
 	match stage:
+		"crop","double":warm("candles")
 		"birthday","candles":warm("ward")
+		"ward","bed","exchange":warm("masks")
 		"reverse","release37":warm("cold")
 		"bell37","decoy","evade":
 			warm("home")
 			for i in 3:warm("home"+str(i))
 		"verify37","seat37","knock37":
+			warm("enlarger")
 			for i in 3:warm("studio"+str(i))
+	for id in NEXT.get(stage,[]):
+		if photos.has(id) or library.textures.has(id):continue
+		var file:="res://art/prints/%s.png"%id
+		if ResourceLoader.exists(file) and ResourceLoader.load_threaded_request(file,"Texture2D")==OK:
+			photos[id]=file
+
+static func cache_photos(library)->void:
+	if photos.is_empty():return
+	for id in photos.keys():
+		var file:String=photos[id]
+		if ResourceLoader.load_threaded_get_status(file)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:continue
+		photos.erase(id)
+		var result:=ResourceLoader.load_threaded_get(file)
+		if result is Texture2D:library.textures[id]=result
 
 static func drain()->void:
 	for id in queued.keys():fetch(id)
+	for file in photos.values():ResourceLoader.load_threaded_get(file)
+	photos.clear()
 
 static func path(id:String)->String:
 	return BASE+id+".scn"

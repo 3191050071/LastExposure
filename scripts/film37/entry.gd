@@ -20,6 +20,7 @@ func clean_transients()->void:
 	super.clean_transients()
 
 func _process(dt:float)->void:
+	if ready_for_input and not stop_requested:Roll.Flat.Mounts.cache_photos(room.lib)
 	if ready_for_input and not frozen and not stop_requested and mode=="work":
 		roll.work_tick(minf(dt,.1))
 	super._process(dt)

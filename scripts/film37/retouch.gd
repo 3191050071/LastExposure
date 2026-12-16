@@ -10,6 +10,7 @@ const CLICK=4.294
 const PLATE=4.49
 const READ=6.12
 const BONE_TINT=Color("bdb5a2")
+const Kits=preload("res://scripts/film37/mount.gd")
 var left_mask:ShaderMaterial
 var inner_mask:ShaderMaterial
 var wet_print:ShaderMaterial
@@ -34,18 +35,31 @@ var studio_only:=false
 var short_cut:=false
 
 func make(g)->void:
-	start(g.room.lib)
-	name="LastSitting"
 	puppet=g.entity.main
 	original=puppet.head.get_node("Geometry")
 	surface_id=original.mesh.surface_find_by_name(puppet.mask_id)
 	assert(surface_id>=0)
 	invisible=ShaderMaterial.new()
 	invisible.shader=SKIP
+	setting(g.room.lib)
+	end_shot()
+
+func setting(library_ref)->void:
+	start(library_ref)
+	name="LastSitting"
 	left_mask=material(true)
 	inner_mask=material(false)
 	lib.cache["face37"]=left_mask
 	lib.cache["sitter37"]=inner_mask
+	wet_print=ShaderMaterial.new()
+	wet_print.shader=FLAT
+	wet_print.set_shader_parameter("photo",lib.tex("ning"))
+	wet_print.set_shader_parameter("paper",load("res://art/surfaces/paper.png"))
+	lib.cache["wet37"]=wet_print
+	if Kits.use_model(self,"masks"):
+		edge=groups.Envelope
+		contents=groups.Fixer
+		return
 	edge=begin("Envelope")
 	sheet(true)
 	sheet(false)
@@ -53,7 +67,6 @@ func make(g)->void:
 	build_dish()
 	lamp("red",SEAT+Vector3(-.472,.462,.864),Color("e14f26"),.419,1.183,false)
 	lamp("cold",SEAT+Vector3(.391,.034,.073),Color("95d7cd"),.394,1.754,false)
-	end_shot()
 
 func material(as_top:bool)->ShaderMaterial:
 	var m:=ShaderMaterial.new()
@@ -89,11 +102,6 @@ func sheet(outer:bool)->void:
 			last=row
 
 func build_dish()->void:
-	wet_print=ShaderMaterial.new()
-	wet_print.shader=FLAT
-	wet_print.set_shader_parameter("photo",lib.tex("ning"))
-	wet_print.set_shader_parameter("paper",load("res://art/surfaces/paper.png"))
-	lib.cache["wet37"]=wet_print
 	contents=begin("Fixer",DOWN,.067)
 	brick("walnut",.0,-.066,.0,2.49,.067,1.263,Color("3c221e"))
 	var jade:=Color("3a453d")

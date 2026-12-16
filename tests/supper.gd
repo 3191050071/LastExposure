@@ -47,8 +47,15 @@ func go()->void:
 		await evidence("bowl",-4.471,-2.058)
 	verify(r.one_sided() and r.repeating() and r.stage=="seat37","Two categories")
 	if errors:finish();return
-	tick(2.38)
-	skip_dialogue()
+	if "early" in options:
+		flat_use("mounted",-1.933,2.787)
+		verify(g.mode=="dialogue" and r.stage=="seat37" and r.watch==.0,"Ask before starting the timer")
+		skip_dialogue()
+		verify(r.stage=="watch37" and r.watch>=9.7,"Start after the signal, not during the dialogue")
+		flat_use("mounted",-1.933,2.787)
+	else:
+		tick(2.38)
+		skip_dialogue()
 	verify(r.journal.has("secret37"),"Diary")
 	await evidence("letters",3.156,-3.383)
 	verify(r.prints.size()==3,"Optional evidence")

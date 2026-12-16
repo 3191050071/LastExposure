@@ -25,15 +25,22 @@ var burn:=.0
 var scene_age:=0.
 var target_shadows:=false
 var sparkles:Array=[]
+const Kits=preload("res://scripts/film37/mount.gd")
 
-func build(level)->void:
-	room=level
-	start(level.lib)
+func setting(library_ref)->void:
+	start(library_ref)
 	name="September"
 	batch_depth=true
+	if Kits.use_model(self,"candles"):
+		for i in 12:sparkles.append(groups["Wick"+str(i)])
+		return
 	tea_table()
 	ribbons()
 	marks()
+
+func build(level)->void:
+	room=level
+	setting(level.lib)
 	pieces=[level.groups.SeatLeft,level.groups.SeatRight,groups.TeaTable]
 	for piece in pieces:
 		var shape:CollisionShape3D=piece.get_node("Solid").get_child(0)

@@ -9,6 +9,10 @@ const Depot=preload("res://scripts/film37/vault_set.gd")
 const Ward=preload("res://scripts/film37/ward.gd")
 const Relative=preload("res://scripts/film37/relative.gd")
 const Sitter=preload("res://scripts/film37/sitter.gd")
+const STILL_LIFE={
+	"candles":preload("res://scripts/film37/birthday.gd"),
+	"enlarger":preload("res://scripts/film37/last_props.gd"),
+	"masks":preload("res://scripts/film37/retouch.gd")}
 var lib=Library.new()
 var total:=0
 var failed:=0
@@ -42,6 +46,11 @@ func go()->void:
 		root.add_child(sitter)
 		sitter.dress(lib,i)
 		commit(sitter,"studio"+str(i))
+	for key in STILL_LIFE:
+		var still=STILL_LIFE[key].new()
+		root.add_child(still)
+		still.setting(lib)
+		commit(still,key)
 	print("CAST_37 ",total," sets, ",incoming," -> ",indexed," vertices, ",failed," failures")
 	quit(0 if failed==0 else 1)
 
@@ -61,6 +70,9 @@ func geometry(source:ArrayMesh)->ArrayMesh:
 	return mesh
 
 func commit(builder,id:String)->void:
+	if not OS.get_cmdline_user_args().is_empty() and id not in OS.get_cmdline_user_args():
+		builder.free()
+		return
 	var data:={"format":Mounts.FORMAT,"marks":{},"groups":{},"lights":{},"boxes":[],"verts":builder.stat_verts,"draws":builder.stat_draws,"seed_value":builder.rng.state}
 	var next:=0
 	# Runtime automatic names are not stable across runs. Give every node

@@ -53,7 +53,7 @@ func before_start(data:Dictionary,retry:bool)->void:
 func apply_stage(instant:bool)->void:
 	super.apply_stage(instant)
 	if not story():return
-	Flat.Mounts.anticipate(stage)
+	Flat.Mounts.anticipate(stage,g.room.lib)
 	if last_roll():create_dawn()
 	g.sound.score_scene="kitchen" if in_flat() else ""
 

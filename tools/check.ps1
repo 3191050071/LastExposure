@@ -38,6 +38,7 @@ try {
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures'
+    Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures' @('early') '_early'
     Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures' @('other','silent','assist','reduced') '_other'
     Test-LastExposureScene 'last_roll' '^LAST_ROLL .+ 0 failures'
     Test-LastExposureScene 'last_roll' '^LAST_ROLL .+ 0 failures' @('silent','assist','reduced') '_assist'

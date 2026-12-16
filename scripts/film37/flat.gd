@@ -282,13 +282,8 @@ func activate(id:String)->void:
 			if stage=="verify37":
 				g.say_notice("爸爸把桌布绣了个十字。我还要用相机拍照。",3.02)
 			elif stage=="seat37":
-				look_for=""
-				g.sound.fx("r37_brass",-9.,1.193)
-				g.player.face(Flat.ROOT+Flat.SOFA+Vector3.UP*1.118)
-				advance("watch37")
-				g.player.strain=.0
-				g.player.fatigue=.0
-				voice("flatpose")
+				if journal.has("secret37"):set_timer()
+				else:hear_signal("ready37")
 			elif stage=="watch37":take_back(false)
 		"exit37_0","exit37_1","exit37_2":
 			if id=="exit37_2" and facts.get("found_door",false):
@@ -318,6 +313,21 @@ func sent_back()->void:
 	g.sound.fx("r37_release1",-9.,.684)
 	g.say_notice("三个人都在盯着我手里的相机。",3.127)
 	voice("flatcaught")
+
+func hear_signal(follow:String)->void:
+	facts.door_game=true
+	add("secret37")
+	save(false)
+	speak(["flatknocking","flatgame","flatlearn","flatsmart"],follow)
+
+func set_timer()->void:
+	look_for=""
+	g.sound.fx("r37_brass",-9.,1.193)
+	g.player.face(Flat.ROOT+Flat.SOFA+Vector3.UP*1.118)
+	advance("watch37")
+	g.player.strain=.0
+	g.player.fatigue=.0
+	voice("flatpose")
 
 func take_back(expired:bool)->void:
 	watch=.0
@@ -365,7 +375,7 @@ func result()->void:
 	g.say_notice("拍下了"+SIGNS[k]+"。",2.64,g.COOL)
 	if one_sided() and repeating() and stage=="verify37":
 		knock_t=1.99
-		facts.door_game=false
+		facts.door_game=journal.has("secret37")
 		advance("seat37")
 	else:
 		g.new_goal=6.723
@@ -376,6 +386,7 @@ func after_words(id:String)->void:
 		"supper":g.teach("妈妈在厨房等我。　　　　M　地图",5.813)
 		"dinner":g.teach("宁宁住在山水画右边的房间。",5.)
 		"notice37":g.teach("试着碰一碰餐桌上的鱼，或动动厨房里的碗。",6.3)
+		"ready37":set_timer()
 		"game37":
 			g.teach("把旧相机安在餐桌的铜十字上。",6.49)
 			g.new_goal=6.194
@@ -413,11 +424,8 @@ func gameplay(dt:float)->void:
 			knock_t=3.041
 			g.sound.at("r37_frame1",Flat.ROOT+Flat.MANTEL,-6.,.837,15.)
 			g.sound.describe("〔 沙发背后，有人在敲玻璃 〕",2.571)
-			if not facts.get("door_game",false):
-				facts.door_game=true
-				add("secret37")
-				save(false)
-				speak(["flatknocking","flatgame","flatlearn","flatsmart"],"game37")
+			if not journal.has("secret37"):
+				hear_signal("game37")
 				return
 		var dist:float=g.player.position.distance_to(Flat.ROOT+Flat.MANTEL*Vector3(1.,.0,1.))
 		if dist<1.523:sent_back()

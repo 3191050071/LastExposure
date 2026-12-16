@@ -9,11 +9,16 @@ const HANDLE=Vector3(-2.503,1.378,-1.095)
 const BRICK=Color("973425")
 const VARNISH=Color("cb9b64")
 const SILVER=Color("a5bac0")
+const Kits=preload("res://scripts/film37/mount.gd")
 
 func prepare(level)->void:
+	setting(level.lib)
+
+func setting(library_ref)->void:
 	name="LastNegative"
-	start(level.lib)
+	start(library_ref)
 	batch_depth=true
+	if Kits.use_model(self,"enlarger"):return
 	begin("Pail",TIN)
 	shadow(V,.863,.773)
 	tube("iron",Y*.021,Y*.693,.217,DEEP,31,.298,false)
