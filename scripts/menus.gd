@@ -62,7 +62,10 @@ func title_screen()->void:
 		options.insert(2,["night","午夜加洗","03"])
 		for i in options.size():
 			options[i][2]="%02d"%(i+1)
-	var y:=431. if options.size()==6 else (455. if options.size()==5 else 476.)
+	if "roll" in g:
+		options.push_front(["roll37","第三十七张底片","01"])
+		for j in options.size():options[j][2]="%02d"%(j+1)
+	var y:=403. if options.size()>6 else (431. if options.size()==6 else (455. if options.size()==5 else 476.))
 	for item in options:
 		var id:String=item[0]
 		var enabled:=true
@@ -84,9 +87,11 @@ func title_screen()->void:
 			txt(caption,411.,y+12.,19,palette(GOLD,.814),SERIF)
 		if id=="night":
 			txt("挑战",415.,y+12.,18,SIGNAL,heading)
+		if id=="roll37":
+			txt("试片",458.,y+13.,18,SIGNAL,heading)
 		if id=="collection" and not g.store.endings.is_empty():
 			txt("回拨",415.,y+12.,18,GOLD,heading)
-		y+=58. if options.size()==6 else 60.
+		y+=56. if options.size()>6 else (58. if options.size()==6 else 60.)
 	var bottom_y:=815.
 	rule(142.,bottom_y-17.,533.,bottom_y-17.,palette(CREAM,.211))
 	palette_line(146.,bottom_y,1.)

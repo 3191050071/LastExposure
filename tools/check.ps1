@@ -31,6 +31,7 @@ try {
         }
     }
     Test-LastExposureScene 'storage' '^STORAGE .+ 0 failures'
+    Test-LastExposureScene 'workshop' '^WORKSHOP .+ 0 failures'
     Test-LastExposureScene 'itinerary' '^ITINERARY .+ 0 failures'
     Test-LastExposureScene 'routes' 'assertions\s+0 failures'
     Test-LastExposureScene 'accessibility' 'samples, 0 failures'

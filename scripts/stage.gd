@@ -26,7 +26,7 @@ const IVORY=Color("f4eacf")
 const AMBER=Color("e3be80")
 const ALERT=Color("ff855e")
 const COOL=Color("afe3cb")
-const SCREENS=["title","settings","gallery","help","credits","pause","confirm","photo","album","info","zoom","end_choice","puzzle","ending","death","night_intro","night_order","night_map","night_end","street_map","street_note","memory_intro","memory_book","memory_end","contacts","deck","proof"]
+const SCREENS=["title","settings","gallery","help","credits","pause","confirm","photo","album","info","zoom","end_choice","puzzle","ending","death","night_intro","night_order","night_map","night_end","street_map","street_note","memory_intro","memory_book","memory_end","contacts","deck","proof","work"]
 
 var store=Store.new()
 var room=World.new()

@@ -67,6 +67,8 @@ func play_screen()->void:
 		var line_text:String=(g.street.hint() if g.street.active else Story.HINTS[g.phase]) if g.hint_level>0 else g.goal_text()
 		if g.callback.active and g.hint_level>0:
 			line_text=g.callback.hint()
+		var expanded:bool="roll" in g and g.roll.active
+		if expanded:line_text=g.roll.hint_text()
 		line_text=bindings(line_text)
 		var lines:=maxi(1,ceili(line_width(line_text,medium,21)/664.))
 		var h:float=maxf(96.,66.+lines*32.)
@@ -80,8 +82,9 @@ func play_screen()->void:
 		var msg:="收起提示" if g.hint_level>0 else "再按一次  H  查看解法"
 		if g.pad_active:
 			msg="方向键右　收起提示" if g.hint_level>0 else "再按一次方向键右查看解法"
+		if expanded:msg=("方向键右" if g.pad_active else "H")+"　"+["查看线索","查看做法","收起提示"][clampi(g.hint_level,0,2)]
 		txt(msg,134.,y+h-34.,16,palette(PALE,alfa),medium)
-		if g.hint_level>0 and not g.street.active:
+		if g.hint_level>0 and not g.street.active and not expanded:
 			txt("方向键左　查看路线" if g.pad_active else "M　查看路线",791.,y+h-34.,16,palette(GOLD,alfa),medium,RIGHT)
 	if not g.night.active and g.zone_time>0. and g.new_goal<=0. and g.hint_time<=0. and aim<.31:
 		var zone_alpha:=minf(g.zone_time*1.36,1.)*bright
@@ -207,6 +210,7 @@ func finder(opacity:float,focus:float)->void:
 	txt("ISO  200",finish.x-39.,pos.y+34.,18,ink,MONO,RIGHT,-1.,2)
 	txt("1/60     F 2.8     %d mm"%mag,pos.x+37.,finish.y-63.,20,amber,MONO,LEFT,-1.,2)
 	var counter:String="JOB %02d    %d / 2"%[g.night.number+1,g.night.picked.size()] if g.night.active else "NEG.  %02d / 03"%total
+	if "roll" in g and g.roll.active:counter="NEG.  %02d / 37"%mini(37,g.roll.prints.size()+1)
 	if g.callback.active:
 		counter="RETAKE   %02d / 02"%mini(g.callback.stage+1,2)
 	txt(counter,finish.x-37.,finish.y-63.,20,amber,MONO,RIGHT,-1.,2)
