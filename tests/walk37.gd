@@ -354,11 +354,61 @@ func act_four()->void:
 	verify(r.stage=="film37" and not g.entity.active(),"Back under the red light")
 	if r.stage!="film37":interrupted=true
 	if g.mode=="dialogue":key(KEY_ESCAPE)
+	if not interrupted:await act_five()
+
+func act_five()->void:
+	await visit("trays",-4.203,-1.913)
+	if interrupted:return
+	for i in 7:key(KEY_E)
+	await elapsed(1.344)
+	key(KEY_E)
+	key(KEY_ESCAPE)
+	verify(r.stage=="negative37","Roll without film")
+	if "joinseat" in options or "sun" in options:
+		if "joinseat" in options:await visit("chairs",1.733,-3.873)
+		else:await visit("shade37",-3.538,-1.296)
+		await elapsed(3.167)
+		keys([KEY_D,KEY_E])
+		await elapsed(22.857)
+		verify(r.work=="cardend","Alternate ending")
+		return
+	await visit("recorder",-4.714,-5.625)
+	if interrupted:return
+	keys([KEY_ESCAPE,KEY_D,KEY_E,KEY_E,KEY_D,KEY_E,KEY_ESCAPE,KEY_ESCAPE])
+	verify(r.stage=="refuse37","Find mother's face")
+	await visit("basket37",-5.414,-5.438)
+	keys([KEY_A,KEY_A,KEY_E,KEY_E,KEY_ESCAPE])
+	verify(r.stage=="proof00","Choose 00")
+	await visit("trays",-4.205,-1.924)
+	keys([KEY_D,KEY_D,KEY_S,KEY_D,KEY_D,KEY_D,KEY_D,KEY_S,KEY_A,KEY_A,KEY_E])
+	await elapsed(2.)
+	keys([KEY_E,KEY_ESCAPE,KEY_ESCAPE])
+	verify(r.stage=="join37","Ink on 00")
+	await visit("trays",-4.205,-1.924)
+	keys([KEY_Q,KEY_Q,KEY_D,KEY_D,KEY_D,KEY_D,KEY_D,KEY_D,KEY_W,KEY_W,KEY_W,KEY_W,KEY_E])
+	if interrupted:return
+	verify(r.work=="transfer","Projection")
+	await elapsed(2.438)
+	keys([KEY_A,KEY_A,KEY_A])
+	await elapsed(3.819)
+	keys([KEY_D,KEY_D,KEY_D,KEY_D])
+	await elapsed(5.203)
+	verify(r.negatives.allowed,"Last moment")
+	key(KEY_E)
+	verify(r.work=="show37" and r.end_index==2,"True ending")
+	await elapsed(28.111)
+	verify(r.work=="cardend","End of the story")
+	key(KEY_E)
+	await elapsed(.631)
+	verify(g.mode=="title" and r.morning,"Home")
 
 func go()->void:
 	await setup_game()
 	started=g.elapsed
-	if "flat" in options:
+	if "last" in options:
+		r.start("film37")
+		await act_five()
+	elif "flat" in options:
 		r.start("passage37")
 		await act_four()
 	elif "cold" in options:

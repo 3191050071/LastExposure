@@ -1,8 +1,8 @@
 extends "res://scripts/game.gd"
 ## The original campaign uses its own chapter and interaction tables.
 ## Only route actions to the new roll while it owns the scene.
-const Roll=preload("res://scripts/film37/flat.gd")
-const Frame=preload("res://scripts/film37/flat_ui.gd")
+const Roll=preload("res://scripts/film37/dawn.gd")
+const Frame=preload("res://scripts/film37/dawn_ui.gd")
 var roll=Roll.new()
 var release_id:=0
 
@@ -13,7 +13,9 @@ func _init()->void:
 	roll.g=self
 
 func clean_transients()->void:
+	roll.stop_title()
 	if roll.active:roll.stop()
+	roll.cover_checked=false
 	roll.work=""
 	super.clean_transients()
 
@@ -21,6 +23,7 @@ func _process(dt:float)->void:
 	if ready_for_input and not frozen and not stop_requested and mode=="work":
 		roll.work_tick(minf(dt,.1))
 	super._process(dt)
+	if ready_for_input and not frozen and not stop_requested:roll.title_tick(minf(dt,.1))
 	if roll.active and not frozen and not stop_requested:
 		roll.light_tick(minf(dt,.1) if mode in ["work","play"] else .0)
 
@@ -158,7 +161,7 @@ func key_event(event:InputEventKey)->void:
 		if event.keycode==KEY_M and roll.section!=3:roll.action("tab37_3")
 		else:back()
 		return
-	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm"]:
+	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm","tail","proofs","basket","zero","bind"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)
@@ -207,3 +210,6 @@ func current_room()->void:
 		zone_time=.0
 		return
 	super.current_room()
+
+func cover_camera()->void:
+	if not roll.title_camera():super.cover_camera()

@@ -11,6 +11,7 @@ const TAPE_POS=Vector3(-4.532,1.112,-6.84)
 const SILENT=-80.
 var streams:Dictionary={}
 var music:Dictionary={}
+var score_scene:=""
 var sounds:Array[AudioStreamPlayer]=[]
 var locations:Array[AudioStreamPlayer3D]=[]
 var volume:Dictionary={}
@@ -299,6 +300,11 @@ func tick(delta:float,mode:String,step_id:int,hero,entity,world,extra:Dictionary
 				aim_mix("afterimage",-24.53+shift+level)
 		else:
 			aim_mix("afterimage",-13.61+shift-1.65*rain)
+		blend(delta)
+		return
+	if score_scene!="":
+		if score_scene!="quiet":aim_mix("room",-24.6+shift)
+		if score_scene=="kitchen":aim_mix("rain",-27.7+shift)
 		blend(delta)
 		return
 	if is_title:

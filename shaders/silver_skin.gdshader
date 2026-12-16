@@ -6,6 +6,7 @@ uniform vec2 right_eye;
 uniform vec2 gaze;
 uniform float lid=0.;
 uniform float decay=0.;
+uniform float smile=0.;
 uniform float print_strength=.1;
 
 void fragment(){
@@ -16,6 +17,11 @@ void fragment(){
 	float sclera=1.-smoothstep(4.,10.6,length(eye*vec2(.56,1.43)));
 	vec2 shift=vec2(gaze.x*2.7,gaze.y*1.33);
 	uv-=shift/vec2(900.,600.)*sclera;
+	vec2 centre=(left_eye+right_eye)*.5;
+	vec2 cheek=pixels-centre;
+	float lip_edge=1.-smoothstep(.0,23.,length(vec2(abs(cheek.x)-24.,(cheek.y-54.)*1.06)));
+	uv.y+=smile*lip_edge*.0114;
+	uv.x-=sign(cheek.x)*smile*lip_edge*.0043;
 	vec3 c=texture(album,uv).rgb;
 	vec3 lip=texture(album,uv-vec2(0.,8.5/600.)).rgb;
 	c=mix(c,lip,lid*sclera);

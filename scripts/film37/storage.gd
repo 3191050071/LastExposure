@@ -5,6 +5,8 @@ const Guide=preload("res://scripts/film37/guide.gd")
 const STAGES=["lamps","shadow","pair","brass","done"]
 const TRIAL="trial37"
 const STORY="story37"
+const FORK="fork37"
+const MEDALS="collection37"
 
 func numbers(items:Variant,n:int,cap:float)->bool:
 	if not items is Array or items.size()!=n:return false
@@ -13,6 +15,10 @@ func numbers(items:Variant,n:int,cap:float)->bool:
 	return true
 
 func readable(id:String,data:Variant)->bool:
+	if id==MEDALS:
+		return data is Dictionary and data.get("version")==1 and number(data.get("mask")) and data.mask>=0 and data.mask<=7
+	if id==FORK:
+		return readable(STORY,data) and data.stage=="negative37"
 	if id not in [TRIAL,STORY]:return super.readable(id,data)
 	if not data is Dictionary or data.get("version")!=1:return false
 	if id==STORY:
@@ -41,3 +47,10 @@ func readable(id:String,data:Variant)->bool:
 	for key in data.prints:
 		if not print_name(data.prints[key]):return false
 	return true
+
+func collected()->int:
+	return int(read_dict(MEDALS).get("mask",0))
+
+func collect(index:int)->bool:
+	if index<0 or index>2:return false
+	return write_dict(MEDALS,{"version":1,"mask":collected()|(1<<index)})

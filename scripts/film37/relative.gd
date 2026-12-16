@@ -14,6 +14,7 @@ var hands:Array[Node3D]=[]
 var shoulder:=.0
 var width:=.0
 var chest:Node3D
+var domestic:=true
 
 func create_person(library,n:int)->void:
 	start(library)
@@ -34,8 +35,9 @@ func create_person(library,n:int)->void:
 	finish()
 	lib.cache.erase(print_key)
 	for i in 2:arm(i)
-	if n==2:newspaper()
-	pose(.0,global_position+Z+Y*1.5,.0,.0)
+	if domestic:
+		if n==2:newspaper()
+		pose(.0,global_position+Z+Y*1.5,.0,.0)
 
 func garment()->void:
 	var fabric:Array[PackedVector3Array]=[]
@@ -44,6 +46,10 @@ func garment()->void:
 	var contour=[Vector3(.075,.066,.071),Vector3(.041,.142,.091),Vector3(.008,.184,.107),Vector3(-.052,.196,.114),Vector3(-.135,.191,.134),Vector3(-.234,.177,.123),Vector3(-.339,.16,.109),Vector3(-.406,.167,.123),Vector3(-.512,.176,.126),Vector3(-.57,.184,.119)]
 	for j in contour.size():
 		var p:Vector3=contour[j]*width
+		if not domestic and person==2:
+			var tuck:=smoothstep(6.,9.,float(j))
+			p.y-=.069*tuck
+			p.z-=.051*tuck
 		var points:=PackedVector3Array()
 		for i in 49:
 			var a:=TAU*i/48.
@@ -67,7 +73,7 @@ func garment()->void:
 		cord("linen",[a,b,c,d],.0029,collar)
 	for i in 5:
 		ell("porcelain",fabric[i+3][0]+Z*.003,Vector3(.007,.007,.003),collar)
-	if person==0:
+	if person==0 and domestic:
 		var apron:=Color("c1b290")
 		for s:float in [-1.,1.]:
 			cord("linen",[p0+Vector3(s*.134,.027,-.041),p0+Vector3(s*.121,.051,.044),p0+Vector3(s*.117,-.123,.132)],.013,apron)
@@ -134,6 +140,9 @@ func arm(i:int)->void:
 	finish()
 	hands.append(begin("Hand"+str(i)))
 	fingered(V,Z,Y,-s,COLOR_SKIN)
+	if not domestic:
+		finish()
+		return
 	if person==0 and i==0:
 		begin("Spoon")
 		var stem:=Vector3(.041,.077,.063)
