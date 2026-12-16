@@ -1,0 +1,11 @@
+.godot/
+*.tmp
+*.pck
+*.exe
+tools/packages/
+tools/.venv/
+tools/__pycache__/
+tools/raw/
+captures/*
+!captures/.gdignore
+*.log

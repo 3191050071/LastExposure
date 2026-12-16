@@ -1,0 +1,58 @@
+param([switch]$Extended,[switch]$SkipImport,[string[]]$Only=@())
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'engine.ps1')
+$binary = Resolve-LastExposureEngine
+$project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+Initialize-LastExposureCaptures
+
+function Test-LastExposureScene([string]$Scene,[string]$Pass,[string[]]$Extras=@(),[string]$Suffix='') {
+    if ($Only.Count -and ($Scene -notin $Only)) {return}
+    $label = $Scene + $Suffix
+    $file = "captures/test_$label.log"
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    & $binary --headless --path . --script "res://tests/$Scene.gd" --fixed-fps 60 --quit-after 45000 -- @Extras 2>&1 | Set-Content -LiteralPath $file -Encoding utf8
+    $code = $LASTEXITCODE
+    $timer.Stop()
+    $content = Get-Content -LiteralPath $file
+    if ($code -ne 0 -or ($content -match 'ERROR:|SCRIPT ERROR|SHADER ERROR|FAILED ') -or -not ($content -match $Pass)) {
+        $content | Select-Object -Last 36 | Write-Output
+        throw "Test failed in $Scene. Read $file"
+    }
+    $summary = ($content -match $Pass | Select-Object -Last 1)
+    Write-Output ('{0,-21} {1,6:N2}s  {2}' -f $label,$timer.Elapsed.TotalSeconds,$summary)
+}
+
+Push-Location -LiteralPath $project
+try {
+    if (-not $SkipImport) {
+        & $binary --headless --path . --import 2>&1 | Set-Content -LiteralPath captures/test_import.log -Encoding utf8
+        if ($LASTEXITCODE -ne 0 -or (Select-String -LiteralPath captures/test_import.log -Pattern 'ERROR:|SCRIPT ERROR' -Quiet)) {
+            throw 'Import failed, see captures/test_import.log'
+        }
+    }
+    Test-LastExposureScene 'storage' '^STORAGE .+ 0 failures'
+    Test-LastExposureScene 'itinerary' '^ITINERARY .+ 0 failures'
+    Test-LastExposureScene 'routes' 'assertions\s+0 failures'
+    Test-LastExposureScene 'accessibility' 'samples, 0 failures'
+    Test-LastExposureScene 'hunt' 'checks, 0 errors'
+    Test-LastExposureScene 'controller' '^PAD_OK'
+    Test-LastExposureScene 'exterior' '^EXTERIOR_OK'
+    Test-LastExposureScene 'echoes' '^CONTACTS_OK'
+    Test-LastExposureScene 'double' '^SECOND_PRINTS .+ 0 failures'
+    Test-LastExposureScene 'cinema' '^ENDING_FILMS .+ 0 failures'
+    Test-LastExposureScene 'deck' '^PLAYBACK .+ 0 failures'
+    Test-LastExposureScene 'souvenir' '^SOUVENIR .+ 0 failures'
+    Test-LastExposureScene 'callback' '^CALLBACK_OK' @('reload')
+    Test-LastExposureScene 'integration' '^INTEGRATION .+ 0 failures'
+    Test-LastExposureScene 'night' '^NIGHT .+ 0 failures'
+    Test-LastExposureScene 'playthrough' '^WALK_OK' @('standard')
+    Test-LastExposureScene 'night_walk' '^NIGHT_WALK_OK' @('17440','fast') '_17440'
+    if ($Extended) {
+        Test-LastExposureScene 'callback' '^CALLBACK_OK' @('assist','hold','fast','reload') '_assist'
+        Test-LastExposureScene 'playthrough' '^WALK_OK' @('assist','fast','bike_first','hints') '_assist'
+        foreach($seed in 2026,112,544,15623,339,504,1101,12,14,319,6001,720,8731,167882,1996,628,33,53,4211) {
+            Test-LastExposureScene 'night_walk' '^NIGHT_WALK_OK' @("$seed",'fast') "_$seed"
+        }
+    }
+    Write-Output 'All selected scenes passed.'
+} finally { Pop-Location }
