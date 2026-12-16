@@ -1,6 +1,7 @@
 extends "res://scripts/store.gd"
 ## Keep the original album/checkpoint independent. The workshops are disposable
 ## practice rolls and never unlock a story chapter.
+const Guide=preload("res://scripts/film37/guide.gd")
 const STAGES=["lamps","shadow","pair","brass","done"]
 const TRIAL="trial37"
 const STORY="story37"
@@ -14,8 +15,22 @@ func numbers(items:Variant,n:int,cap:float)->bool:
 func readable(id:String,data:Variant)->bool:
 	if id not in [TRIAL,STORY]:return super.readable(id,data)
 	if not data is Dictionary or data.get("version")!=1:return false
-	if data.get("stage") not in STAGES or not number(data.get("seconds")) or data.seconds<0:return false
+	if id==STORY:
+		if not data.get("stage") is String or not Guide.STEPS.has(data.stage):return false
+		if not data.get("work","") is String:return false
+		if not data.get("facts") is Dictionary:return false
+		for key in data.facts:
+			var fact=data.facts[key]
+			if not fact is bool and not number(fact):return false
+		if data.stage=="crop":
+			for field in ["cropx","cropy","enlarge"]:
+				if not number(data.facts.get(field)):return false
+		if data.stage=="power" and int(data.facts.get("breakers",0)) not in [0,1,2,3]:return false
+	elif data.get("stage") not in STAGES:return false
+	if not number(data.get("seconds")) or data.seconds<0:return false
 	if not data.get("lit") is bool or not data.get("journal") is Dictionary:return false
+	for key in data.journal:
+		if not data.journal[key] is bool:return false
 	if not numbers(data.get("place"),5,90.) or data.place[1]<-.51 or data.place[1]>4.:return false
 	if not numbers(data.get("plate"),3,180.):return false
 	var lamps=data.get("lamps")

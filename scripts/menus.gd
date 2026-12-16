@@ -63,6 +63,9 @@ func title_screen()->void:
 		for i in options.size():
 			options[i][2]="%02d"%(i+1)
 	if "roll" in g:
+		for row in options:
+			if row[0]=="new":row[1]="经典篇新游戏" if g.store.has_save() else "经典篇"
+			if row[0]=="continue":row[1]="继续经典篇"
 		options.push_front(["roll37","第三十七张底片","01"])
 		for j in options.size():options[j][2]="%02d"%(j+1)
 	var y:=403. if options.size()>6 else (431. if options.size()==6 else (455. if options.size()==5 else 476.))
@@ -88,7 +91,7 @@ func title_screen()->void:
 		if id=="night":
 			txt("挑战",415.,y+12.,18,SIGNAL,heading)
 		if id=="roll37":
-			txt("试片",458.,y+13.,18,SIGNAL,heading)
+			txt("新篇",458.,y+13.,18,SIGNAL,heading)
 		if id=="collection" and not g.store.endings.is_empty():
 			txt("回拨",415.,y+12.,18,GOLD,heading)
 		y+=56. if options.size()>6 else (58. if options.size()==6 else 60.)

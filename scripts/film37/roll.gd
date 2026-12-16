@@ -55,7 +55,7 @@ func start(first:String,data:Dictionary={},retry:=false)->void:
 	g.clean_transients()
 	prepare()
 	active=true
-	slot=Storage.TRIAL
+	slot=Storage.STORY if Storage.Guide.STEPS.has(first) else Storage.TRIAL
 	stage=first
 	g.title_mode=false
 	g.playtime=float(data.get("seconds",0.))
@@ -80,10 +80,11 @@ func start(first:String,data:Dictionary={},retry:=false)->void:
 			if stage=="pair":plate.reset()
 		g.player.lit=data.lit
 	dropping=false
+	before_start(data,retry)
 	apply_stage(true)
 	var here:=anchor()
 	g.player.place(here[0],here[1])
-	if not retry and data.has("place"):
+	if not retry and data.has("place") and valid_place(data.place):
 		var pt:Array=data.place
 		var target:=Vector3(pt[0],pt[1],pt[2])
 		var v:=Basis(Vector3.UP,pt[3])*Basis(Vector3.RIGHT,clampf(pt[4],-1.43,1.39))*Vector3.FORWARD
@@ -94,10 +95,17 @@ func start(first:String,data:Dictionary={},retry:=false)->void:
 	g.hint_level=0
 	resume()
 	g.teach(g.WELCOME,7.5)
+	after_start(data,retry)
 	if not retry and data.get("work","") in ["lamps","pair"] and stage==data.work:
 		enter_work(stage)
 	if stage=="done":panel("done","back")
 	if data.is_empty():save(false)
+
+func valid_place(_place:Array)->bool:return true
+
+func before_start(_data:Dictionary,_retry:bool)->void:pass
+
+func after_start(_data:Dictionary,_retry:bool)->void:pass
 
 func stop()->void:
 	lamps.unmount()
@@ -412,8 +420,8 @@ func gameplay(dt:float)->void:
 		var height:float=.224*maxf(.0,1.-pow(t/.215,2.))
 		if t>.215 and t<.416:height=.041*sin((t-.215)/.201*PI)
 		if t>=.215 and t-dt<.215:
-			g.sound.at("lockstep",Props.TIMER,-6.,1.19)
-			g.sound.describe("〔 右边的放大机上传来金属碰响 〕",2.8)
+			g.sound.at("r37_brass",Props.TIMER,-6.,1.03)
+			g.sound.describe("〔 放大机上传来金属碰响 〕",2.8)
 		props.groups.timer.position=Props.TIMER+Vector3.UP*height
 		props.groups.timer.rotation.y=.283+height*3.1
 		props.fixtures.easel37.light_energy=.39+.062*cos(t*3.2)

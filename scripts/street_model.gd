@@ -335,8 +335,10 @@ func environment_props()->void:
 	for idx in 2:
 		var side:float=1. if idx==0 else -1.
 		var xx:=side*12.419
+		begin("Detour"+str(idx))
 		for j in 3:
 			barricade(Vector3(xx+side*.523*(j%2),0.,1.31+j*2.876),-side*TAU_4)
+		finish()
 		for j in 6:
 			var x:float=chance(17.,31.)*side
 			var h:=chance(8.,24.)

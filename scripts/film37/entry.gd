@@ -1,9 +1,10 @@
 extends "res://scripts/game.gd"
 ## The original campaign uses its own chapter and interaction tables.
 ## Only route actions to the new roll while it owns the scene.
-const Roll=preload("res://scripts/film37/roll.gd")
-const Frame=preload("res://scripts/film37/frame.gd")
+const Roll=preload("res://scripts/film37/campaign.gd")
+const Frame=preload("res://scripts/film37/prints_ui.gd")
 var roll=Roll.new()
+var release_id:=0
 
 func _init()->void:
 	ui.free()
@@ -41,8 +42,44 @@ func chapter_text()->String:
 	return roll.chapter() if roll.active else super.chapter_text()
 
 func prompt_hint()->void:
-	if roll.active:roll.prompt_hint()
+	if roll.work=="book" and roll.section==3:roll.action("trace")
+	elif roll.active:roll.prompt_hint()
 	else:super.prompt_hint()
+
+func aim(want:bool)->void:
+	if roll.story() and mode=="play" and street.active and roll.stage=="rain":
+		roll.hold_picture(want if opts.hold or not want else not roll.use_photo)
+	else:super.aim(want)
+
+func gameplay(dt:float)->void:
+	super.gameplay(dt)
+	if roll.story() and street.active and mode=="play":roll.road_tick(dt)
+
+func finish_intro()->void:
+	if roll.story():roll.finish_intro()
+	else:super.finish_intro()
+
+func enter_shop()->void:
+	if roll.story():roll.enter_shop()
+	else:super.enter_shop()
+
+func next_line(skip:=false)->void:
+	if roll.story():roll.next_line(skip)
+	else:super.next_line(skip)
+
+func flash_shot(defend:bool)->void:
+	if not roll.active:
+		super.flash_shot(defend)
+		return
+	sound.fx("r37_release"+str(release_id),-4.37,.957 if defend else 1.)
+	release_id=posmod(release_id+1,3)
+	sound.fx("r37_charge",-14.8,.947)
+	cooldown=SHUTTER_DELAY
+	player.expose(opts.reduced)
+	flash=.85 if not defend else .948
+	shut=.51 if opts.reduced else 1.
+	player.rumble=.216
+	notice_time=.0
 
 func prompt(id:String)->String:
 	if roll.active:return roll.task_targets().get(id,"")
@@ -66,7 +103,8 @@ func shutter()->void:
 
 func open_album(tab:int=-1)->void:
 	if roll.active:
-		roll.prompt_hint()
+		if roll.story():roll.book(tab)
+		else:roll.prompt_hint()
 		return
 	super.open_album(tab)
 
@@ -76,7 +114,8 @@ func execute(id:String)->void:
 	else:super.execute(id)
 
 func back()->void:
-	if mode=="work":roll.action("back")
+	if roll.story() and mode=="play" and roll.use_photo:roll.hold_picture(false)
+	elif mode=="work":roll.action("back")
 	else:super.back()
 
 func primary(source:String)->void:
@@ -94,7 +133,11 @@ func _input(event:InputEvent)->void:
 		roll.plate.drag(ui.point(event.position))
 
 func key_event(event:InputEventKey)->void:
-	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps"]:
+	if event.pressed and mode=="work" and roll.work=="book" and event.keycode in [KEY_M,KEY_TAB] and not event.echo:
+		if event.keycode==KEY_M and roll.section!=3:roll.action("tab37_3")
+		else:back()
+		return
+	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)
@@ -105,7 +148,8 @@ func pad_button(event:InputEventJoypadButton)->void:
 			roll.prompt_hint()
 			return
 		if event.button_index==JOY_BUTTON_Y:
-			roll.action("reset37")
+			if roll.work=="book":back()
+			else:roll.action("reset37")
 			return
 	super.pad_button(event)
 

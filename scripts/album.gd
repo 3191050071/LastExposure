@@ -274,7 +274,8 @@ func album_map()->void:
 			draw_rect(drawn,palette(MAP_INK,.656),false,1.)
 	var target:String=Story.active_keys(g.phase)[0]
 	var point:Vector3=g.room.interactive[target].pos
-	if not g.night.active:
+	var expanded:bool="roll" in g and g.roll.story()
+	if not g.night.active and not expanded:
 		g.directions.trace()
 		if g.directions.drawing:pencil_path()
 	if g.phase==P.HALL and (Story.room(g.player.position)==4 or g.directions.drawing):
@@ -282,6 +283,15 @@ func album_map()->void:
 	elif g.phase==P.STUDIO:
 		point=Story.BRASS_X
 	var goals:=[point]
+	if expanded:
+		goals=[g.roll.goal_point()]
+		if g.roll.map_trace:
+			var path:PackedVector3Array=g.room.nav.path(g.player.position,goals[0])
+			var previous:Vector2=map_marker(g.player.position)
+			for node in path:
+				var next:Vector2=map_marker(node)
+				draw_line(previous,next,Color("3e6273"),3.,true)
+				previous=next
 	if g.night.active:
 		goals.clear()
 		if g.night.ready():
@@ -313,7 +323,11 @@ func album_map()->void:
 	txt(("按 X 标出" if g.pad_active else "按 H 标出") if goals.is_empty() else "当前目标",1281.,535.,20,INK,medium)
 	rule(1240.,610.,1266.,610.,RUST,4.)
 	txt("尚未打开",1281.,594.,20,INK,medium)
-	if g.night.active:
+	if expanded:
+		var pressed:=hit("trace",Rect2(1216.,653.,236.,66.))
+		var caption:String="收起路线" if g.roll.map_trace else "画出路线"
+		centered(("A" if g.pad_active else "E")+"　"+caption,1336.,682.,20,RUST if pressed else INK,medium)
+	elif g.night.active:
 		centered("已开放区域",1325.,681.,18,RUST,HAND)
 	else:
 		var line_on:bool=g.directions.drawing
@@ -330,4 +344,4 @@ func album_map()->void:
 				detail="已到站位附近"+("　　菱形是旧物" if g.phase==P.LAST and g.token_count()<3 else "")
 			txt(detail,1146.,198.,19,blue_pencil,HAND,RIGHT)
 	txt("永安照相馆　　1996. 09",167.,709.,19,RUST,HAND)
-	txt(g.night.goal() if g.night.active else Story.goal(g.phase,g.flowers),1144.,704.,20,INK,medium,RIGHT)
+	txt(g.goal_text() if expanded else (g.night.goal() if g.night.active else Story.goal(g.phase,g.flowers)),1144.,704.,20,INK,medium,RIGHT)
