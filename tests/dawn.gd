@@ -83,6 +83,14 @@ func through(index:int)->void:
 	var checkpoint:Dictionary=g.store.read_dict(r.Storage.STORY)
 	for moment in [[1.652,"a"],[4.917,"b"],[6.041,"c"],[10.816,"d"],[15.616,"e"],[18.184,"f"],[21.437,"g"],[24.226,"h"]]:
 		if moment[0]>r.DURATION[index]-.9:continue
+		if index==2 and moment[1]=="g":
+			tick(19.59-r.ending_time)
+			await photo("reaching")
+			var tip:Vector3=r.dawn.groups.Paintbrush.transform*(Vector3.DOWN*.046)
+			verify(tip.y>.022 and tip.y<.038,"Brush stops above the print")
+			tick(20.32-r.ending_time)
+			await photo("settled")
+			verify(r.dawn.groups.NingHand.visible and r.dawn.groups.NingHand.global_basis.z.y<-.95,"Ning's palm faces Dad's writing hand")
 		tick(moment[0]-r.ending_time)
 		await photo("end"+str(index)+moment[1])
 		if index==0 and moment[1]=="f":
@@ -93,7 +101,7 @@ func through(index:int)->void:
 				tick(when-r.ending_time+.004)
 				verify(r.last_knocks==code.slice(0,i+1),"Same call after a fork and a reload")
 				var finger:Node3D=r.dawn.groups.BehindGlass
-				var tip:Vector3=finger.transform*Vector3(-.009,.115,.016)
+				var tip:Vector3=finger.transform*r.dawn.MIRROR_PAD
 				verify(finger.is_visible_in_tree() and tip.z>.072 and tip.z<.084,"Inside the mirror at beat "+str(i))
 				if i==2:await photo("knocking")
 				when+=r.taps.interval(code[i]==1)

@@ -68,6 +68,7 @@ func capture(kind:String,t:=.0,amount:=.0)->void:
 	var m=family[0]
 	var c=family[1]
 	var d=family[2]
+	d.hands[0].show()
 	d.hands[1].show()
 	for a in family:
 		a.visible=true

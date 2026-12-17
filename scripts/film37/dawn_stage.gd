@@ -1,11 +1,10 @@
-extends "res://scripts/film37/sitting.gd"
+extends "res://scripts/film37/hand_inserts.gd"
 ## Practical elements of the final shots. Every shot shares a camera and the
 ## same studio or shop as the part played from the first-person view.
 const Group=preload("res://scripts/film37/original.gd")
 const POST=Vector3(-2.652,1.211,3.327)
 const WINDOW=Vector3(3.609,1.631,3.63)
 const DESK=Vector3(2.298,.861,-4.603)
-const GRIP=Vector3(.084,.043,-.047)
 const INKSTONE=Color("562d20")
 const SKY=Color("f4cf94")
 const DAWN=Color("a3d8ec")
@@ -107,14 +106,11 @@ func reflection()->void:
 	poster("ning",Vector3(.0,.0,-.012),.301,.538,.0,Color("bcaa95"),Rect2(.282,.0,.466,1.))
 	last_pane=ShaderMaterial.new()
 	last_pane.shader=preload("res://shaders/frame_pane.gdshader")
+	last_pane.set_shader_parameter("pane_size",Vector2(.285,.542))
 	lib.cache["trap37"]=last_pane
 	plane("trap37",Z*.084,X*.285,Y*.542)
 	begin("BehindGlass",Vector3(-.074,-.133,.047))
-	push(V,Basis.from_scale(Vector3(1.07,1.05,.682)))
-	fingered(V,Y,-Z,1.,Color("d39b75"))
-	tube("paint",V,Vector3(-.018,-.088,-.011),.026,Color("c99370"),14,.033)
-	tube("silk",Vector3(-.007,-.041,-.011),Vector3(-.033,-.171,-.014),.039,Color("423a41"),15,.049)
-	pop()
+	reflected_palm()
 	finish()
 	finish()
 	lib.cache.erase("trap37")
@@ -130,31 +126,6 @@ func reflection()->void:
 
 const MAPLE37=Color("8a5434")
 
-func brush_grip()->void:
-	# The wrist target moves with the pen. Curl three fingers behind the
-	# handle and pinch it between the pad of the index and the thumb.
-	var skin:=Color("c58b68")
-	var knuckle:=Vector3(.038,.047,-.009)
-	tube("paint",GRIP,knuckle,.026,skin,18,.032)
-	ell("paint",GRIP,Vector3(.029,.025,.027),skin)
-	ell("paint",knuckle,Vector3(.034,.023,.042),skin)
-	for i in 3:
-		var a:=Vector3(.031,.05,-.005-.014*i)
-		var b:=Vector3(.012+.007*i,.024,-.009-.014*i)
-		var c:=Vector3(.042+.006*i,.017,-.013-.012*i)
-		tube("paint",a,b,.009,skin,12,.008)
-		ell("paint",b,Vector3.ONE*.008,skin)
-		tube("paint",b,c,.008,skin,12,.006)
-		ell("paint",c,Vector3.ONE*.006,skin)
-	var index:=[Vector3(.034,.053,.017),Vector3(.013,.044,.019),Vector3(.004,.024,.013)]
-	var thumb:=[Vector3(.051,.049,-.018),Vector3(.004,.057,-.022),Vector3(-.012,.032,-.009)]
-	for chain in [index,thumb]:
-		var radius:=.011 if chain==thumb else .0083
-		for j in 2:
-			tube("paint",chain[j],chain[j+1],radius,skin,14,radius*.95)
-			ell("paint",chain[j+1],Vector3.ONE*radius,skin)
-	ell("paint",Vector3(.004,.026,.019),Vector3(.006,.008,.0034),Color("e4b497"))
-
 func repair()->void:
 	begin("Repair",DESK)
 	roundbox("walnut",Y*-.041,Vector3(1.267,.078,.687),.045,MAPLE37)
@@ -166,6 +137,10 @@ func repair()->void:
 	brick("paper",.0,.0,.0,.402,.283,.004,Color("fff2d5"))
 	poster("r37_zero",Z*.004,.381,.254)
 	pop()
+	shadow(Vector3(-.15,.019,-.122),.131,.195,.53)
+	begin("BrushShadow")
+	shadow(V,.054,.047,.47)
+	finish()
 	bankers_lamp(Vector3(-.51,.0,-.201),.606)
 	brick("walnut",.48,.014,.091,.166,.019,.256,CLOTH)
 	cylinder("bakelite",Vector3(.491,.04,.11),.058,.046)
@@ -174,14 +149,13 @@ func repair()->void:
 	tube("walnut",V,Y*.216,.0066,Color("9d4d23"),13,.0049)
 	tube("brass",V,-Y*.019,.0068,WARM,9)
 	tube("leather",-Y*.017,-Y*.046,.0068,INKSTONE,9,.0013)
-	brush_grip()
+	writing_hand()
+	finish()
+	begin("Resting",Vector3(-.172,.056,-.211),Vector3(TAU_4,.253,-.027))
+	resting_hand()
 	finish()
 	begin("NingHand")
-	var ridge:=Vector3(.097,.022,.532)
-	tube("linen",ridge,ridge*.37,.062,Color("b07d47"),17,.051)
-	tube("paint",V,ridge*.39,.026,SKIN_LIGHT,18,.041)
-	ring("brass",ridge*.113,ridge.normalized(),.033,.0019,WARM)
-	fingered(V,-Z,Y,1.,SKIN_LIGHT)
+	restraining_hand()
 	finish()
 	lamp("retouch37",Vector3(-.414,.328,-.091),Color("ffe9ba"),.264,1.611)
 	lamp("reach37",Vector3(.497,.769,.737),SKY,.452,2.991)
@@ -296,9 +270,9 @@ func drama(g,index:int,t:float)->void:
 func mirror_hand(age:float,heavy:bool,reduced:bool)->void:
 	var touch:=1.-smoothstep(.055,.235 if heavy else .16,age)
 	var hand:Node3D=groups.BehindGlass
-	hand.position=Vector3(-.07,-.133,.046+.009*touch)
+	hand.position=Vector3(-.07,-.133,.046+.005*touch)
 	hand.rotation=Vector3(-.252+.352*touch,.0,-.166-.13*touch)
-	var pad:=hand.transform*Vector3(-.009,.115,.016)
+	var pad:=hand.transform*MIRROR_PAD
 	last_pane.set_shader_parameter("mark",Vector2(.5+pad.x/.285,.5-pad.y/.542))
 	last_pane.set_shader_parameter("age",age)
 	last_pane.set_shader_parameter("weight",float(heavy)*(.34 if reduced else 1.))
@@ -372,16 +346,21 @@ func hold_hand(g,t:float)->void:
 	father.head.rotation.z=-.066+.064*check
 	father.chest.rotation.x=.19+.111*f
 	people.brightness(.392 if compatibility else .548)
-	var brush:Vector3=Vector3(.091,.164,-.162).lerp(Vector3(.013,.081,-.081),check)+Y*.019*took
+	var brush:Vector3=Vector3(.091,.164,-.162).lerp(Vector3(.013,.069,-.081),check)+Y*.028*took
 	groups.Paintbrush.position=brush
 	groups.Paintbrush.rotation=Vector3(-.287,.0,-.316-.17*took)
+	var point:Vector3=groups.Paintbrush.transform*(-Y*.046)
+	groups.BrushShadow.position=Vector3(point.x,.019,point.z)
+	groups.BrushShadow.scale=Vector3.ONE*clampf(1.-(point.y-.024)*22.,.001,1.)
 	var wrist:Vector3=groups.Paintbrush.to_global(GRIP)
+	father.hands[0].hide()
 	father.hands[1].hide()
 	father.hold(1,wrist,V)
-	father.hold(0,DESK+Vector3(-.172,.056,-.211),Vector3(.217,.407,.19))
+	father.hold(0,groups.Resting.global_position,Vector3(.217,.407,.19))
 	var approach:=smoothstep(18.82,20.217,t)
-	groups.NingHand.position=wrist-DESK+Vector3(.049,.047,.042)+Vector3(.186,.156,.536)*(1.-approach)
-	groups.NingHand.rotation=Vector3(-.198,.861,.044)
+	var arrest:Vector3=groups.Paintbrush.to_global(Vector3(.079,.069,-.014))
+	var arm:=Basis(Y,.89)*Basis(X,-TAU_4)*Basis(Y,PI)
+	groups.NingHand.global_transform=Transform3D(arm,arrest+Y*.02-arm.y*.055+Vector3(.51,.304,.263)*(1.-approach))
 	groups.NingHand.visible=approach>.01
 	var look:=smoothstep(13.274,18.924,t)
 	var release:=smoothstep(21.417,25.012,t)

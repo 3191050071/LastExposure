@@ -13,6 +13,50 @@ const INK = Color("352d29")
 const CLOTH = Color("ae2a23")
 const BLACK = Color("292623")
 
+func sweep_skin(tag:String,hue:Color,points:Array,h:Array,w:Array,n:=14,up:=Y)->void:
+	# Carry a frame along the centreline so a knuckle can bend without a seam.
+	var prev:=PackedVector3Array()
+	var old_normals:=PackedVector3Array()
+	for j in points.size():
+		var p:Vector3=points[j]
+		var back:=maxi(0,j-1)
+		var front:=mini(points.size()-1,j+1)
+		var line:Vector3=points[front]-points[back]
+		var axis:=line.normalized()
+		if absf(axis.dot(up))>.975:up=Z
+		up=up.slide(axis).normalized()
+		var right:=axis.cross(up)
+		var row:=PackedVector3Array()
+		var normals:=PackedVector3Array()
+		for i in n+1:
+			var angle:=i*TAU/n
+			var radial:=up*cos(angle)+right*sin(angle)
+			var ramp:float=lerpf(h[back]-h[front],w[back]-w[front],absf(sin(angle)))
+			row.append(p+up*cos(angle)*h[j]+right*sin(angle)*w[j])
+			normals.append((radial+axis*ramp/maxf(.003,line.length())).normalized())
+			if j>0 and i>0:
+				var tint:=hue.darkened(.12*absf(sin(angle))+.043*cos(2.*j))
+				quad(tag,row[i-1],row[i],prev[i],prev[i-1],tint,FULL,[normals[i-1],normals[i],old_normals[i],old_normals[i-1]])
+		prev=row
+		old_normals=normals
+
+func sweep_digit(tag:String,hue:Color,points:Array,radius:float,n:=14)->void:
+	var path:=[]
+	var radii:=[]
+	var sizes:=[1.23,1.,.85,.73]
+	for i in 3:
+		var a:Vector3=points[i]
+		var b:Vector3=points[i+1]
+		for k in 4:
+			var f:=float(k)*.25
+			path.append(a.cubic_interpolate(b,points[maxi(0,i-1)],points[mini(3,i+2)],f))
+			radii.append(radius*(lerpf(sizes[i],sizes[i+1],f)-.095*sin(PI*f)))
+	var tip:Vector3=points[3]
+	var axis:Vector3=points[2].direction_to(tip)
+	path.append_array([tip,tip+axis*radius*.37,tip+axis*radius*.664,tip+axis*radius*.74])
+	radii.append_array([radius*.73,radius*.62,radius*.314,radius*.03])
+	sweep_skin(tag,hue,path,radii,radii,n)
+
 func smooth_fabric(rows:Array[PackedVector3Array],tint:Color,uv_size:Vector2) -> void:
 	var h:=rows.size()-1
 	var w:=rows[0].size()-1
