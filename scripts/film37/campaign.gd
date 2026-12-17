@@ -6,6 +6,7 @@ const Dialog=preload("res://scripts/film37/lines.gd")
 const Wheel=preload("res://scripts/film37/street_items.gd")
 const Foyer=preload("res://scripts/film37/foyer.gd")
 const Sleeve=preload("res://scripts/film37/sleeve.gd")
+const Photographer=preload("res://scripts/film37/photographer.gd")
 const LanePlan=preload("res://scripts/film37/floorplan.gd")
 const PAVEMENT=Rect2(-13.412,.552,25.488,7.29)
 var sleeve=Sleeve.new()
@@ -13,6 +14,7 @@ var alley=LanePlan.new()
 var pencilled:=PackedVector3Array()
 var wheel
 var foyer
+var photographer
 var story_save:Dictionary={}
 var facts:Dictionary={}
 var library:=""
@@ -147,6 +149,8 @@ func state()->Dictionary:
 	return data
 
 func stop()->void:
+	if is_instance_valid(photographer):photographer.stop()
+	g.room.counter_bulb.emission_energy_multiplier=4.6
 	if is_instance_valid(wheel):wheel.hide()
 	if is_instance_valid(foyer):foyer.hide()
 	g.room.listening=false
@@ -176,6 +180,11 @@ func apply_stage(instant:bool)->void:
 	if not story():
 		super.apply_stage(instant)
 		return
+	if is_instance_valid(photographer):photographer.stop()
+	elif stage=="clip":
+		photographer=Photographer.new()
+		g.room.add_child(photographer)
+		photographer.build(g)
 	var n:=Guide.chapter(stage)
 	g.phase=P.STUDIO if n>=2 else P.PORTRAIT
 	if stage in ["power","rangefinder"]:g.phase=P.CAMERA
@@ -540,6 +549,7 @@ func activate(id:String)->void:
 func focus_target()->Vector3:
 	if not story():return super.focus_target()
 	if stage=="clip":return Foyer.CLIPS[1]
+	if stage=="crop" and is_instance_valid(photographer):return photographer.target
 	return Vector3.INF
 
 func focus_tick(dt:float)->void:
@@ -579,7 +589,7 @@ func shot()->void:
 		g.player.set_aim(false)
 		return
 	if not g.player.aiming or g.player.aim<.81:return
-	var good:bool=g.player.focused and g.focus_data.get("valid",false)
+	var good:bool=g.player.focused and g.focus_data.get("valid",false) and focus_target().is_finite()
 	var file:String=g.capture(good)
 	g.flash_shot(false)
 	if good:
@@ -602,13 +612,17 @@ func result()->void:
 	if stage=="clip":
 		add("flower")
 		advance("crop")
-		g.say_notice("有一片这么小。是她做的。",3.)
+		g.say_notice("是她做的。",1.763)
+		if not journal.has("reverse37"):photographer.arm(g)
+	elif stage=="crop" and is_instance_valid(photographer) and photographer.target.is_finite():
+		photographer.take(self)
 
 func gameplay(dt:float)->void:
 	if not story():
 		super.gameplay(dt)
 		return
 	sim_time+=dt
+	if stage=="crop" and is_instance_valid(photographer):photographer.tick(g,dt)
 	if stage=="offscreen" and not facts.get("turned",false):
 		var away:Vector3=(g.player.eye()-g.TRAY_VIEW).normalized()
 		if g.player.forward().dot(away)>.284 or g.current_zone!=1:
@@ -624,6 +638,7 @@ func light_tick(dt:float)->void:
 	if not story():super.light_tick(dt);return
 	if g.street.active:return
 	var lights=g.room.fixtures
+	if stage=="crop" and is_instance_valid(photographer):photographer.light_tick(lights,g.opts.reduced)
 	var warm:float=1.
 	var counter:=1.
 	var lab:=1.
@@ -641,6 +656,8 @@ func light_tick(dt:float)->void:
 	if stage=="ring" and g.elapsed_step<1.6:
 		lights.desk.light_energy=.05+smoothstep(.0,.75,g.elapsed_step)*.96
 		lights.counter.light_energy=smoothstep(.21,1.21,g.elapsed_step)*2.61
+	var counter_power:=clampf(lights.counter.light_energy/2.61,.0,1.)
+	g.room.counter_bulb.emission_energy_multiplier=4.6*counter_power*counter_power
 	foyer.fixtures.fuses.light_energy=.5 if stage=="power" else .039
 	foyer.fixtures.silk.light_energy=warm*(1.55 if stage=="shoes" else .512)
 	foyer.fixtures.flower.light_energy=.031+(.26+.083*sin(sim_time*3.17))*g.player.aim if stage=="clip" else .0

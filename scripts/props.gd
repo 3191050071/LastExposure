@@ -273,7 +273,7 @@ func camera_prop(p:Vector3,rot=0.,name_tag:="rangefinder",scale_factor:=1.,mask:
 	finish()
 	return camera_root
 
-func ceiling_lamp(p:Vector3,drop:float,hot:=true,col:=DEEP) -> void:
+func ceiling_lamp(p:Vector3,drop:float,hot:=true,col:=DEEP,filament:="bulb") -> void:
 	push(p)
 	cylinder("iron",Y*(drop-.017),.116,.04,PATINA,24)
 	tube("cord",Y*drop,Y*.225,.009)
@@ -281,7 +281,7 @@ func ceiling_lamp(p:Vector3,drop:float,hot:=true,col:=DEEP) -> void:
 	tube("iron",Y*.027,Y*.164,.241,col,32,.081,false)
 	ring("brass",Y*.025,Y,.241,.009,PATINA,32)
 	disc("paint",Y*.027,-Y,.234,Color("eedeb5"),32)
-	ell("bulb" if hot else "porcelain",Y*.005,Vector3(.073,.086,.073),WHITE,14,8)
+	ell(filament if hot else "porcelain",Y*.005,Vector3(.073,.086,.073),WHITE,14,8)
 	pop()
 
 func bankers_lamp(p:Vector3,rot:=0.,hot:=true)->void:

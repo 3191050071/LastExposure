@@ -2,6 +2,7 @@ extends "res://scripts/building.gd"
 
 var watching:Array[Node3D]=[]
 var hinges:Array[Node3D]=[]
+var counter_bulb:StandardMaterial3D
 const PENCIL=preload("res://assets/fonts/LXGWWenKai-Regular.ttf")
 
 func reception() -> void:
@@ -257,7 +258,8 @@ func circulator(p:Vector3)->void:
 	pop()
 
 func shop_lights() -> void:
-	ceiling_lamp(Vector3(-1.42,2.614,3.33),.806,true,Color("32584d"))
+	counter_bulb=lib.plain("counter_bulb",Color("ffdeb2"),.0,.28,4.6)
+	ceiling_lamp(Vector3(-1.42,2.614,3.33),.806,true,Color("32584d"),"counter_bulb")
 	ceiling_lamp(Vector3(-3.713,2.587,1.381),.838,false,Color("4c4737"))
 	lamp("counter",Vector3(-1.42,2.439,3.33),Color("ffc27d"),2.61,4.57,true,Vector3(-1.72,.041,3.324),67.,1.42)
 	lamp("counter_fill",Vector3(-1.436,2.538,3.33),Color("ffce90"),.742,3.55,false,null,44.,.72)

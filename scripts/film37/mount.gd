@@ -23,6 +23,7 @@ const NEXT={
 
 static func anticipate(stage:String,library)->void:
 	match stage:
+		"power","ring","shoes":warm("studio2")
 		"crop","double":warm("candles")
 		"birthday","candles":warm("ward")
 		"ward","bed","exchange":warm("masks")

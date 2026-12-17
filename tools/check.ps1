@@ -34,6 +34,8 @@ try {
     Test-LastExposureScene 'workshop' '^WORKSHOP .+ 0 failures'
     Test-LastExposureScene 'cast_check' '^CAST_CHECK .+ 0 failures'
     Test-LastExposureScene 'reel_run' '^FIRST_REEL .+ 0 failures'
+    Test-LastExposureScene 'photographer' '^PHOTOGRAPHER .+ 0 failures'
+    Test-LastExposureScene 'photographer' '^PHOTOGRAPHER .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'sleeve' '^SLEEVE .+ 0 failures'
     Test-LastExposureScene 'sleeve' '^SLEEVE .+ 0 failures' @('silent','reduced','assist') '_silent'
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
