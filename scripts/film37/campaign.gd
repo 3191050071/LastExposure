@@ -9,7 +9,11 @@ const Foyer=preload("res://scripts/film37/foyer.gd")
 const Sleeve=preload("res://scripts/film37/sleeve.gd")
 const Photographer=preload("res://scripts/film37/photographer.gd")
 const LanePlan=preload("res://scripts/film37/floorplan.gd")
-const PAVEMENT=Rect2(-13.412,.552,25.488,7.29)
+const Sight=preload("res://scripts/paths.gd")
+const PENCIL_CLEARANCE=.258
+# The western cordon zigzags. Behind it there is a strip of floor between
+# the wooden barricades and the end wall, unreachable from the street.
+const PAVEMENT=Rect2(-12.386,.559,24.48,7.277)
 var sleeve=Sleeve.new()
 var alley=LanePlan.new()
 var pencilled:=PackedVector3Array()
@@ -331,13 +335,30 @@ func change_tab(tab:int)->void:
 
 func trace_lane()->void:
 	pencilled.clear()
-	if not g.street.active or not map_trace or section!=3:return
-	var road:Vector3=g.street.ROAD_ORIGIN
-	if alley.revision==0:alley.build(road,[PAVEMENT],g.street.blocks)
-	var goal:=goal_point()
-	if stage=="hook":goal=road+Vector3(7.826,.015,2.421)
-	elif stage=="gate":goal=road+Vector3(2.37,.015,1.896)
-	pencilled=alley.path(g.player.position,goal)
+	if not g.street.active or section!=3:return
+	if alley.revision==0:alley.build(g.street.ROAD_ORIGIN,[PAVEMENT],g.street.blocks,PENCIL_CLEARANCE)
+	if map_trace:pencilled=lane_path(g.player.position,lane_approach())
+
+# On the rectangular street the pencil can skip grid turns if the entire
+# shortcut clears the stalls, including the width of the player's capsule.
+func lane_path(origin:Vector3,target:Vector3)->PackedVector3Array:
+	var raw:PackedVector3Array=alley.path(origin,target)
+	var line:=PackedVector3Array()
+	var previous:=LanePlan.xz(origin)
+	var i:=0
+	while i<raw.size():
+		var j:=raw.size()-1
+		while j>i and not Sight.clear_segment(previous,LanePlan.xz(raw[j]),alley.obstacles,PENCIL_CLEARANCE):
+			j-=1
+		line.append(raw[j])
+		previous=LanePlan.xz(raw[j])
+		i=j+1
+	return line
+
+func lane_approach()->Vector3:
+	if stage=="hook":return g.street.ROAD_ORIGIN+Vector3(7.826,.015,2.421)
+	if stage=="gate":return g.street.ROAD_ORIGIN+Vector3(2.37,.015,1.896)
+	return goal_point()
 
 func voice(name:String)->float:
 	var id:="r37_"+name

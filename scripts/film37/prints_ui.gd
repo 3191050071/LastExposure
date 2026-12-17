@@ -356,6 +356,9 @@ func notebook()->void:
 	if tab!=3:
 		paper_key("LB RB" if g.pad_active else "Q R","翻页",754.,813.)
 		if not records.is_empty():paper_key("A" if g.pad_active else "E","重听" if tab==1 else "放大",1021.,813.)
+	elif r.choosing_stop():
+		paper_key("LB RB" if g.pad_active else "Q R","换目的地",747.,813.)
+		paper_key("A" if g.pad_active else "E","切换指路",1064.,813.)
 	else:paper_key("A" if g.pad_active else "E","切换指路",754.,813.)
 
 func enlarged_photo()->void:
@@ -399,44 +402,114 @@ func print_sleeve()->void:
 	paper_key("LB RB" if g.pad_active else "Q R","切换印相",595.,813.)
 	paper_key("A" if g.pad_active else "E","下一张",901.,813.)
 
+# Match the actual shop bays. One transform for the streetscape, direction
+# arrow, approach points and sight lines despite the paper's unequal scales.
+const LANE_ZERO=Vector2(833.,267.)
+const LANE_SCALE=Vector2(49.,36.)
+const LANE_STORES=[
+	[-13.45,-11.21,"五金店"],[-11.21,-5.4,"北桥理发室"],
+	[-5.4,5.4,"永安照相馆"],[5.4,11.,"周记自行车行"],[11.,12.18,"音像"],
+	[-13.45,-12.2,"旅社"],[-12.2,-6.1,"南门百货"],[-6.1,.0,"惠民洗染店"],
+	[.0,6.1,"红星印务"],[6.1,12.18,"平安小食堂"]]
+
+func lane_xy(world:Vector3)->Vector2:
+	return LANE_ZERO+g.roll.LanePlan.xz(world-g.street.ROAD_ORIGIN)*LANE_SCALE
+
+func lane_fronts()->void:
+	var r=g.roll
+	var ink:=palette(DEEP_BLUE,.62)
+	var curb:=palette(FIBRE,.435)
+	for i in LANE_STORES.size():
+		var row:Array=LANE_STORES[i]
+		var x:float=LANE_ZERO.x+row[0]*LANE_SCALE.x
+		var bay:=Rect2(x+2.,199. if i<5 else 558.,(row[1]-row[0])*LANE_SCALE.x-4.,74.)
+		var tint:=i in [2,7,9]
+		var sign_colour:=DEEP_BLUE if tint else FIBRE
+		var over:=false
+		if i in [7,9]:
+			over=hit("bay_yard37" if i==7 else "bay_payphone",bay,true,false)
+		draw_rect(bay,palette(sign_colour,.249 if over else (.123 if tint else .056)))
+		draw_rect(bay,palette(sign_colour,.77),false,1.6,true)
+		if over:corners(bay,11.,OXIDE,2.)
+		var label:String=row[2]
+		var middle:=bay.get_center()
+		var size:=19 if bay.size.x<115. else 24
+		if i==2:
+			letter("永安照相馆",middle.x-28.,215.,29,7.,DEEP_BLUE,HAND,MID)
+			var doorplate:=Rect2(middle.x+107.,219.,49.,32.)
+			draw_rect(doorplate,ink,false,1.5)
+			centered("17",doorplate.get_center().x,235.,20,DEEP_BLUE,MONO)
+		elif i in [7,9]:
+			centered(label,middle.x,582.,22,DEEP_BLUE,HAND)
+			centered("晾衣院" if i==7 else "公用电话",middle.x,610.,19,OXIDE,HAND)
+		else:centered(label,middle.x,middle.y,size,sign_colour,HAND)
+	for y in [282.,548.]:
+		rule(172.,y,1431.,y,curb,1.4)
+		for i in 72:
+			var x:=175.+i*17.5
+			rule(x,y,x+4.,y+(-4. if y<300. else 4.),curb)
+	for x in [167.,1438.]:
+		for k in 20:
+			var y:=292.+12.6*k
+			rule(x-6.,y+6.,x+6.,y-6.,ink,2.3)
+	for id in ["street_gate","yard37","payphone"]:
+		var at:=lane_xy(r.point(id).pos)
+		var y:=278. if id=="street_gate" else 552.
+		rule(at.x-19.,y,at.x+19.,y,DEEP_BLUE,6.2)
+		for end in [-19.,19.]:rule(at.x+end,y-4.,at.x+end,y+4.,DEEP_BLUE,2.4)
+	for rect in r.alley.obstacles:
+		var local:Rect2=rect
+		local.position-=r.LanePlan.xz(g.street.ROAD_ORIGIN)
+		local=local.intersection(r.PAVEMENT)
+		if not local.has_area():continue
+		var area:=Rect2(LANE_ZERO+local.position*LANE_SCALE,local.size*LANE_SCALE)
+		draw_rect(area,palette(DEEP_BLUE,.217))
+		draw_rect(area,ink,false,1.27)
+	letter("北 桥 巷",801.,387.,38,11.,palette(FIBRE,.199),HAND,MID)
+
 func lane_map()->void:
+	var r=g.roll
+	var here:=Vector2(345.,100.)
+	draw_colored_polygon(PackedVector2Array([here+Vector2(13.,-11.),here+Vector2(2.,14.),here+Vector2(0.,2.),here+Vector2(-13.,-1.)]),GLASS)
+	centered("你",379.,102.,20,CREAM,HAND)
+	draw_arc(Vector2(432.,101.),10.,.0,TAU,28,SIGNAL,2.1,true)
+	draw_circle(Vector2(432.,101.),3.7,SIGNAL)
+	centered("目的地",487.,102.,20,CREAM,HAND)
 	paper(Rect2(110.,181.,1381.,557.),Color("e7d7ba"))
-	var scale_px:=47.
-	var start:=Vector2(786.,320.)
 	for i in 31:
 		var x:=148.+i*43.
-		rule(x,203.,x,712.,palette(DEEP_BLUE,.101))
-	for row in [[-9.,5.1,"理发店"],[-.08,10.6,"永安照相馆"],[8.18,5.6,"周记自行车行"]]:
-		var rect:=Rect2(Vector2(start.x+(row[0]-.5*row[1])*scale_px,211.),Vector2(row[1]*scale_px-6.,109.))
-		draw_rect(rect,palette(DEEP_BLUE,.13))
-		draw_rect(rect,INK,false,2.)
-		centered(row[2],rect.get_center().x,263.,24,INK,HAND)
-	for loc in [[g.roll.Gate.DOOR.x,"晾衣院"],[g.street.KIOSK.x,"电话亭"]]:
-		var x:float=start.x+loc[0]*scale_px
-		var mark:=Rect2(x-68.,608.,136.,33.)
-		draw_rect(mark,palette(DEEP_BLUE,.134))
-		centered(loc[1],x,625.,21,DEEP_BLUE,HAND)
-	var spot:Vector3=g.roll.goal_point()-g.street.ROAD_ORIGIN
-	var player:Vector3=g.player.position-g.street.ROAD_ORIGIN
-	var marker:=start+Vector2(spot.x,spot.z)*Vector2(47.,36.)
-	var me:=start+Vector2(player.x,player.z)*Vector2(47.,36.)
-	var dir:Vector3=g.player.forward()
-	var f:=Vector2(dir.x,dir.z).normalized()
+		rule(x,193.,x,724.,palette(DEEP_BLUE,.075))
+	lane_fronts()
+	var marker:=lane_xy(r.lane_marker())
+	var me:=lane_xy(g.player.position)
+	var f:Vector2=(r.LanePlan.xz(g.player.forward())*LANE_SCALE).normalized()
 	var side:=f.orthogonal()
-	if g.roll.map_trace:
+	if r.map_trace:
 		var path:=PackedVector2Array([me])
-		for point in g.roll.pencilled:
-			var local:Vector3=point-g.street.ROAD_ORIGIN
-			path.append(start+Vector2(local.x,local.z)*Vector2(47.,36.))
+		for point in r.pencilled:path.append(lane_xy(point))
 		if path.size()>1:
+			draw_polyline(path,palette(CARD,.889),6.,true)
 			draw_polyline(path,DEEP_BLUE,3.,true)
-			draw_arc(path[-1],8.,.0,TAU,27,DEEP_BLUE,2.,true)
-			draw_dashed_line(path[-1],marker,OXIDE,1.6,6.,true,true)
-	draw_circle(marker,6.,RUST)
-	draw_arc(marker,16.,.0,TAU,32,RUST,2.)
-	draw_colored_polygon(PackedVector2Array([me+f*19.,me-side*12.-f*11.,me-f*3.,me+side*12.-f*11.]),DEEP_BLUE)
-	txt("蓝色箭头是你，红圈是目标。",176.,659.,21,FIBRE,HAND)
-	soft_button("trace","收起路线" if g.roll.map_trace else "画出路线",Rect2(536.,647.,197.,52.),true,true,20)
-	txt(g.goal_text(),1411.,659.,22,OXIDE,HAND,RIGHT)
+			draw_arc(path[-1],7.,.0,TAU,27,DEEP_BLUE,2.,true)
+			if path[-1].distance_to(marker)>9.:
+				draw_dashed_line(path[-1],marker,OXIDE,2.,6.,true,true)
+	draw_arc(marker,17.,.0,TAU,32,CARD,5.,true)
+	draw_circle(marker,5.6,OXIDE)
+	draw_arc(marker,17.,.0,TAU,32,OXIDE,2.7,true)
+	var arrow:=PackedVector2Array([me+f*20.,me-side*12.-f*11.,me-f*3.,me+side*12.-f*11.])
+	draw_colored_polygon(arrow,DEEP_BLUE)
+	arrow.append(arrow[0])
+	draw_polyline(arrow,CARD,1.5,true)
+	var pin:int=r.stop_index
+	for i in r.STOPS.size():
+		var area:=Rect2(163.+i*157.,656.,144.,52.)
+		var over:=hit("pin_"+r.STOPS[i],area,true,false)
+		if pin==i or over:draw_rect(area,palette(DEEP_BLUE,.171 if pin==i else .089))
+		if pin==i:rule(area.position.x,708.,area.end.x,708.,DEEP_BLUE,3.)
+		if over:corners(area,8.,DEEP_BLUE,1.8)
+		centered(["当前目标","晾衣院","公用电话"][i],area.get_center().x,682.,22,DEEP_BLUE if i==pin or over else FIBRE,HAND)
+	soft_button("trace","收起路线" if r.map_trace else "画出路线",Rect2(664.,656.,182.,52.),true,true,21)
+	var destination:String=[g.goal_text(),"对街惠民洗染店，推开绿门","平安小食堂门口，拿起听筒"][pin]
+	txt(destination,1432.,668.,22,OXIDE,HAND,RIGHT)
 
 const DEEP_BLUE=Color("27556b")

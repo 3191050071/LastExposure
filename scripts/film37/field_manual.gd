@@ -77,7 +77,10 @@ static func instructions(g)->Array:
 			rows.append([snap,"拍照","用取景器检查幕布前的影子。等对焦框合拢再拍照。"])
 	if r.story():
 		rows.append(["Y" if pad else "Tab","调查手册","左右切换分类，LB / RB 翻页。声音回放中按 A 重听。" if pad else "A / D 切换分类，Q / R 翻页。声音回放中按 E 重听。"])
-		rows.append(["方向键左" if pad else "M","地图","打开地图后按 X 画出路线，再按一次收起。" if pad else "在地图上按 H 画出路线，再按一次收起。"])
+		var directions:="打开地图后按 X 画出路线，再按一次收起。" if pad else "在地图上按 H 画出路线，再按一次收起。"
+		if g.street.active and not r.inside_yard:
+			directions="按 X 画出或收起路线。LB / RB 切换巷内目的地。" if pad else "按 H 画出或收起路线。Q / R 切换巷内目的地。"
+		rows.append(["方向键左" if pad else "M","地图",directions])
 	else:
 		rows.append(["方向键" if pad else "W A S D","独立试片","试灯时左右选择，上下调整。叠印时移动底片。"])
 		rows.append(["LB / RB" if pad else "Q / R","旋转底片","叠印时转动底片。按 Y 重置。" if pad else "叠印时转动底片。按退格键重置。"])

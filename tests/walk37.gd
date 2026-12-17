@@ -106,8 +106,33 @@ func visit(key_id:String,x:float,z:float,run:=false)->void:
 	key(KEY_E)
 	await elapsed(.083)
 
+func follow_lane(id:String)->void:
+	if interrupted:return
+	var objective:Vector3=r.goal_point()
+	key(KEY_M)
+	if id=="yard37":key(KEY_R)
+	elif id=="payphone":tap(JOY_BUTTON_LEFT_SHOULDER)
+	elif not r.map_trace:key(KEY_E)
+	var path:PackedVector3Array=r.pencilled.duplicate()
+	verify(r.choosing_stop() and r.goal_point()==objective,"Optional route keeps the investigation")
+	verify(not path.is_empty() and r.lane_marker()==r.point(id).pos,"Route to "+id)
+	await photo("route_"+id)
+	key(KEY_ESCAPE)
+	for waypoint in path:
+		var here:Vector3=waypoint-g.street.ROAD_ORIGIN
+		await walk(here.x,here.z)
+		if interrupted:return
+	await look(r.point(id).pos)
+	if g.interaction!=id:
+		verify(false,"Interact at the drawn endpoint "+id)
+		interrupted=true
+		return
+	key(KEY_E)
+	await elapsed(.083)
+	verify(r.stop_index==0,"Return to main route from "+id)
+
 func in_court()->void:
-	await visit("yard37",-1.42,6.43)
+	await follow_lane("yard37")
 	if interrupted:return
 	verify(r.inside_yard and g.mode=="play","Through the laundry")
 	await visit("slots37",-4.147,7.566)
@@ -129,9 +154,8 @@ func in_court()->void:
 	await visit("out37",-1.46,8.013)
 	verify(not r.inside_yard and r.stage=="rain","Back in North Bridge Lane")
 	if interrupted:return
-	await walk(-1.43,5.128)
-	await walk(5.428,5.217)
-	await visit("payphone",6.872,6.159)
+	await follow_lane("payphone")
+	if interrupted:return
 	verify(r.work=="kiosk37","Lift the payphone receiver")
 	keys([KEY_7,KEY_1,KEY_2,KEY_4,KEY_8,KEY_6])
 	await elapsed(1.03)
@@ -157,8 +181,12 @@ func route()->void:
 	await elapsed(1.47)
 	verify(r.work=="matched","Recreate photo in motion")
 	key(KEY_E)
-	await visit("key37",7.94,2.65)
-	await visit("street_gate",2.34,1.98)
+	if "courtyard" in options:
+		await follow_lane("key37")
+		await follow_lane("street_gate")
+	else:
+		await visit("key37",7.94,2.65)
+		await visit("street_gate",2.34,1.98)
 	await elapsed(2.32)
 	if "courtyard" in options:
 		verify(r.stage=="power" and not g.street.active,"Optional detour still leads to the dark shop")

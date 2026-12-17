@@ -4,6 +4,8 @@ extends "res://scripts/film37/campaign.gd"
 const Yard=preload("res://scripts/film37/yard_set.gd")
 const Gate=preload("res://scripts/film37/yard_gate.gd")
 const NOTES37=["slots37","slip37"]
+const STOPS=["main","yard37","payphone"]
+var stop_index:=0
 var dial=preload("res://scripts/film37/payphone.gd").new()
 var yard
 var laundry
@@ -15,6 +17,7 @@ var answering:=.0
 func columns()->int:return int(facts.get("laundry_seen",0))&7
 
 func before_start(data:Dictionary,retry:bool)->void:
+	stop_index=0
 	super.before_start(data,retry)
 	inside_yard=false
 	if not story() or not Guide.exterior(stage):return
@@ -74,6 +77,7 @@ func occupy(want:bool)->void:
 		yard.update(.0,line_index,g.opts.reduced,g.opts.quality)
 
 func through_gate(want:bool)->void:
+	stop_index=0
 	hold_picture(false)
 	comparison=.0
 	wheel_match=.0
@@ -131,6 +135,29 @@ func goal_point()->Vector3:
 	if inside_yard:return point("out37" if columns()==7 else ("slip37" if start_dry() else "rope37")).pos
 	return super.goal_point()
 
+func advance(id:String)->void:
+	stop_index=0
+	super.advance(id)
+
+# An optional pencil mark never changes the live objective or checkpoint.
+func choosing_stop()->bool:
+	return work=="book" and section==3 and g.street.active and not inside_yard
+
+func lane_marker()->Vector3:
+	return goal_point() if stop_index==0 else point(STOPS[stop_index]).pos
+
+func lane_approach()->Vector3:
+	match STOPS[stop_index]:
+		"yard37":return g.street.ROAD_ORIGIN+Gate.BACK-Vector3.BACK*.389
+		"payphone":return g.street.ROAD_ORIGIN+Vector3(6.872,.015,6.159)
+	return super.lane_approach()
+
+func choose_stop(index:int)->void:
+	stop_index=posmod(index,STOPS.size())
+	map_trace=true
+	trace_lane()
+	g.sound.paper()
+
 func trace_lane()->void:
 	if not inside_yard:
 		super.trace_lane()
@@ -158,7 +185,9 @@ func activate(id:String)->void:
 		super.activate(id)
 		return
 	if id=="yard37" and not inside_yard:through_gate(true)
-	elif id=="payphone" and not inside_yard:dial.open(self)
+	elif id=="payphone" and not inside_yard:
+		stop_index=0
+		dial.open(self)
 	elif not inside_yard:super.activate(id)
 	elif id=="out37":through_gate(false)
 	elif id in NOTES37:
@@ -233,6 +262,9 @@ func adjust(v:Vector2i)->bool:
 	return super.adjust(v)
 
 func turn(n:int)->bool:
+	if choosing_stop():
+		choose_stop(stop_index+signi(n))
+		return true
 	if work=="kiosk37":dial.move(g,Vector2i(0,signi(n)));return true
 	if work=="rope37":move_rope(signi(n));return true
 	return super.turn(n)
@@ -243,6 +275,10 @@ func primary()->bool:
 	return super.primary()
 
 func action(id:String)->void:
+	if choosing_stop() and (id.begins_with("pin_") or id.begins_with("bay_")):
+		var index:=STOPS.find(id.substr(4))
+		if index>=0:choose_stop(index)
+		return
 	if work=="kiosk37":
 		dial.action(self,id)
 		return

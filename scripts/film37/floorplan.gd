@@ -24,6 +24,9 @@ func build(root:Vector3,rooms:Array,blocks:Array,margin:=.258)->void:
 		bounds=outline if i==0 else bounds.merge(outline)
 	min_corner=bounds.position
 	var dims:=Vector2i((bounds.size/UNIT).ceil())
+	# A final partial row or column must have its cell centres on the floor.
+	# Joined rooms already mask any cells outside their individual outlines.
+	if floors.size()==1:dims=Vector2i((bounds.size/UNIT).round()).max(Vector2i.ONE)
 	path_grid.region=Rect2i(Vector2i.ZERO,dims)
 	path_grid.cell_size=Vector2.ONE*UNIT
 	path_grid.offset=min_corner+Vector2.ONE*.5*UNIT

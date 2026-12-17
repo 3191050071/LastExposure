@@ -91,12 +91,16 @@ func path(start:Vector3,goal:Vector3)->PackedVector3Array:
 	return result
 
 func visible(a:Vector2,b:Vector2)->bool:
+	return clear_segment(a,b,boxes)
+
+static func clear_segment(a:Vector2,b:Vector2,blockers:Array[Rect2],padding:=.0)->bool:
 	var center:=(a+b)*.5
 	var half:=(b-a)*.5
 	var ext:=half.abs()
-	for rect in boxes:
+	for rect in blockers:
 		var r:=rect.size*.5
 		var t:=center-rect.position-r
+		if padding>0.:r+=Vector2.ONE*padding
 		if absf(t.x)>r.x+ext.x or absf(t.y)>r.y+ext.y:
 			continue
 		if absf(t.cross(half))>r.x*ext.y+r.y*ext.x:
