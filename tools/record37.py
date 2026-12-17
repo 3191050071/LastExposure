@@ -114,7 +114,7 @@ def speech():
 def camera():
     for n in range(3):
         s.restart("leaf" + str(n))
-        x = np.zeros((frames(1.284),2),"f")
+        x = np.zeros((frames(.53),2),"f")
         def mechanical(at, freq, level, release, side, high=7810):
             t = time(.182)
             b = (noise(t, 301, high)*env(t,.00023,.00332)*.67
@@ -122,41 +122,63 @@ def camera():
             for f, gain in ((1.,1.1),(1.64,.56),(3.811,.277),(8.427,.224),(13.272,.192)):
                 b += ring(t,freq*f,release*(.78+.36*s.rng.random()),gain,.00019)
             mix(x,b,at,level,side)
-        # The finger and latch, mirror stop, paired cloth curtains, return and rebound.
-        mechanical(.006,682,.311,.009,-.312)
-        mechanical(.019,349,.4,.015,-.24)
-        mechanical(.034,174,1.13,.029,.068,5614)
-        mechanical(.039,232,.783,.021,.27,3316)
+        # The button, latch, paired cloth curtains, hammer and rebound.
+        mechanical(.002,749,.282,.006,-.258)
+        mechanical(.011,461,.361,.007,-.114)
+        mechanical(.018,226,.911,.011,.067,9451)
+        mechanical(.021,329,.69,.012,.179,7216)
         t = time(.162)
-        for t0 in (.051,.089):
-            mix(x,noise(t,730,9620)*env(t,.00084,.012)*.249,t0,.91,-.21)
-            mix(x,noise(t,189,2126)*env(t,.005,.011)*.481,t0,.94,.231)
-        mechanical(.069,442,.562,.013,-.22)
-        mechanical(.108,321,.661,.017,.18)
-        mechanical(.132+n*.003,152,.944,.033,.027,6411)
-        mechanical(.142+n*.003,219,.72,.017,-.125)
-        mechanical(.154+n*.003,401,.24,.011,-.2)
-        # Spring brake and film winding teeth. Variable speed; the wheel coasts to a stop.
-        t = time(.612)
-        rot = shape(t,(.0,12),(.056,52),(.19,91),(.36,71),(.57,0))
-        a = np.cumsum(rot)/SR
-        gear = np.power(np.maximum(.0, sine(1,a)),10)
-        hum = tone(127.+rot*4.1,t)+.21*tone(310.+rot*9.52,t)
-        y = (.051*hum+(.05+.208*gear)*noise(t,423,3973))*shape(t,(0.,0),(.07,.9),(.2,1),(.46,.54),(.55,0))
-        mix(x,y,.293,.69,.36)
-        mechanical(.318,394,.18,.012,.28)
-        mechanical(.806,249,.264,.014,.39,4120)
-        mechanical(.852,467,.131,.012,.26,8126)
-        x = space(x,.084,.617,True,color=3708)
-        x = 1.53*fs(x,64,11112) + .36*fs(x,77,711)
-        write("r37_release"+str(n), np.tanh(x*.384),.88,ogg=False)
+        for t0,side in [(.028,-.31),(.071,.32)]:
+            mix(x,noise(t,1100,10620)*env(t,.00054,.016)*.417,t0,.919,side)
+            mix(x,noise(t,189,2743)*env(t,.003,.014)*.464,t0,.9,side*.39)
+        mechanical(.048,633,.322,.008,-.17)
+        mechanical(.085,471,.415,.011,.18)
+        mechanical(.099+n*.003,134,1.14,.022,.027,6511)
+        mechanical(.108+n*.003,268,.937,.015,-.125,9267)
+        mechanical(.123+n*.003,385,.317,.009,-.2)
+        mechanical(.173+n*.003,279,.117,.013,-.149)
+        x = space(x,.032,.481,True,color=3973)
+        x = 1.31*fs(x,72,12212) + .27*fs(x,69,614)
+        pressed = np.tanh(x*.429)
+        write("r37_release"+str(n),pressed,.892,ogg=False)
+        if n==0:
+            wall=space(fs(pressed.mean(axis=1),129,3650),.34,.637,color=3192)
+            write("r37_bounce",wall,.712,ogg=False)
+    # Manual thumb lever. Teeth do not produce a continuous motor pitch.
+    s.restart("advance-one-frame")
+    x=np.zeros((frames(1.047),2),"f")
+    t=time(.57)
+    drag=noise(t,336,3207)*shape(t,(0,0),(.064,.042),(.17,.026),(.31,.048),(.38,.0))
+    mix(x,drag,.289,.83,.273)
+    for j in range(18):
+        u=j/17
+        at=.311+.281*(.79*u+.21*u*u)+s.rng.uniform(-.0027,.0027)
+        t=time(.061)
+        tap=(noise(t,1800,8685)*env(t,.0003,.0039)*.228+ring(t,624-121*u,.0064,.48))
+        tap+=ring(t,1597+218*u,.0049,.128)
+        mix(x,tap,at,s.rng.uniform(.277,.481),.09+.33*u)
+    for at,freq,vol in [(.282,381,.51),(.606,174,.732),(.642,331,.22),(.741,411,.438),(.764,912,.237)]:
+        t=time(.15)
+        mix(x,ring(t,freq,.016)+.62*noise(t,191,5262)*env(t,.0004,.008),at,vol,.29)
+    write("r37_wind",space(x,.053,.477,True),.688,ogg=False)
     s.restart("charging")
-    t = time(1.921)
-    pitch = 1359.+3390.*(1.-np.exp(-3.*t))
-    y = (tone(pitch,t)*.14+noise(t,1122,4442)*.048+tone(.282*pitch,t)*.09)*env(t,.16,.51)
-    mix(y,noise(.1,418,4120)*env(time(.1),.001,.013),1.794,.16)
-    mix(y,ring(time(.127),982,.027,.103),1.794)
-    write("r37_charge",y,.37,ogg=False)
+    t = time(2.32)
+    pitch = 2084.+1684.*(1.-np.exp(-1.817*t))+4.*sine(4.61,t)
+    y = (.084*tone(pitch,t)+.049*noise(t,1582,4413)+.036*tone(.419*pitch,t))
+    y *= shape(t,(0,0),(.214,0),(.43,.12),(.72,.61),(1.35,.33),(2.036,.137),(2.272,0))
+    write("r37_charge",y,.224,ogg=False)
+    t=time(.31)
+    relay=noise(t,923,7819)*env(t,.0003,.0047)*.44
+    relay+=ring(t,332,.018,.873)+ring(t,878,.048,.313)+ring(t,1841,.036,.179)
+    mix(relay,ring(time(.117),526,.009,.362),.019)
+    write("r37_ready",relay,.79,ogg=False)
+    s.restart("sulphur")
+    t=time(1.237)
+    flick=noise(t,850,7829)*shape(t,(0,0),(.041,.51),(.141,.163),(.174,0))
+    mix(flick,noise(t,97,931)*env(t,.023,.144),.105,.477)
+    for i in range(49):
+        mix(flick,noise(.031,2800,11146)*env(time(.031),.00034,.003),.135+.711*(i/49)**2,.172*(1.-i/49))
+    write("r37_match",space(flick,.05,.663),.732,ogg=False)
 
 
 def cues():

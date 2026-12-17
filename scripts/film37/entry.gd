@@ -4,7 +4,7 @@ extends "res://scripts/game.gd"
 const Roll=preload("res://scripts/film37/dawn.gd")
 const Frame=preload("res://scripts/film37/dawn_ui.gd")
 var roll=Roll.new()
-var release_id:=0
+var mechanism=preload("res://scripts/film37/shutter.gd").new()
 
 func _init()->void:
 	ui.free()
@@ -13,6 +13,7 @@ func _init()->void:
 	roll.g=self
 
 func clean_transients()->void:
+	mechanism.stop()
 	roll.stop_title()
 	if roll.active:roll.stop()
 	roll.cover_checked=false
@@ -24,6 +25,9 @@ func _process(dt:float)->void:
 	if ready_for_input and not frozen and not stop_requested and mode=="work":
 		roll.work_tick(minf(dt,.1))
 	super._process(dt)
+	if ready_for_input and roll.active and not stop_requested:
+		mechanism.setup(sound)
+		mechanism.tick(self,minf(.1,dt))
 	if ready_for_input and not frozen and not stop_requested:roll.title_tick(minf(dt,.1))
 	if roll.active and not frozen and not stop_requested:
 		roll.light_tick(minf(dt,.1) if mode in ["work","play"] else .0)
@@ -71,13 +75,15 @@ func next_line(skip:=false)->void:
 	if roll.story():roll.next_line(skip)
 	else:super.next_line(skip)
 
+func flash_ready()->void:
+	if roll.active:mechanism.ready()
+	else:super.flash_ready()
+
 func flash_shot(defend:bool)->void:
 	if not roll.active:
 		super.flash_shot(defend)
 		return
-	sound.fx("r37_release"+str(release_id),-4.37,.957 if defend else 1.)
-	release_id=posmod(release_id+1,3)
-	sound.fx("r37_charge",-14.8,.947)
+	mechanism.press(self,defend)
 	cooldown=SHUTTER_DELAY
 	player.expose(opts.reduced)
 	flash=.85 if not defend else .948

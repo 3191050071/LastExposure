@@ -94,6 +94,9 @@ func _process(dt:float)->void:
 		print("INSTALLATION_OK ",mode," ",room.interactive.size()," targets, ",sound.streams.size()," loops, ",room.init_time," ms build")
 		leave()
 
+func flash_ready()->void:
+	sound.fx("charge",-19.869,1.091)
+
 func gameplay(dt:float)->void:
 	elapsed_step+=dt
 	autosave+=dt
@@ -106,8 +109,7 @@ func gameplay(dt:float)->void:
 		focus_tick(dt)
 	if cooldown>0.:
 		cooldown=maxf(.0,cooldown-dt)
-		if cooldown<=.0:
-			sound.fx("charge",-19.869,1.091)
+		if cooldown<=.0:flash_ready()
 	new_goal=maxf(.0,new_goal-dt)
 	hint_time=maxf(.0,hint_time-dt)
 	guide_time=maxf(.0,guide_time-dt)

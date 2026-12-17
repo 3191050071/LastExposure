@@ -211,8 +211,7 @@ func activate(id:String)->void:
 		"candles37":
 			strike=.004
 			g.player.set_aim(false,true)
-			g.sound.at("lever",party.point(),-13.,1.292)
-			g.sound.at("r37_charge",party.point(),-12.,.632)
+			g.sound.at("r37_match",party.point(),-9.71,.94)
 			g.sound.describe("〔 火柴擦亮。隔壁的电话响了 〕",3.9)
 			g.new_goal=.0
 			g.guide_time=.0
