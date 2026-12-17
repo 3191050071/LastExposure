@@ -71,6 +71,7 @@ try {
     Test-LastExposureScene 'last_roll' '^LAST_ROLL .+ 0 failures' @('silent','assist','reduced') '_assist'
     Test-LastExposureScene 'dawn' '^DAWN .+ 0 failures'
     Test-LastExposureScene 'dawn' '^DAWN .+ 0 failures' @('silent','assist','reduced') '_assist'
+    Test-LastExposureScene 'receipt' '^RECEIPT .+ 0 failures'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures' @('flash','assist','reduced') '_flash'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures' @('last','sun') '_sun'

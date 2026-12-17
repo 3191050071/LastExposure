@@ -25,6 +25,7 @@ var title_history:Dictionary={}
 var morning:=false
 var music_on:=false
 var cover_checked:=false
+var receipt=preload("res://scripts/film37/keepsake.gd").new()
 
 func create_dawn()->void:
 	if is_instance_valid(dawn):return
@@ -33,6 +34,8 @@ func create_dawn()->void:
 	dawn.setup(g.room.lib)
 
 func stop()->void:
+	receipt.reset()
+	receipt.orders.clear()
 	stop_title()
 	if is_instance_valid(dawn):dawn.restore(g)
 	g.sound.score_scene=""
@@ -74,7 +77,7 @@ func end_projection()->void:
 	g.scene_refresh=4
 
 func commit_choice(side:int)->void:
-	if not last_roll() or side<0 or side>2 or work in ["show37","cardend"]:return
+	if not last_roll() or side<0 or side>2 or work in ["show37","cardend","slipprint"]:return
 	g.sound.voice.stop()
 	decision=side
 	end_index=side
@@ -153,7 +156,7 @@ func work_tick(dt:float)->void:
 		dawn.transfer(g,negatives)
 		if negatives.assist:
 			record_player.stream_paused=negatives.displace!=0
-	elif work=="cardend":g.scene_refresh=0
+	elif work in ["cardend","slipprint"]:g.scene_refresh=0
 
 func light_tick(dt:float)->void:
 	super.light_tick(dt)
@@ -168,22 +171,40 @@ func light_tick(dt:float)->void:
 	elif not dawn.ready37 and (g.mode=="work" or g.mode=="dialogue" or g.transition>.486):
 		dawn.part(g.room)
 
+func adjust(v:Vector2i)->bool:
+	if work!="slipprint":return super.adjust(v)
+	if v.x!=0:receipt.choose(true,v.x)
+	else:g.ui.focus_change(v.y)
+	return true
+
+func turn(n:int)->bool:
+	if work!="slipprint":return super.turn(n)
+	receipt.choose(false,n)
+	return true
+
 func primary()->bool:
+	if work=="slipprint":
+		receipt.answer(g.ui.action_id())
+		return true
 	if work=="show37":
 		if ending_time>1.456:show_card()
 		return true
 	if work=="cardend":
 		var answer:String=g.ui.action_id()
-		action(answer if answer in ["take37","fork37","watchend"] else "take37")
+		action(answer if answer in ["take37","fork37","watchend","receipt37"] else "take37")
 		return true
 	return super.primary()
 
 func action(id:String)->void:
+	if work=="slipprint":
+		receipt.answer(id)
+		return
 	if work=="show37":
 		if id in ["back","skip37"] and ending_time>1.456:show_card()
 		return
 	if work=="cardend":
 		match id:
+			"receipt37":receipt.open(self)
 			"take37","back":g.title()
 			"fork37":restore_fork()
 			"watchend":

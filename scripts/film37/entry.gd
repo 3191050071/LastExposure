@@ -192,6 +192,9 @@ func _input(event:InputEvent)->void:
 
 func key_event(event:InputEventKey)->void:
 	var key:=event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+	if event.pressed and not event.echo and mode=="work" and roll.work=="cardend" and key==KEY_P:
+		roll.action("receipt37")
+		return
 	if event.pressed and not event.echo and mode=="work" and roll.work=="kiosk37":
 		if key in [KEY_BACKSPACE,KEY_KP_MULTIPLY,KEY_ASTERISK] or event.unicode==42:
 			roll.action("reset37")
@@ -225,7 +228,8 @@ func pad_button(event:InputEventJoypadButton)->void:
 		return
 	if event.pressed and mode=="work" and roll.active:
 		if event.button_index==JOY_BUTTON_X:
-			if roll.work=="book" and roll.sleeve.available(roll):roll.action("sleeve37")
+			if roll.work=="cardend":roll.action("receipt37")
+			elif roll.work=="book" and roll.sleeve.available(roll):roll.action("sleeve37")
 			elif roll.work=="book" and roll.splice_box.available(roll):roll.action("align37")
 			else:prompt_hint()
 			return

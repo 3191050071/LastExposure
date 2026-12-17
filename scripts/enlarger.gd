@@ -69,6 +69,12 @@ func preview()->void:
 	if not any:
 		error="找不到原片，暂时无法加印。"
 		return
+	expose(Model)
+
+func on_screen()->bool:
+	return g.mode=="proof"
+
+func expose(model:GDScript)->void:
 	printer=SubViewport.new()
 	printer.name="Enlarger"
 	printer.size=Model.PAPER_SIZE
@@ -77,21 +83,28 @@ func preview()->void:
 	printer.transparent_bg=false
 	printer.render_target_update_mode=SubViewport.UPDATE_ONCE
 	g.add_child(printer)
-	var paper:=Model.new()
+	var paper=model.new()
 	printer.add_child(paper)
 	paper.prepare(g,self)
 	var ticket:=run
 	await RenderingServer.frame_post_draw
-	if ticket!=run or g.mode!="proof" or not is_instance_valid(printer):return
+	if ticket!=run or not on_screen() or not is_instance_valid(printer):return
 	ready=true
 
+func prefix()->String:
+	return "shot" if single else "roll"
+
+func printed()->void:
+	g.sound.fx("shutter",-15.716,.772)
+	g.ui.reset_focus("back")
+
 func save()->void:
-	if not ready or busy or not saved.is_empty() or g.mode!="proof":return
+	if not ready or busy or not saved.is_empty() or not on_screen():return
 	busy=true
 	error=""
 	var ticket:=run
 	await RenderingServer.frame_post_draw
-	if ticket!=run or g.mode!="proof" or not is_instance_valid(printer):return
+	if ticket!=run or not on_screen() or not is_instance_valid(printer):return
 	var image:Image=printer.get_texture().get_image()
 	var dir:String=g.store.root+SUBFOLDER
 	if not image or image.is_empty() or image.get_size()!=Model.PAPER_SIZE:
@@ -99,7 +112,7 @@ func save()->void:
 	elif DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))!=OK:
 		error="无法创建相纸目录。"
 	else:
-		var name:="YA_%s_%d"%["shot" if single else "roll",int(Time.get_unix_time_from_system())]
+		var name:="YA_%s_%d"%[prefix(),int(Time.get_unix_time_from_system())]
 		var n:=0
 		var path:=dir+name+".jpg"
 		while FileAccess.file_exists(path):
@@ -107,8 +120,7 @@ func save()->void:
 			path=dir+name+"_%02d.jpg"%n
 		if image.save_jpg(path,.972)==OK:
 			saved=path
-			g.sound.fx("shutter",-15.716,.772)
-			g.ui.reset_focus("back")
+			printed()
 		else:
 			error="加印失败，请检查写入权限和磁盘空间。"
 	busy=false

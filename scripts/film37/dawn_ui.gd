@@ -6,6 +6,7 @@ func workshop()->void:
 	match g.roll.work:
 		"show37":cut37()
 		"cardend":end_card37()
+		"slipprint":receipt_preview()
 		_:super.workshop()
 
 func title_screen()->void:
@@ -64,8 +65,8 @@ func end_card37()->void:
 	letter("永 安       /       "+("三月七日" if warm else "九月十八日"),762.,669.,21,3.,FIBRE,HAND)
 	txt(["37","—","00"][index],1433.,663.,26,FIBRE,MONO,RIGHT)
 	if warm:
-		rule(1237.,683.,1321.,672.,palette(INK,.512))
-		txt("别修了。",1239.,642.,21,INK,HAND)
+		rule(1237.,702.,1321.,697.,palette(INK,.512))
+		txt("别修了。",1239.,666.,21,INK,HAND)
 	restore()
 	letter("留 影    /    第 三 十 七 张 底 片",123.,131.,19,3.,GOLD)
 	rule(123.,187.,563.,187.,palette(GOLD,.418))
@@ -84,4 +85,61 @@ func end_card37()->void:
 	var ok:bool=not r.fork.is_empty()
 	soft_button("fork37","回到第 37 张",Rect2(121.,688.,369.,58.),false,ok,22)
 	badge_button("watchend",Rect2(123.,768.,367.,47.),"再看一次",GOLD,20)
+	badge_button("receipt37",Rect2(702.,775.,286.,62.),("X" if g.pad_active else "P")+"　加印取件联",GOLD,23)
 	txt("LAST EXPOSURE       /       2006.09.18",1461.,817.,16,PALE,MONO,RIGHT)
+
+func receipt_row(area:Rect2,kind:String,keys:String,title:String,index:int,count:int)->void:
+	var can_switch:=count>1
+	var x:=area.position.x
+	var y:=area.position.y
+	var right:=area.end.x
+	txt(title,x,y,23,CREAM,medium)
+	if can_switch:keycap(keys,right-84.,y+2.,18,GOLD)
+	var bar:=Rect2(x,y+49.,area.size.x,62.)
+	draw_rect(bar,palette(FRAME,.53))
+	if can_switch:
+		soft_button(kind+"_prev","‹",Rect2(x,y+49.,58.,62.),false,true,32)
+		soft_button(kind+"_next","›",Rect2(right-58.,y+49.,58.,62.),false,true,32)
+	centered("%02d   /   %02d"%[index+1,maxi(1,count)],bar.get_center().x,bar.get_center().y,23,CREAM,MONO)
+
+func receipt_preview()->void:
+	var art=g.roll.receipt
+	cover(Color("101411"))
+	gradient(visible_area,palette(Color("694f31"),.37),palette(BLACK,.21),true)
+	var area:=Rect2(76.,102.,1020.,680.)
+	if art.ready and is_instance_valid(art.printer):
+		draw_rect(Rect2(area.position+Vector2(9.,14.),area.size),palette(BLACK,.636))
+		var tex:Texture2D=art.printer.get_texture()
+		# Viewport textures have no mipmaps. Average four bilinear samples
+		# across each display pixel so pen strokes survive a small window.
+		var size_px:=tex.get_size()
+		var pitch:=size_px/(area.size*fit)
+		if pitch.x<=1.51:
+			draw_texture_rect(tex,area,false)
+		else:
+			var sample:=0
+			for x:float in [-.25,.25]:
+				for y:float in [-.25,.25]:
+					sample+=1
+					var source:=Rect2(pitch*Vector2(x,y),size_px)
+					draw_texture_rect_region(tex,area,source,palette(WHITE,1./sample))
+	elif not art.error.is_empty():missing_photo(area)
+	else:centered("正在显影",588.,445.,28,CREAM,HAND)
+	letter("永安   /   取件联",1156.,110.,33,4.,CREAM,heading)
+	txt("JPG    2400 × 1600",1159.,179.,19,GOLD,MONO)
+	rule(1158.,239.,1505.,239.,palette(GOLD,.47))
+	receipt_row(Rect2(1158.,278.,346.,112.),"shot","← →" if g.pad_active else "A D","我的照片" if not art.own.is_empty() else "照相馆存底",art.selected,art.own.size())
+	receipt_row(Rect2(1158.,437.,346.,112.),"old","LB RB" if g.pad_active else "Q R","旧照　"+art.caption,art.memory,art.past.size())
+	if not art.error.is_empty():
+		paragraph(art.error,1158.,583.,349.,20,SIGNAL,medium)
+	elif art.saved.is_empty():
+		paragraph(art.note,1158.,577.,346.,23,CREAM,HAND,1.59)
+	else:
+		txt("已保存到本机",1158.,577.,21,GOLD,medium)
+		txt(art.saved.get_file(),1158.,620.,17,CREAM,MONO)
+	if art.saved.is_empty():
+		var prompt:=("A" if g.pad_active else "E")+"　保存取件联"
+		soft_button("stamp37","正在印制" if art.busy else prompt,Rect2(1158.,695.,347.,67.),true,art.ready and not art.busy,23)
+	else:
+		soft_button("folder37","查看文件夹",Rect2(1158.,695.,347.,67.),false,true,23)
+	return_from_page("返回结局")

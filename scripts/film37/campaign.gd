@@ -252,15 +252,19 @@ func add(id:String)->void:
 	badge=journal.size()
 	update_time=3.16
 
+func photo_keys()->Array:
+	# The file names include time and a padded serial. JSON sorts the
+	# dictionary keys alphabetically and would put shot9 ahead of shot10.
+	var keys:Array=[]
+	# Dot assignment produces StringName keys until a JSON round trip.
+	for id in prints:keys.append(String(id))
+	keys.sort_custom(func(a,b):return prints[a]>prints[b] if prints[a]!=prints[b] else a.naturalnocasecmp_to(b)>0)
+	return keys
+
 func entries()->Array:
 	var keys:Array=[]
 	if section==3:return keys
-	if section==2:
-		# The file names include time and a padded serial. JSON sorts the
-		# dictionary keys alphabetically and would put shot9 ahead of shot10.
-		keys=prints.keys()
-		keys.sort_custom(func(a,b):return prints[a]>prints[b] if prints[a]!=prints[b] else a.naturalnocasecmp_to(b)>0)
-		return keys
+	if section==2:return photo_keys()
 	# JSON save keys are sorted, but the notebook should always follow the story.
 	for id in Guide.RECORDS:
 		if not id in journal:continue

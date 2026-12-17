@@ -65,12 +65,12 @@ func stop()->void:
 func state()->Dictionary:
 	if last_roll():negatives.snapshot(facts)
 	var data:=super.state()
-	if last_roll() and work in ["transfer","interrupted","branch","show37","cardend"]:
+	if last_roll() and work in ["transfer","interrupted","branch","show37","cardend","slipprint"]:
 		data.work="bind" if stage=="join37" else ""
 	return data
 
 func save(feedback:=true)->void:
-	if work in ["show37","cardend","transfer","interrupted","branch"]:return
+	if work in ["show37","cardend","slipprint","transfer","interrupted","branch"]:return
 	super.save(feedback)
 
 func world_phase()->int:
