@@ -26,7 +26,8 @@ static func anticipate(stage:String,library)->void:
 		"power","ring","shoes":warm("studio2")
 		"crop","double":warm("candles")
 		"birthday","candles":warm("ward")
-		"ward","bed","exchange":warm("masks")
+		"ward","bed","exchange":
+			for id in ["masks","grip","brush"]:warm(id)
 		"reverse","release37":warm("cold")
 		"bell37","decoy","evade":
 			warm("home")

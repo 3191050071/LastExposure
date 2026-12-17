@@ -9,7 +9,8 @@ const SetList=[
 	preload("res://scripts/film37/sitter.gd"),
 	preload("res://scripts/film37/birthday.gd"),
 	preload("res://scripts/film37/last_props.gd"),
-	preload("res://scripts/film37/retouch.gd")]
+	preload("res://scripts/film37/retouch.gd"),
+	preload("res://scripts/film37/retouch_brush.gd")]
 var library=Lib.new()
 var errors:=0
 var checks:=0
@@ -26,7 +27,7 @@ func verify(condition:bool,what:String)->void:
 
 func make(i:int,generated:bool)->Node3D:
 	M.procedural=generated
-	var s=SetList[mini(i,3) if i<6 else i-2].new()
+	var s=SetList[mini(i,3) if i<6 else mini(i-2,7)].new()
 	root.add_child(s)
 	var t:=Time.get_ticks_usec()
 	match i:
@@ -37,6 +38,8 @@ func make(i:int,generated:bool)->Node3D:
 			s.construct(library,2)
 			s.tick_room(.71,s.ROOT+s.VIEW,{"tried_bowl":true,"tried_tv":true},"verify37",0.,[.2,.5,.9],true)
 		6,7,8:s.setting(library)
+		9:s.make_grip(library)
+		10:s.make(library)
 		_:
 			s.dress(library,i-3)
 			s.seat(.732,Vector3(.22,.11,-.02),Vector3(-.31,.07,.1),.63,.23,.1)
@@ -82,8 +85,9 @@ func compare(a,b)->void:
 			verify((source==null and copy==null) or (source!=null and copy!=null and source.get_class()==copy.get_class()),"Material "+str(j))
 
 func go()->void:
-	for i in 9:
-		var id:String=["ward","cold","home","studio0","studio1","studio2","candles","enlarger","masks"][i]
+	var models:=["ward","cold","home","studio0","studio1","studio2","candles","enlarger","masks","grip","brush"]
+	for i in models.size():
+		var id:String=models[i]
 		var a=make(i,true)
 		var first:=scale
 		M.procedural=false
@@ -101,7 +105,7 @@ func go()->void:
 				verify(a.relatives[index].face_mat!=b.relatives[index].face_mat,"Per-actor skin material")
 		a.free()
 		b.free()
-	verify(M.hits.size()==12,"All twelve compiled sets")
+	verify(M.hits.size()==models.size()+3,"All compiled sets, including the three seated relatives")
 	verify(M.queued.is_empty(),"No outstanding loads")
 	print("CAST_CHECK ",checks," checks, ",errors," failures")
 	quit(1 if errors else 0)

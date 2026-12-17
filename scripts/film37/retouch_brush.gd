@@ -6,12 +6,19 @@ const PRINT_SIZE=Vector2(.356,.468)
 const SKIN=Color("947e70")
 const NAIL=Color("603533")
 const HAIR=Color("442321")
+const Kits=preload("res://scripts/film37/mount.gd")
 var tool:Node3D
 var contact:Node3D
 
+func prepare(library)->void:
+	hide()
+	start(library)
+	if not lib.cache.has("waxhand"):lib.plain("waxhand",Color("e3ddd2"),.0,.744)
+
 func make_grip(library)->void:
 	name="Blindfold"
-	start(library)
+	prepare(library)
+	if Kits.use_model(self,"grip"):return
 	begin("Hand")
 	skin([X*-.038,X*-.029,X*-.006,X*.021,X*.047,X*.062,X*.117],
 		[.003,.018,.022,.027,.021,.021,.029],[.029,.042,.047,.042,.033,.032,.036],22)
@@ -26,7 +33,6 @@ func make_grip(library)->void:
 	ring("brass",X*.077,X,.059,.0018,PATINA,24)
 	finish()
 	lamp("catch",Vector3(.014,.113,-.064),Color("ed8a68"),.064,.371,false)
-	hide()
 
 func cover(cam:Camera3D,side:float,age:float)->void:
 	visible=age>.003 and age<.222
@@ -39,8 +45,11 @@ func cover(cam:Camera3D,side:float,age:float)->void:
 
 func make(library)->void:
 	name="SpottingBrush"
-	start(library)
-	lib.plain("waxhand",Color("e3ddd2"),.0,.744)
+	prepare(library)
+	if Kits.use_model(self,"brush"):
+		tool=groups.Bamboo
+		contact=groups.Pool
+		return
 	tool=begin("Bamboo")
 	var along:=Vector3(.637,.728,.254).normalized()
 	# Fine sable hairs tapering down to the very tip.
@@ -75,7 +84,6 @@ func make(library)->void:
 	shadow(X*.006,.026,.013,.66)
 	shadow(X*.061+Z*.023,.113,.049,.48)
 	finish()
-	hide()
 
 func skin(points:Array,h:Array,w:Array,n:=14)->void:
 	# Carry a frame along the centreline so a knuckle can bend without a seam.

@@ -9,6 +9,7 @@ const Depot=preload("res://scripts/film37/vault_set.gd")
 const Ward=preload("res://scripts/film37/ward.gd")
 const Relative=preload("res://scripts/film37/relative.gd")
 const Sitter=preload("res://scripts/film37/sitter.gd")
+const Brush=preload("res://scripts/film37/retouch_brush.gd")
 const STILL_LIFE={
 	"candles":preload("res://scripts/film37/birthday.gd"),
 	"enlarger":preload("res://scripts/film37/last_props.gd"),
@@ -51,6 +52,12 @@ func go()->void:
 		root.add_child(still)
 		still.setting(lib)
 		commit(still,key)
+	for key in ["grip","brush"]:
+		var hand=Brush.new()
+		root.add_child(hand)
+		if key=="grip":hand.make_grip(lib)
+		else:hand.make(lib)
+		commit(hand,key)
 	print("CAST_37 ",total," sets, ",incoming," -> ",indexed," vertices, ",failed," failures")
 	quit(0 if failed==0 else 1)
 
