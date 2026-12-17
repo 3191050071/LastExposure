@@ -30,7 +30,7 @@ def file_digest(f):
 def source_files():
     # Explicit roots prevent an editor's local settings, negative scans, test
     # saves and dependency caches from becoming part of the source package.
-    yield from (ROOT / name for name in ['.gitignore', 'project.godot', 'README.md', 'export_presets.cfg', 'captures/.gdignore'])
+    yield from (ROOT / name for name in ['.gitattributes', '.gitignore', 'project.godot', 'README.md', 'export_presets.cfg', 'captures/.gdignore'])
     for folder in ('art', 'assets', 'docs', 'levels', 'scripts', 'shaders', 'tests', 'tools'):
         path = ROOT / folder
         for parent, dirs, files in path.walk():

@@ -36,7 +36,7 @@ def print_reels():
                 write("r37_reel%d%d%d"%(channel,index,d),x[::-1] if d else x,.746,.131,ogg=True)
     program='extends RefCounted\n## Generated from the playable tracks by tools/reels37.py.\nconst ENV=[\n'
     program+=",\n".join("\t"+json.dumps(line,separators=(",",":")) for line in traces)
-    (base/"scripts/film37/traces.gd").write_text(program+"\n]\n",encoding="utf-8")
+    (base/"scripts/film37/traces.gd").write_text(program+"\n]\n",encoding="utf-8",newline="\n")
 
 
 if __name__=="__main__":

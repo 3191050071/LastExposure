@@ -1,0 +1,10 @@
+# Godot rewrites import metadata with LF on all platforms.
+* text=auto eol=lf
+*.import text eol=lf
+*.uid text eol=lf
+*.scn binary
+*.png binary
+*.ico binary
+*.ttf binary
+*.wav binary
+*.ogg binary
