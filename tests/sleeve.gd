@@ -30,7 +30,11 @@ func go()->void:
 	picture.fill(Color("488083"))
 	var file:String=g.store.add_photo(picture,true)
 	var path:String=g.store.root+"prints/"+file
+	# The preview exists as soon as the shutter fires. The source checksum
+	# must refer to a complete JPEG, after the lab worker publishes it.
+	g.store.finish_pending(true)
 	var sha:=FileAccess.get_sha256(path)
+	verify(sha.length()==64,"Original JPEG is present before comparison")
 	r.prints={"clip":file,"shot9":"print_0000000000_00009.jpg","shot10":"print_0000000000_00010.jpg"}
 	var originals:Dictionary=r.prints.duplicate()
 	key(KEY_TAB)
