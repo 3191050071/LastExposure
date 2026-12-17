@@ -72,9 +72,12 @@ func skip_dialogue()->void:
 	key(KEY_ESCAPE)
 	verify(g.mode!="dialogue","Skip dialogue")
 
+func make_game():
+	return Game.new()
+
 func setup_game()->void:
 	options=Array(OS.get_cmdline_user_args())
-	g=Game.new()
+	g=make_game()
 	g.testing=true
 	var sandbox="reel_"+get_script().resource_path.get_file().get_basename()
 	g.sandbox=sandbox+("_h" if DisplayServer.get_name()=="headless" else "_v")

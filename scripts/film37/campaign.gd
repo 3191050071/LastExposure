@@ -50,6 +50,7 @@ func story()->bool:
 
 func load_menu()->void:
 	story_save=g.store.read_dict(Storage.STORY)
+	g.sound.plan_for(story_save.get("stage","rain"))
 	trial_save=g.store.read_dict(Storage.TRIAL)
 	panel("roll","begin37" if story_save.is_empty() else "read37")
 
@@ -180,6 +181,7 @@ func apply_stage(instant:bool)->void:
 	if not story():
 		super.apply_stage(instant)
 		return
+	g.sound.plan_for(stage)
 	if is_instance_valid(photographer):photographer.stop()
 	elif stage=="clip":
 		photographer=Photographer.new()

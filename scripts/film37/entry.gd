@@ -9,6 +9,8 @@ var mechanism=preload("res://scripts/film37/shutter.gd").new()
 func _init()->void:
 	ui.free()
 	ui=Frame.new()
+	sound.free()
+	sound=preload("res://scripts/film37/sound_reel.gd").new()
 	store=Roll.Storage.new()
 	roll.g=self
 
@@ -21,12 +23,13 @@ func clean_transients()->void:
 	super.clean_transients()
 
 func _process(dt:float)->void:
-	if ready_for_input and not stop_requested:Roll.Flat.Mounts.cache_photos(room.lib)
+	if ready_for_input and not stop_requested:
+		Roll.Flat.Mounts.cache_photos(room.lib)
+		sound.pump()
 	if ready_for_input and not frozen and not stop_requested and mode=="work":
 		roll.work_tick(minf(dt,.1))
 	super._process(dt)
 	if ready_for_input and roll.active and not stop_requested:
-		mechanism.setup(sound)
 		mechanism.tick(self,minf(.1,dt))
 	if ready_for_input and not frozen and not stop_requested:roll.title_tick(minf(dt,.1))
 	if roll.active and not frozen and not stop_requested:
@@ -228,4 +231,5 @@ func cover_camera()->void:
 
 func leave(exit_code:=0)->void:
 	Roll.Flat.Mounts.drain()
+	sound.finish_requests()
 	super.leave(exit_code)
