@@ -8,6 +8,7 @@ const OLD_RED=Color("ac4526")
 
 func workshop()->void:
 	match g.roll.work:
+		"rewind37":rewind_prompt()
 		"tail":last_frame()
 		"proofs":marks()
 		"basket":basket()
@@ -18,9 +19,18 @@ func workshop()->void:
 		"interrupted":slipped()
 		_:super.workshop()
 
+func rewind_prompt()->void:
+	cover(palette(BLACK,.945))
+	centered("要回到第 37 张，重新选择吗？",800.,285.,41,CREAM,heading)
+	centered("只替换上次的重访进度。调查进度和已冲印的结局都会保留。",800.,392.,24,PALE)
+	soft_button("back","保留重访进度",Rect2(492.,528.,280.,63.))
+	soft_button("confirm_visit","回到第 37 张",Rect2(830.,528.,280.,63.),false,true,23)
+
 func reel_entry()->void:
 	super.reel_entry()
 	var r=g.roll
+	if not r.visit_save.is_empty():
+		badge_button("visit37",Rect2(397.,579.,276.,57.),"继续重访",JADE,20)
 	if r.medals>0 and not r.fork.is_empty():
 		badge_button("return_fork",Rect2(397.,666.,276.,57.),"回到第 37 张",JADE,20)
 		txt("已冲印   %d / 3"%[(r.medals&1)+((r.medals>>1)&1)+((r.medals>>2)&1)],415.,751.,18,GOLD,medium)

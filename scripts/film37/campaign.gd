@@ -50,7 +50,10 @@ var sim_time:=.0
 var review=preload("res://scripts/film37/play_record.gd").new()
 
 func story()->bool:
-	return active and slot==Storage.STORY
+	return active and (slot==Storage.STORY or slot==Storage.VISIT)
+
+func revisiting()->bool:
+	return active and slot==Storage.VISIT
 
 func load_menu()->void:
 	story_save=g.store.read_dict(Storage.STORY)
@@ -248,7 +251,7 @@ func restart(retry:bool)->void:
 	if previous.is_empty():previous=state()
 	previous.review=review.snapshot()
 	previous.seconds=g.playtime
-	start(previous.stage,previous,true)
+	start(previous.stage,previous,true,revisiting())
 
 func prompt_hint()->void:
 	super.prompt_hint()

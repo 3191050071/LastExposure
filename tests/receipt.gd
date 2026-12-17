@@ -100,6 +100,7 @@ func go()->void:
 		await draw_wait()
 		verify(r.work=="cardend" and r.end_index==end and not art.ready and not art.printer,"Close mid-render")
 		g.execute("fork37")
+		if r.work=="rewind37":g.execute("confirm_visit")
 		verify(r.stage=="negative37" and r.prints==film,"Preserve first negatives and fork")
 	r.prints.clear()
 	r.commit_choice(0)

@@ -9,6 +9,8 @@ const INTRO={"tail":"advance37","proofs":"card0","basket":"inspect37","zero":"pr
 var negatives=Negatives.new()
 var final_items
 var fork:Dictionary={}
+var visit_save:Dictionary={}
+var rewind_card:=false
 var medals:=0
 var ink_time:=.0
 var decision:=-1
@@ -21,6 +23,7 @@ func last_roll()->bool:return story() and stage in LAB_WORK
 
 func load_menu()->void:
 	fork=g.store.read_dict(Storage.FORK)
+	visit_save=g.store.read_dict(Storage.VISIT)
 	medals=g.store.collected()
 	super.load_menu()
 
@@ -52,10 +55,22 @@ func backup_fork()->void:
 	if g.store.write_dict(Storage.FORK,mark):fork=mark
 	else:g.say_notice("分支记录没有写入。请检查存档目录的写入权限。",6.)
 
+func request_fork()->void:
+	visit_save=g.store.read_dict(Storage.VISIT)
+	if visit_save.is_empty():
+		restore_fork()
+		return
+	rewind_card=work=="cardend"
+	panel("rewind37","back")
+
 func restore_fork()->void:
 	fork=g.store.read_dict(Storage.FORK)
-	if not fork.is_empty():start("negative37",fork)
-	else:warn("没有找到保存下来的原底。")
+	if fork.is_empty():
+		warn("没有找到保存下来的原底。")
+		return
+	start("negative37",fork,false,true)
+	save(false)
+	g.teach("重访第 37 张　　　重访进度单独保存，继续调查仍会回到原来的进度。",7.)
 
 func stop()->void:
 	if is_instance_valid(final_items):final_items.hide()
@@ -70,7 +85,7 @@ func state()->Dictionary:
 	return data
 
 func save(feedback:=true)->void:
-	if work in ["show37","cardend","slipprint","transfer","interrupted","branch"]:return
+	if work in ["show37","cardend","slipprint","rewind37","transfer","interrupted","branch"]:return
 	super.save(feedback)
 
 func world_phase()->int:
@@ -320,8 +335,19 @@ func exit_final_work()->void:
 	save(false)
 
 func action(id:String)->void:
+	if work=="rewind37":
+		if id=="confirm_visit":restore_fork()
+		elif id=="back":
+			if rewind_card:panel("cardend","fork37")
+			else:
+				load_menu()
+				g.ui.reset_focus("visit37")
+		return
+	if work=="roll" and id=="visit37":
+		if not visit_save.is_empty():start(visit_save.stage,visit_save,false,true)
+		return
 	if work=="roll" and id=="return_fork":
-		restore_fork()
+		request_fork()
 		return
 	if work not in DEV37 and work not in ["transfer","interrupted","branch"]:super.action(id);return
 	if id=="back":

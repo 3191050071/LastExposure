@@ -6,6 +6,8 @@ const STAGES=["lamps","shadow","pair","brass","done"]
 const TRIAL="trial37"
 const STORY="story37"
 const FORK="fork37"
+const VISIT="revisit37"
+const RETURN_STAGES=["negative37","refuse37","proof00","join37"]
 const MEDALS="collection37"
 
 # A capture belongs to the lab after its preview texture has been created.
@@ -79,6 +81,8 @@ func readable(id:String,data:Variant)->bool:
 		return data is Dictionary and data.get("version")==1 and number(data.get("mask")) and data.mask>=0 and data.mask<=7
 	if id==FORK:
 		return readable(STORY,data) and data.stage=="negative37"
+	if id==VISIT:
+		return readable(STORY,data) and data.stage in RETURN_STAGES
 	if id not in [TRIAL,STORY]:return super.readable(id,data)
 	if not data is Dictionary or data.get("version")!=1:return false
 	if id==STORY:

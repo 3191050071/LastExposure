@@ -232,7 +232,7 @@ func action(id:String)->void:
 		match id:
 			"receipt37":receipt.open(self)
 			"take37","back":g.title()
-			"fork37":restore_fork()
+			"fork37":request_fork()
 			"watchend":
 				var index:=end_index
 				work=""

@@ -51,12 +51,15 @@ func panel(id:String,first:="")->void:
 	g.screen_mode("work",first)
 	g.sound.fx("button",-17.3)
 
-func start(first:String,data:Dictionary={},retry:=false)->void:
+func start(first:String,data:Dictionary={},retry:=false,visit:=false)->void:
+	if visit and first not in Storage.RETURN_STAGES:return
 	g.clean_transients()
 	prepare()
 	active=true
 	g.store.in_lab=true
 	slot=Storage.STORY if Storage.Guide.STEPS.has(first) else Storage.TRIAL
+	# The explicit entry point owns the destination. Save data cannot choose it.
+	if visit:slot=Storage.VISIT
 	stage=first
 	g.title_mode=false
 	g.playtime=float(data.get("seconds",0.))
@@ -124,7 +127,7 @@ func stop()->void:
 func restart(retry:bool)->void:
 	var previous:Dictionary=g.store.read_dict(slot)
 	if previous.is_empty():previous=state()
-	start(previous.stage,previous,retry)
+	start(previous.stage,previous,retry,slot==Storage.VISIT)
 
 func anchor()->Array:
 	match stage:

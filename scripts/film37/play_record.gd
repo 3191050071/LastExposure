@@ -3,7 +3,7 @@ extends RefCounted
 ## filenames, identifiers, clock dates, play coordinates or external service.
 const Guide=preload("res://scripts/film37/guide.gd")
 const LABELS=["未查看","目标","线索","做法"]
-const SKIP=["roll","show37","cardend","slipprint"]
+const SKIP=["roll","show37","cardend","slipprint","rewind37"]
 const DESKS=["rope37","kiosk37","fuse","crop","double","arrange","switchboard","lamps","cuts","wheels","splice","reels","pair","rhythm","tail","proofs","basket","zero","bind"]
 const LENGTH=6
 const LIMIT=2678400.
@@ -103,8 +103,9 @@ func clock(t:float)->String:
 	return "%02d:%02d"%[sec/60,sec%60]
 
 func caption(r)->String:
-	if r.work=="cardend":return "结局 · "+r.TITLES37[r.end_index]
-	return r.chapter()
+	var label:="重访 · " if r.revisiting() else ""
+	if r.work=="cardend":return label+"结局 · "+r.TITLES37[r.end_index]
+	return label+r.chapter()
 
 func content(r)->String:
 	var lines:=PackedStringArray(["《留影 · 第三十七张底片》　"+caption(r),

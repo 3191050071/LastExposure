@@ -57,6 +57,7 @@ Windows 个人目录是 `%APPDATA%\LastExposure`，对应 Godot 的 `user://`。
 | --- | --- |
 | `story37.json` | 第三十七张底片的调查进度、线索、照片索引、工作台状态与分章统计 |
 | `fork37.json` | 最近一次进入第 37 张的分支点 |
+| `revisit37.json` | 从分支点重访结局时的独立进度，「继续重访」从这里恢复 |
 | `collection37.json` | 新篇已经看过的结局 |
 | `trial37.json` | 独立试片的练习进度 |
 | `last.json` | 经典篇进度、旧物、已读手记、随拍列表等 |

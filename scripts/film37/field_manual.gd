@@ -13,6 +13,7 @@ static func progress(g)->String:
 	var where:=saved_at(r)
 	if not where.is_empty():return "离开后，下次从"+where+"继续。"
 	if r.in_vault():return "进度已保存。读档时会避开她。"
+	if r.revisiting():return "重访已单独保存。调查进度不变。"
 	if not r.story():return "独立试片已保存，新篇进度不变。"
 	return "调查进度已保存。经典篇单独存档。"
 
@@ -48,6 +49,7 @@ static func confirm(g,message:String)->String:
 		var question:="现在返回标题吗？" if g.confirm_key=="title" else "现在退出游戏吗？"
 		if not g.store.can_write:return "存档写入失败，最新进度可能丢失。"+question
 		if not place.is_empty():return "下次从"+place+"继续。"+question
+		if r.revisiting():return "重访已保存，之后可选「继续重访」。"+question
 		return ("本篇进度已保存。" if r.story() else "独立试片已保存。")+question
 	return message
 

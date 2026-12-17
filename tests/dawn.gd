@@ -24,6 +24,7 @@ func go()->void:
 		key(KEY_ESCAPE)
 		verify(r.work=="cardend","Skip")
 		r.action("fork37")
+		if r.work=="rewind37":g.execute("confirm_visit")
 		verify(r.stage=="negative37" and g.mode=="play" and r.work=="" and g.player.camera_owned,"Restore decision")
 		verify(fork_data==g.store.read_dict(r.Storage.FORK),"Fork unchanged")
 		await physics_frame
@@ -66,6 +67,7 @@ func go()->void:
 	await photo("rollfinished")
 	verify(not r.fork.is_empty(),"Story selection finds fork")
 	g.execute("return_fork")
+	if r.work=="rewind37":g.execute("confirm_visit")
 	verify(r.stage=="negative37" and not r.morning and not r.dawn.visible and g.sound.score_scene=="","Studio cleared")
 	verify(g.store.read_dict(r.Storage.FORK)==fork_data,"Original branch data preserved")
 	g.title()
