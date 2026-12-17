@@ -451,11 +451,6 @@ func light_tick(dt:float)->void:
 		# Generate while the passage is still fading in, before the door opens.
 		if g.mode=="dialogue" or g.transition>.31 or g.mode=="play":
 			apartment.generate_part(g.room.lib,g.opts.quality)
-	if stage=="corridor37" and g.entity.active():
-		for field in ["studio_fill","studio_top","photos","shopname"]:
-			var node:Light3D=g.room.fixtures[field]
-			node.light_energy=node.get_meta("base")*.23
-		g.room.fixtures.safelight.light_energy=g.room.fixtures.safelight.get_meta("base")*1.925
 	if not in_flat():return
 	if apartment.detail!=g.opts.quality:apartment.set_quality(g.opts.quality)
 	var word:=""

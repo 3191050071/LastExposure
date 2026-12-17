@@ -6,6 +6,7 @@ var hall_targets:PackedVector3Array=[]
 var hall_frames:Array[Node3D]=[]
 var hall_bad:Array[Node3D]=[]
 var hall_lights:Array[Light3D]=[]
+var hall_bulbs:Array[StandardMaterial3D]=[]
 
 func archive() -> void:
 	begin("Archive")
@@ -214,7 +215,16 @@ func passage() -> void:
 				brick("paint",-.193+.039*(k-idx*.5),-.694,.119,.011,.033,.006,Color("ded6af"))
 			pop()
 		var lamp_pos:=Vector3(x,2.683,-3.603)
-		ceiling_lamp(lamp_pos,.749,i%2==0,Color("393b31"))
+		# Each filament can cool independently without dimming other rooms.
+		var key:="pass_bulb"+str(i)
+		var bulb:StandardMaterial3D=lib.cache["bulb" if i%2==0 else "porcelain"].duplicate()
+		bulb.resource_name=key
+		bulb.set_meta("idle",bulb.albedo_color)
+		bulb.set_meta("output",bulb.emission_energy_multiplier if bulb.emission_enabled else .0)
+		bulb.set_meta("emitter",bulb.emission)
+		lib.cache[key]=bulb
+		hall_bulbs.append(bulb)
+		ceiling_lamp(lamp_pos,.749,true,Color("393b31"),key)
 		var glow:=lamp("pass_"+str(i),lamp_pos-Y*.138,Color("ffc397") if i%2==0 else Color("7fbbbe"),1.519 if i%2==0 else .971,3.882,i%2==0,null,45.,1.706)
 		hall_lights.append(glow)
 		for k in 4:

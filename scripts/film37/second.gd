@@ -7,7 +7,7 @@ const PLUGS=[["一","二","三","门诊"],["16","17","18","19"],["04","21","69",
 const WIRING=[2,1,3]
 const MEMORY_DOOR=Vector3(1.636,.013,-1.915)
 const TRIP=Vector3(1.429,.015,-2.774)
-const DEPART=Vector3(1.75,1.411,1.08)
+const DEPART=Vector3(1.974,1.411,1.08)
 const PATIENTS=["许兰","林海棠","孟春梅","周建国"]
 const UNITS=["棉纺厂","邮电所","北桥巷车行","永安照相馆"]
 var party
@@ -319,12 +319,6 @@ func light_tick(dt:float)->void:
 			party.fixtures.cake.light_energy*=dim
 	if stage in ["lights37","apparition"]:
 		lamps.update(g,dt,work=="lamps",stage=="apparition")
-	if stage=="flight" and g.entity.active():
-		var danger:float=g.entity.fear
-		var lamps_now:Dictionary=g.room.fixtures
-		for key in ["studio_top","studio_fill","studio_key","neon_west","shopname","photos"]:
-			lamps_now[key].light_energy=lamps_now[key].get_meta("base")*(.448-.171*danger)
-		lamps_now.safelight.light_energy=lamps_now.safelight.get_meta("base")*(1.618+.26*sin(sim_time*8.))
 
 func gameplay(dt:float)->void:
 	super.gameplay(dt)

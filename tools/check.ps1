@@ -53,6 +53,8 @@ try {
     Test-LastExposureScene 'pursuit' '^PURSUIT .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'safelight' '^SAFELIGHT .+ 0 failures'
     Test-LastExposureScene 'safelight' '^SAFELIGHT .+ 0 failures' @('silent','assist','reduced') '_reduced'
+    Test-LastExposureScene 'chase_lights' '^CHASE_LIGHTS .+ 0 failures'
+    Test-LastExposureScene 'chase_lights' '^CHASE_LIGHTS .+ 0 failures' @('low','silent','assist','reduced') '_low'
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures'
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'

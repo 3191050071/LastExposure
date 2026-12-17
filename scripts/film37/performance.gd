@@ -4,12 +4,14 @@ const Retouch=preload("res://scripts/film37/retouch.gd")
 const Shears=preload("res://scripts/film37/shears.gd")
 var retouch
 var shears
+var chase_lights=preload("res://scripts/film37/chase_lights.gd").new()
 var record_player:AudioStreamPlayer
 var underscoring:=""
 var loop_record:=false
 var death_stage:=""
 
 func stop()->void:
+	chase_lights.end(g)
 	if is_instance_valid(shears):shears.put_away()
 	g.sound.pursuit.end()
 	if is_instance_valid(retouch):retouch.end_shot()
@@ -32,6 +34,7 @@ func soundtrack(id:String,db:=-14.,again:=true,bus:="Score")->void:
 
 func prepare_sitting()->void:
 	if is_instance_valid(retouch):return
+	chase_lights.make(g)
 	shears=Shears.new()
 	g.entity.main.palms[0].add_child(shears)
 	shears.make(g)
@@ -40,9 +43,12 @@ func prepare_sitting()->void:
 	retouch.make(g)
 
 func apply_stage(instant:bool)->void:
+	chase_lights.end(g)
 	super.apply_stage(instant)
 	if not story():return
-	if stage in ["flight","corridor37"]:g.sound.pursuit.begin(g,stage=="flight")
+	if stage in ["flight","corridor37"]:
+		g.sound.pursuit.begin(g,stage=="flight")
+		chase_lights.begin(g,stage=="flight")
 	else:
 		g.sound.pursuit.end()
 		if is_instance_valid(shears):shears.put_away()
@@ -55,6 +61,7 @@ func light_tick(dt:float)->void:
 	super.light_tick(dt)
 	if not story():return
 	if g.mode=="play" and g.sound.pursuit.running:shears.animate(g)
+	if chase_lights.active:chase_lights.tick(g,dt if g.mode=="play" else .0)
 	if g.mode=="death":
 		if is_instance_valid(retouch) and retouch.initiated:
 			g.stock.set_shader_parameter("fade",.0)
@@ -70,6 +77,7 @@ func activate(id:String)->void:
 
 func taken()->void:
 	if g.mode!="play":return
+	chase_lights.end(g)
 	if is_instance_valid(shears):shears.put_away()
 	g.sound.pursuit.end()
 	death_stage=stage
