@@ -57,5 +57,20 @@ def verify_timing(active):
     print(f"CUES {len(margins)} scheduled lines, closest {key} with {smallest:.3f}s free")
 
 
+def verify_keypad():
+    # Test the rendered key sounds, after the switches and noise are mixed.
+    for i in range(12):
+        a,sr=sf.read(OUT/f"r37_dial{i}.wav")
+        assert sr==SR and len(a)>frames(.125) and np.max(abs(a))<.8, i
+        tone=a[frames(.018):frames(.104)]
+        power=abs(np.fft.rfft(np.hanning(len(tone))*tone,n=SR))
+        row=600+int(np.argmax(power[600:1100]))
+        column=1140+int(np.argmax(power[1140:1620]))
+        assert abs(row-[697,770,852,941][i//3])<=1, (i,row)
+        assert abs(column-[1209,1336,1477][i%3])<=1, (i,column)
+    print("KEYPAD 12 pairs of tones")
+
+
 if __name__=="__main__":
     verify_timing(verify_voice())
+    verify_keypad()

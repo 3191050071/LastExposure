@@ -76,6 +76,19 @@ def speech():
             y = fs(np.tanh(y*2.37), 228, 3460)
             y += .013*noise(t, 989, 3057) + .009*sine(100, t)
             y = space(echo(y, .082, .094), .1, .68, True)
+        elif role=="dad" and ident.startswith("lane"):
+            # His end is on a copper pair. The passing train is on our
+            # end of the line, before he recognises Ning in the silence.
+            lead=2.06 if ident=="lanelate" else .069
+            y=silence(len(x)/SR+lead+.312)
+            voice=fs(np.tanh(1.81*x),309,3148,4)
+            mix(y,voice,lead,.872)
+            mix(y,fs(voice,470,1357),lead+.014,.23)
+            t=time(len(y)/SR)
+            y+=.011*noise(t,388,2961)+.0075*sine(99.8,t)
+            y=pan(y,-.224)
+            if ident=="lanelate":mix(y,bridge(),.0,.5)
+            y=space(y,.091,.487,True)
         elif role in ("mother", "dad"):
             y = silence(len(x)/SR + .53)
             mix(y, x, .065)
@@ -109,6 +122,59 @@ def speech():
         else:
             y = space(np.pad(x, (frames(.043), frames(.29))), .059, .72, True)
         write(name, y, .76, .135, ogg=True, keep_identical=True)
+
+
+def bridge():
+    t=time(3.2)
+    rail=.133*noise(t,57,139)+.047*noise(t,104,1774)
+    for k in range(10):
+        q=time(.317)
+        impact=ring(q,112,.047)+.33*ring(q,463,.08)+.48*noise(q,394,1789)*env(q,.004,.053)
+        mix(rail,impact,.064+k*.231,.49)
+        mix(rail,impact,.156+k*.231,.347)
+    out=pan(rail*shape(t,(0,0),(.47,.91),(1.34,1),(2.7,0)),t*.44-.756)
+    for at,length,level in [(.168,.641,.916),(1.016,.712,.89)]:
+        q=time(length+.15)
+        air=noise(q,781,3504)*.053
+        pressure=shape(q,(0,.915),(.072,.987),(.179,1.),(length-.107,.994),(length+.07,.923))
+        pressure*=1.018-.019*(at+q)+.0026*sine(6.37,q)
+        for pitch,weight in [(326,.33),(414,.58),(492,.345),(650,.13),(828,.215),(981,.087)]:
+            air+=tone(pitch*pressure,q,s.rng.random()*6.)*weight
+        air=fs(np.tanh(air),210,2053)
+        air*=shape(q,(0,0),(.051,.6),(.137,1.),(length-.102,.962),(length,.153),(length+.096,0))
+        mix(out,pan(air,.45*(q+at)-.683),at,level)
+    return space(echo(out,.147,.193),.242,1.241,True)
+
+
+def keypad():
+    # Index by position on the physical keypad (9 is *, 10 is 0, 11 is #).
+    for i in range(12):
+        name="r37_dial"+str(i)
+        s.restart(name)
+        a,b=(697,770,852,941)[i//3],(1209,1336,1477)[i%3]
+        t=time(.174)
+        body=ring(t,212+i*3,.017,.71)+ring(t,813,.012,.29)
+        body+=noise(t,307,6354)*env(t,.00048,.005)*.559
+        dual=(.31*sine(a,t)+.364*sine(b,t))*shape(t,(.011,0),(.016,1),(.105,1),(.116,0))
+        mix(dual,body,0,.777)
+        mix(dual,warp(body,1.37),.113,.526)
+        write(name,dual,.71,.161,ogg=False)
+    s.restart("busy")
+    t=time(1.013)
+    busy=sine(450,t)*shape(t,(0,0),(.01,1),(.32,1),(.33,0),(.635,0),(.643,1),(.952,1),(.96,0))
+    write("r37_busy",fs(np.tanh(busy*1.5),244,2450)+.027*noise(t,255,3716),.64,.118,ogg=False)
+    # Phosphor-bronze ringer heard through the carbon microphone.
+    t=time(2.338)
+    wire=noise(t,324,3694)*.02
+    for onset in [.062,.832]:
+        for j in range(15):
+            q=time(.641)
+            f=962 if j%2 else 1238
+            gong=ring(q,f,.142,.56)+ring(q,1.655*f,.096,.338)+ring(q,2.72*f,.053,.23)
+            gong+=.54*noise(q,413,3643)*env(q,.00048,.006)
+            mix(wire,gong,onset+j*.034,.61+.27*s.rng.random())
+    rustle=noise(t,175,952)*shape(t,(1.17,0),(1.48,.033),(1.73,.187),(2.021,.129),(2.289,0))
+    write("r37_wrongline",space(fs(np.tanh(wire+rustle),247,3598),.127,.627,True),.66,.109,ogg=False)
 
 
 def camera():
@@ -238,6 +304,6 @@ def spotting():
 
 
 if __name__=="__main__":
-    for name, fn in (("camera",camera),("cues",cues),("spotting",spotting),("speech",speech)):
+    for name, fn in (("camera",camera),("cues",cues),("spotting",spotting),("keypad",keypad),("speech",speech)):
         if len(sys.argv)==1 or name in sys.argv:
             fn()

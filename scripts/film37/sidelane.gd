@@ -4,6 +4,7 @@ extends "res://scripts/film37/campaign.gd"
 const Yard=preload("res://scripts/film37/yard_set.gd")
 const Gate=preload("res://scripts/film37/yard_gate.gd")
 const NOTES37=["slots37","slip37"]
+var dial=preload("res://scripts/film37/payphone.gd").new()
 var yard
 var laundry
 var inside_yard:=false
@@ -31,6 +32,9 @@ func before_start(data:Dictionary,retry:bool)->void:
 
 func after_start(data:Dictionary,retry:bool)->void:
 	super.after_start(data,retry)
+	if not retry and story() and g.street.active and not inside_yard and data.get("work","")=="kiosk37":
+		dial.open(self,true)
+		return
 	if not inside_yard:return
 	g.teach("M　院内地图　　　　H　提示",6.)
 	if retry:return
@@ -39,6 +43,7 @@ func after_start(data:Dictionary,retry:bool)->void:
 	elif desk in NOTES37:panel(desk,"take")
 
 func stop()->void:
+	dial.rest(g)
 	if inside_yard:occupy(false)
 	if is_instance_valid(laundry):
 		g.street.interactive.erase("yard37")
@@ -113,7 +118,9 @@ func chapter()->String:
 func task_targets()->Dictionary:
 	if inside_yard:return Yard.LABELS
 	var result:=super.task_targets()
-	if story() and g.street.active:result["yard37"]="推开侧门　·　晾衣院"
+	if story() and g.street.active:
+		result["yard37"]="推开侧门　·　晾衣院"
+		result["payphone"]="拨公用电话"
 	return result
 
 func point(id:String)->Dictionary:
@@ -151,6 +158,7 @@ func activate(id:String)->void:
 		super.activate(id)
 		return
 	if id=="yard37" and not inside_yard:through_gate(true)
+	elif id=="payphone" and not inside_yard:dial.open(self)
 	elif not inside_yard:super.activate(id)
 	elif id=="out37":through_gate(false)
 	elif id in NOTES37:
@@ -195,6 +203,9 @@ func move_rope(step:int)->void:
 
 func work_tick(dt:float)->void:
 	super.work_tick(dt)
+	if work=="kiosk37":
+		dial.tick(self,dt)
+		return
 	if work!="rope37" or not inside_yard:return
 	crank_view()
 	yard.update(dt,line_index,g.opts.reduced,g.opts.quality)
@@ -217,18 +228,24 @@ func work_tick(dt:float)->void:
 		save(false)
 
 func adjust(v:Vector2i)->bool:
+	if work=="kiosk37":dial.move(g,v);return true
 	if work=="rope37":move_rope(v.x+v.y);return true
 	return super.adjust(v)
 
 func turn(n:int)->bool:
+	if work=="kiosk37":dial.move(g,Vector2i(0,signi(n)));return true
 	if work=="rope37":move_rope(signi(n));return true
 	return super.turn(n)
 
 func primary()->bool:
+	if work=="kiosk37":action(g.ui.action_id());return true
 	if work in NOTES37 or work=="rope37":action("back");return true
 	return super.primary()
 
 func action(id:String)->void:
+	if work=="kiosk37":
+		dial.action(self,id)
+		return
 	if not inside_yard or (work!="rope37" and work not in NOTES37):
 		super.action(id)
 		return
@@ -243,3 +260,15 @@ func action(id:String)->void:
 		if id=="reset37":move_rope(-line_index)
 		elif id=="line_left":move_rope(-1)
 		elif id=="line_right":move_rope(1)
+
+func after_words(id:String)->void:
+	if id==dial.CANCEL:
+		dial.hangup(self)
+		g.teach("刚才那通电话，可以在手册的声音回放里再听一次。",6.)
+		g.new_goal=6.
+		save(false)
+	else:super.after_words(id)
+
+func light_tick(dt:float)->void:
+	super.light_tick(dt)
+	if dial.lifted:dial.follow(g)

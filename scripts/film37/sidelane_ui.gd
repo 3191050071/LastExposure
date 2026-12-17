@@ -10,6 +10,11 @@ func workshop()->void:
 		"rope37":laundry_line()
 		_:super.workshop()
 
+func speech_text(row:Array,seconds:float)->String:
+	if g.roll.story() and row.size()>3 and row[3]=="lanelate" and seconds<2.06:
+		return "〔　远处传来两声汽笛　〕" if g.opts.captions else "……"
+	return super.speech_text(row,seconds)
+
 func sketch(which:int,p:Vector2,s:float=1.)->void:
 	var basis:=Transform2D(-.043+.027*which,Vector2.ONE*s,.0,p)
 	draw_set_transform_matrix(original*basis)

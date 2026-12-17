@@ -250,6 +250,9 @@ func film_bars(height:float=81.)->void:
 	fill(visible_area.position.x,visible_area.position.y,visible_area.size.x,height-visible_area.position.y,BLACK)
 	fill(visible_area.position.x,900.-height,visible_area.size.x,height-visible_area.position.y,BLACK)
 
+func speech_text(row:Array,_seconds:float)->String:
+	return row[1]
+
 func speech_screen()->void:
 	film_bars(77.)
 	var lines:Array=g.lines
@@ -263,7 +266,7 @@ func speech_screen()->void:
 	gradient(Rect2(visible_area.position.x,510.,visible_area.size.x,314.),palette(BLACK,.0),palette(BLACK,.961))
 	var point:=Vector2(652.,634.)
 	letter(row[0],800.,627.,20,4.,palette(GOLD,alpha),heading,MID)
-	var line:String=row[1]
+	var line:String=speech_text(row,seconds)
 	if line_width(line,heading,30)>1300.:
 		paragraph(line,221.,692.,1142.,28,palette(WHITE,alpha),heading,1.58,MID,3)
 	else:

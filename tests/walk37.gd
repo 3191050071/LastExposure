@@ -132,6 +132,12 @@ func in_court()->void:
 	await walk(-1.43,5.128)
 	await walk(5.428,5.217)
 	await visit("payphone",6.872,6.159)
+	verify(r.work=="kiosk37","Lift the payphone receiver")
+	keys([KEY_7,KEY_1,KEY_2,KEY_4,KEY_8,KEY_6])
+	await elapsed(1.03)
+	verify(g.mode=="dialogue" and r.journal.has("bridge37"),"Sunday phone call")
+	key(KEY_ESCAPE)
+	verify(g.mode=="play" and r.stage=="rain","Hang up and continue under the shop awning")
 
 func route()->void:
 	g.execute("roll37")

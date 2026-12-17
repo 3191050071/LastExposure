@@ -29,7 +29,7 @@ func dialogue_chapter(id:String)->int:
 	if id.begins_with("flat") or id=="tracefoot":return 4
 	if id.begins_with("arc") or id.begins_with("trace") or id in ["questions","answer","stop","hello","slow","wait"]:return 3
 	if id.begins_with("birthday") or id in ["hospital","growth","spot","touch","pose","perfect"]:return 2
-	if id in ["mail","mail2","glass","key"]:return 0
+	if id.begins_with("lane") or id in ["mail","mail2","glass","key"]:return 0
 	return 1
 
 func chapter_bank(ch:int)->void:
@@ -38,6 +38,10 @@ func chapter_bank(ch:int)->void:
 		if dialogue_chapter(key)==ch:schedule("r37_"+key)
 	for key in EFFECTS[ch][0].split(" ",false):schedule(key,".wav")
 	for key in EFFECTS[ch][1].split(" ",false):schedule(key)
+	if ch==0:
+		for i in 12:schedule("r37_dial"+str(i),".wav")
+		schedule("r37_busy",".wav")
+		schedule("r37_wrongline",".wav")
 	if ch==3:
 		for direction in 2:
 			for speed in 3:

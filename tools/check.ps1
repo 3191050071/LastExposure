@@ -38,6 +38,8 @@ try {
     Test-LastExposureScene 'showcase' '^SHOWCASE .+ 0 failures' @('silent','reduced','assist') '_silent'
     Test-LastExposureScene 'courtyard' '^COURTYARD .+ 0 failures'
     Test-LastExposureScene 'courtyard' '^COURTYARD .+ 0 failures' @('silent','reduced','assist') '_silent'
+    Test-LastExposureScene 'payphone' '^PAYPHONE .+ 0 failures'
+    Test-LastExposureScene 'payphone' '^PAYPHONE .+ 0 failures' @('silent','reduced','assist') '_silent'
     Test-LastExposureScene 'photographer' '^PHOTOGRAPHER .+ 0 failures'
     Test-LastExposureScene 'photographer' '^PHOTOGRAPHER .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'shutter' '^SHUTTER .+ 0 failures'

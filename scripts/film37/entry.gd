@@ -172,6 +172,14 @@ func _input(event:InputEvent)->void:
 
 func key_event(event:InputEventKey)->void:
 	var key:=event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+	if event.pressed and not event.echo and mode=="work" and roll.work=="kiosk37":
+		if key in [KEY_BACKSPACE,KEY_KP_MULTIPLY,KEY_ASTERISK] or event.unicode==42:
+			roll.action("reset37")
+			return
+		if key==KEY_NUMBERSIGN or event.unicode==35:
+			roll.dial.press(roll,11)
+			return
+		if not event.alt_pressed and not event.ctrl_pressed and roll.dial.number(roll,key):return
 	if event.pressed and not event.echo and mode=="work" and roll.work=="book" and key==KEY_X and roll.sleeve.available(roll):
 		roll.action("sleeve37")
 		return
