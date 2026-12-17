@@ -4,6 +4,7 @@ extends "res://scripts/film37/roll.gd"
 const Guide=preload("res://scripts/film37/guide.gd")
 const Dialog=preload("res://scripts/film37/lines.gd")
 const Wheel=preload("res://scripts/film37/street_items.gd")
+const Showcase=preload("res://scripts/film37/showcase.gd")
 const Foyer=preload("res://scripts/film37/foyer.gd")
 const Sleeve=preload("res://scripts/film37/sleeve.gd")
 const Photographer=preload("res://scripts/film37/photographer.gd")
@@ -13,6 +14,7 @@ var sleeve=Sleeve.new()
 var alley=LanePlan.new()
 var pencilled:=PackedVector3Array()
 var wheel
+var display_case
 var foyer
 var photographer
 var story_save:Dictionary={}
@@ -51,6 +53,9 @@ func story()->bool:
 func load_menu()->void:
 	story_save=g.store.read_dict(Storage.STORY)
 	g.sound.plan_for(story_save.get("stage","rain"))
+	if Guide.exterior(story_save.get("stage","rain")):
+		Showcase.Kits.warm("studio0")
+		Showcase.Kits.warm("showcase")
 	trial_save=g.store.read_dict(Storage.TRIAL)
 	panel("roll","begin37" if story_save.is_empty() else "read37")
 
@@ -69,6 +74,11 @@ func before_start(data:Dictionary,retry:bool)->void:
 			g.street.add_child(wheel)
 			wheel.create(g.room.lib)
 		wheel.show()
+		if not is_instance_valid(display_case):
+			display_case=Showcase.new()
+			g.street.add_child(display_case)
+			display_case.build(g.room.lib)
+		display_case.install(self)
 		g.street.groups.StreetKey.hide()
 		g.player.lit=data.get("lit",false)
 	library=""
@@ -150,6 +160,7 @@ func state()->Dictionary:
 	return data
 
 func stop()->void:
+	if is_instance_valid(display_case):display_case.uninstall(g.street)
 	if is_instance_valid(photographer):photographer.stop()
 	g.room.counter_bulb.emission_energy_multiplier=4.6
 	if is_instance_valid(wheel):wheel.hide()
@@ -395,6 +406,7 @@ func finish_intro()->void:
 	save(false)
 
 func enter_shop()->void:
+	display_case.uninstall(g.street)
 	g.street.stop()
 	g.player.place(Vector3(2.311,.014,6.237),Foyer.BOX)
 	g.player.lit=false
@@ -419,6 +431,7 @@ func hold_picture(active_photo:bool)->void:
 
 func road_tick(dt:float)->void:
 	g.current_zone=0
+	display_case.tick(self,dt)
 	if stage=="hook":
 		var at:Vector3=g.street.ROAD_ORIGIN+Wheel.HOOK
 		var delta:Vector3=at-g.player.eye()
@@ -514,8 +527,12 @@ func activate(id:String)->void:
 			g.sound.fx("cycle",-10.)
 			g.say_notice("车铃还响。再往上看……",2.7)
 		"street_glass":
+			display_case.vanish(self)
 			g.sound.fx("knock",-13.,.712)
 			g.street.disguise=.61
+			if facts.get("saw_comb",false) and not journal.has("comb37"):
+				add("comb37")
+				save(false)
 			g.say_notice("只挂着一件绿上衣。",2.6)
 		"payphone":g.street.interact(id)
 		"fuse37":show_work("fuse")

@@ -247,12 +247,16 @@ func building(x:float,z:float,rot:float,w:float,index:int)->void:
 func yongan()->void:
 	begin("YongAnExterior")
 	windows(10.811,2,Color("837c6c"))
-	brick("enamel",.0,2.025,-.218,10.829,4.347,.422,Color("8e9185"))
-	brick("tile",.0,.372,.047,10.833,.747,.312,Color("346056"))
-	brick("iron",.0,.071,.081,10.83,.162,.382,INSET)
+	# In the second roll this panel becomes the rear wall of a real display.
+	# The pavement's collision plane and the frames stay at the kerb.
 	var window:=Vector3(-2.339,1.819,.181)
+	begin("WindowBacking")
+	brick("enamel",.0,2.025,-.218,10.829,4.347,.422,Color("8e9185"))
 	box("walnut",window,Vector3(5.386,2.368,.184),DEEP)
 	plane("wet_shop",window+Z*.099,X*5.212,Y*2.208)
+	finish()
+	brick("tile",.0,.372,.047,10.833,.747,.312,Color("346056"))
+	brick("iron",.0,.071,.081,10.83,.162,.382,INSET)
 	mark("street_glass",window+Z*.165,1.331,2.334)
 	trim("walnut",window+Z*.141,5.298,2.332,.095,.117,Color("54493c"))
 	for j in 5:

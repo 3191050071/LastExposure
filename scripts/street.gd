@@ -21,6 +21,7 @@ var knock:=.0
 var flash_at:=.0
 var stage_time:=.0
 var street_guest:=false
+var live_window:=false
 var wet_step:=.0
 var door_from:=Transform3D.IDENTITY
 var door_to:=Transform3D.IDENTITY
@@ -319,7 +320,7 @@ func update(dt:float)->void:
 			g.sound.describe("〔 有人从里面敲了敲卷闸门 〕",2.71)
 	if street_guest:
 		guest_tick(dt,p)
-	if step==Step.FIND:
+	if step==Step.FIND and not live_window:
 		var angle:float=g.player.forward().dot(g.player.eye().direction_to(WINDOW+ROAD_ORIGIN))
 		var dist:=p.distance_to(WINDOW)
 		var on:bool=dist>3.2 and p.x<1.1 and not g.one_shots.has("in_window")

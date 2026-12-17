@@ -10,7 +10,8 @@ const SetList=[
 	preload("res://scripts/film37/birthday.gd"),
 	preload("res://scripts/film37/last_props.gd"),
 	preload("res://scripts/film37/retouch.gd"),
-	preload("res://scripts/film37/retouch_brush.gd")]
+	preload("res://scripts/film37/retouch_brush.gd"),
+	preload("res://scripts/film37/showcase.gd")]
 var library=Lib.new()
 var errors:=0
 var checks:=0
@@ -27,7 +28,10 @@ func verify(condition:bool,what:String)->void:
 
 func make(i:int,generated:bool)->Node3D:
 	M.procedural=generated
-	var s=SetList[mini(i,3) if i<6 else mini(i-2,7)].new()
+	var set_number:=i-2
+	if i<6:set_number=mini(i,3)
+	elif i>9:set_number-=1
+	var s=SetList[set_number].new()
 	root.add_child(s)
 	var t:=Time.get_ticks_usec()
 	match i:
@@ -37,7 +41,7 @@ func make(i:int,generated:bool)->Node3D:
 		2:
 			s.construct(library,2)
 			s.tick_room(.71,s.ROOT+s.VIEW,{"tried_bowl":true,"tried_tv":true},"verify37",0.,[.2,.5,.9],true)
-		6,7,8:s.setting(library)
+		6,7,8,11:s.setting(library)
 		9:s.make_grip(library)
 		10:s.make(library)
 		_:
@@ -85,7 +89,7 @@ func compare(a,b)->void:
 			verify((source==null and copy==null) or (source!=null and copy!=null and source.get_class()==copy.get_class()),"Material "+str(j))
 
 func go()->void:
-	var models:=["ward","cold","home","studio0","studio1","studio2","candles","enlarger","masks","grip","brush"]
+	var models:=["ward","cold","home","studio0","studio1","studio2","candles","enlarger","masks","grip","brush","showcase"]
 	for i in models.size():
 		var id:String=models[i]
 		var a=make(i,true)

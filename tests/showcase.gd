@@ -1,0 +1,57 @@
+extends "res://tests/reel_run.gd"
+
+func go()->void:
+	await setup_game()
+	r.start("rain")
+	key(KEY_E)
+	key(KEY_ESCAPE)
+	var lane=g.street
+	var road:Vector3=lane.ROAD_ORIGIN
+	var scene=r.display_case
+	var target:Vector3=road+scene.ORIGIN+Vector3.UP*1.551
+	g.set_process(false)
+	g.set_physics_process(false)
+	tick(.73)
+	verify(lane.live_window and lane.groups.WindowBacking.position.z<-.95 and scene.woman.visible,"Recess behind the original window")
+	await photo("panorama")
+	place(road+Vector3(-4.89,.04,4.175),target)
+	var tooth:Vector3=scene.comb.global_position
+	tick(.91)
+	verify(scene.comb.global_position.distance_to(tooth)>.048 and scene.comb.get_parent()==scene.woman.hands[0],"Comb follows fingers")
+	verify(r.facts.get("saw_comb",false) and not r.journal.has("comb37"),"Observation precedes the record")
+	await photo("combing")
+	var before_turn:float=scene.woman.head.rotation.y
+	place(road+Vector3(-1.012,.04,3.323),target)
+	var yaw:float=g.player.yaw
+	tick(1.371)
+	verify(scene.woman.head.rotation.y>before_turn+.461 and is_equal_approx(g.player.yaw,yaw),"She turns, never the camera")
+	verify(not scene.empty and lane.shadow_person==.0 and lane.disguise<=.0,"No second silhouette or involuntary knock")
+	await photo("turns")
+	place(road+Vector3(-1.886,.04,1.641),target)
+	tick(1.33)
+	verify(scene.empty and scene.coat.visible and not scene.woman.visible,"Close inspection reveals hanger")
+	await photo("coat")
+	approach("street_glass")
+	key(KEY_E)
+	verify(r.journal.has("comb37") and lane.disguise>.0,"Knock adds a memory with a delayed answer")
+	tick(.73)
+	verify(lane.disguise<=.0 and g.mode=="play","No forced panel")
+	reload_stage()
+	verify(scene.empty and scene.coat.visible and r.journal.has("comb37"),"The same empty display on return")
+	g.title()
+	verify(not lane.live_window and not scene.visible and lane.groups.WindowBacking.position.z==.0,"Restore original exterior")
+	r.start("rain")
+	key(KEY_E)
+	key(KEY_ESCAPE)
+	place(road+Vector3(1.573,.04,3.317),road+lane.DOOR_CENTER)
+	tick(1.37)
+	verify(scene.empty and not r.facts.get("saw_comb",false),"Missable from the gate")
+	use("street_glass",road+Vector3(-1.941,.04,1.642))
+	verify(not r.journal.has("comb37") and r.stage=="rain","Do not describe an event that was missed")
+	place(road+r.Wheel.MARK,road+r.Wheel.VIEW)
+	key(KEY_Q)
+	tick(1.64)
+	verify(r.stage=="hook" and r.work=="matched","The main clue works when the anomaly was missed")
+	verify(before==g.store.read_dict("last"),"Original save unaffected")
+	print("SHOWCASE ",checks," checks, ",errors," failures")
+	g.leave(1 if errors else 0)
