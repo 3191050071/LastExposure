@@ -233,6 +233,9 @@ func album_map()->void:
 	soft_button("trace","收起路线" if r.map_trace else "显示路线",Rect2(1056.,604.,287.,53.),true,true,20)
 
 
+func death_pad_nav()->bool:
+	return not g.roll.story() and super.death_pad_nav()
+
 func death_screen()->void:
 	if not g.roll.story():
 		super.death_screen()
@@ -252,8 +255,9 @@ func death_screen()->void:
 			fill(l,visible_area.position.y if side<.0 else y,w,half*amount+1.,BLACK)
 			var top:=y if side<.0 else y-59.
 			gradient(Rect2(l,top,w,59.),palette(BLACK,.953 if side<0 else .0),palette(BLACK,.0 if side<0 else .953))
-		if t>.88 and t<shot.CLICK:
+		if t>.88 and t<shot.CLICK and g.opts.captions:
 			var words:float=smoothstep(.883,1.2,t)*(1.-smoothstep(3.832,4.244,t))
+			fill(557.,749.,486.,63.,palette(BLACK,.72*words))
 			centered("别动。这次，一定给你修漂亮。",800.,791.,26,palette(CREAM,words),SERIF,3)
 		if shot.can_retry():
 			txt("A  重试" if g.pad_active else "E  重试",1512.,821.,19,PALE,medium,RIGHT,-1.,2)
@@ -263,7 +267,9 @@ func death_screen()->void:
 	gradient(Rect2(start-162.,visible_area.position.y,226.,visible_area.size.y),palette(BLACK,.0),palette(BLACK,.934*a),true)
 	fill(start+63.,visible_area.position.y,visible_area.end.x-start-63.,visible_area.size.y,palette(BLACK,.934*a))
 	if t<shot.READ:
-		if t>4.951:centered("这下，就跟以前一样了。",800.,804.,25,CREAM,SERIF,3)
+		if t>4.951 and g.opts.captions:
+			fill(596.,763.,408.,62.,palette(BLACK,.72))
+			centered("这下，就跟以前一样了。",800.,804.,25,CREAM,SERIF,3)
 		return
 	letter("重  新  定  影",974.,167.,20,3.,SIGNAL,medium)
 	letter("周宁，十二岁",970.,236.,48,3.,CREAM,heading)
@@ -272,6 +278,7 @@ func death_screen()->void:
 	var hint_text:="朝红灯跑。回身对准它的脸闪光，能让它停下几秒。"
 	if g.roll.death_stage!="flight":hint_text=g.roll.objective()[1]
 	paragraph(hint_text,976.,477.,499.,21,PALE,medium,1.52)
-	soft_button("retry_now","从追逐前重来",Rect2(976.,609.,493.,65.),true)
+	var retry_text:="从躲藏前重来" if g.roll.in_vault() else "从追逐前重来"
+	soft_button("retry_now",retry_text,Rect2(976.,609.,493.,65.),true)
 	badge_button("assist_retry",Rect2(976.,695.,493.,53.),"返回标题" if g.opts.assist else "开启舒缓追逐并重试",PALE,20)
-	txt("B   标题" if g.pad_active else "Esc   标题",1494.,819.,18,PALE,medium,RIGHT)
+	txt("A   确认　　　　B   标题" if g.pad_active else "Esc   标题",1494.,819.,18,PALE,medium,RIGHT)

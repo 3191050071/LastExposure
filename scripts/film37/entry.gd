@@ -147,7 +147,7 @@ func lift(source:String)->void:
 	super.lift(source)
 
 func _input(event:InputEvent)->void:
-	if ready_for_input and mode=="death" and roll.story() and event is InputEventMouseMotion:
+	if ready_for_input and not frozen and not stop_requested and mode=="death" and roll.story() and event is InputEventMouseMotion:
 		roll.retouch.steer(event.screen_relative*.00171)
 	super._input(event)
 	if not ready_for_input or frozen or stop_requested or mode!="work":return

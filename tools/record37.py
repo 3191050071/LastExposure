@@ -138,7 +138,35 @@ def cues():
     write("r37_tap",space(x,.324,1.132),.743)
 
 
+def spotting():
+    # The bristles land at the mole, lift, then pull one line across wet paper.
+    # Keep the middle clear for the second voice line.
+    s.restart("spotting-ink")
+    out=np.zeros((frames(1.81),2),"f")
+    t=time(.19)
+    for k,at in enumerate((.448,.527,.606,.682)):
+        bed=noise(t,354,5313)*env(t,.004,.017)
+        bristles=noise(t,1680,8301)*env(t,.00074,.028)
+        dull=ring(t,214+21*k,.031,.71)+ring(t,381,.026,.22)
+        mix(out,.31*bed+.156*bristles+dull,at,.78-.089*k,.29)
+    t=time(.867)
+    pressure=shape(t,(0,0),(.016,.93),(.08,.41),(.18,.71),(.41,.46),(.533,.76),(.59,0))
+    jitter=fs(noise(t),11.,98.)*1.73
+    scrape=(.174*noise(t,216,1584)+.153*noise(t,1938,7284))*(1.+jitter)
+    scrape+=.31*tone(478+155*sine(1.17,t)+jitter*203,t)
+    scrape+=.13*tone(960+341*sine(1.21,t)+jitter*397,t)
+    mix(out,pan(scrape*pressure,np.clip(t*1.18-.34,-.38,.38)),.936,.921)
+    for k in range(98):
+        t=time(.032)
+        grain=noise(t,708,8511)*env(t,.00035,.0027)
+        at=s.rng.uniform(.94,1.528)
+        mix(out,grain,at,s.rng.uniform(.041,.213),at-1.2)
+    t=time(.241)
+    mix(out,(ring(t,488,.026,.29)+noise(t,118,4770)*env(t,.0023,.01)*.323),1.532,.7,.42)
+    write("r37_spotting",space(out,.097,.501,True),.78,.078,ogg=True)
+
+
 if __name__=="__main__":
-    for name, fn in (("camera",camera),("cues",cues),("speech",speech)):
+    for name, fn in (("camera",camera),("cues",cues),("spotting",spotting),("speech",speech)):
         if len(sys.argv)==1 or name in sys.argv:
             fn()

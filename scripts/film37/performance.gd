@@ -60,12 +60,13 @@ func taken()->void:
 	if g.mode!="play":return
 	death_stage=stage
 	soundtrack("")
+	g.sound.score_scene="quiet"
 	prepare_sitting()
 	retouch.catch(g)
 
 func death_tick(dt:float)->void:
 	if not is_instance_valid(retouch):return
-	if g.pad_active and not g.testing:
-		var vec:=Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
+	if g.pad_active:
+		var vec:Vector2=g.player.right_stick
 		if vec.length()>.21:retouch.steer(vec*dt*1.35)
 	retouch.advance(g,dt)

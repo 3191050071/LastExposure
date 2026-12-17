@@ -1,5 +1,8 @@
 extends "res://scripts/deck_ui.gd"
 
+func death_pad_nav()->bool:
+	return not g.night.active and g.mode_time>1.6
+
 func _draw()->void:
 	if g==null or not g.ready_for_input:
 		return
@@ -43,7 +46,7 @@ func _draw()->void:
 		cover(palette(Color("060807"),g.transition))
 	var pad_nav:bool=g.mode in ["title","confirm","gallery","night_intro","night_order","night_end","memory_intro","memory_end"]
 	pad_nav=pad_nav or (g.mode=="ending" and g.mode_time>g.Finale.READY_AT)
-	pad_nav=pad_nav or (g.mode=="death" and not g.night.active and g.mode_time>1.6)
+	pad_nav=pad_nav or (g.mode=="death" and death_pad_nav())
 	if g.pad_active and pad_nav:
 		var x:=681. if g.mode=="title" else 1299.
 		fill(x,844.,241.,43.,palette(BLACK,.737))

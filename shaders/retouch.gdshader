@@ -5,6 +5,8 @@ uniform sampler2D fiber : filter_linear_mipmap, repeat_enable;
 uniform float separation : hint_range(0.,1.) = 0.;
 uniform float grin : hint_range(0.,1.) = 0.;
 uniform float flare : hint_range(0.,1.) = 0.;
+uniform vec2 gaze = vec2(0.);
+uniform float blink = 0.;
 uniform bool outer = true;
 
 float speck(vec2 p) {
@@ -27,8 +29,9 @@ void vertex(){
 		NORMAL.z -= (1. - cos(bend));
 		NORMAL = normalize(NORMAL);
 	} else {
-		VERTEX.z += grin * .018 * exp(-pow((UV.y-.57)*10.,2.));
-		VERTEX.z -= grin * .032 * exp(-pow((UV.y-.713)*16.,2.));
+		float center = 1. - smoothstep(.097,.362,abs(UV.x-.538));
+		VERTEX.z += center * grin * .005 * exp(-pow((UV.y-.57)*10.,2.));
+		VERTEX.z -= center * grin * .008 * exp(-pow((UV.y-.704)*14.,2.));
 	}
 }
 void fragment(){
@@ -42,8 +45,10 @@ void fragment(){
 	vec2 lip = vec2(p.x-.49,p.y-.718);
 	vec2 st = p;
 	if (!outer) {
-		st.y += .127 * grin * exp(-abs(p.y-.714)*12.) * smoothstep(.0,.229,abs(lip.x));
-		st.y -= .023 * grin * exp(-abs(lip.x)*8.) * exp(-abs(p.y-.701)*6.);
+		lip = vec2(p.x-.538,p.y-.698);
+		float cheek = smoothstep(.03,.167,abs(lip.x))*(1.-smoothstep(.164,.347,abs(lip.x)));
+		st.y += .041 * grin * (1.-smoothstep(.0,.157,abs(lip.y))) * cheek;
+		st.x -= .026 * grin * sign(lip.x)*cheek*(1.-smoothstep(.0,.168,abs(lip.y)));
 		iris = vec2(abs(p.x-.496)-.169,p.y-.392+(p.x-.5)*.036);
 	}
 	vec2 uv = outer ? st * vec2(.632,.546) + vec2(.181,.203) : st * vec2(.288,.536) + vec2(.354,.142);
@@ -58,7 +63,10 @@ void fragment(){
 	float ink = 1.-smoothstep(.002,.014,abs(iris.x+.005*sin(p.y*47.)+sign(p.x-.5)*.012)+.011*fleck);
 	ink *= step(.0,iris.y)*(1.-smoothstep(.08,.53,iris.y));
 	float scale = outer ? 1. : grin;
-	float mouth = 1.-smoothstep(.01,.063+.031*scale,abs(lip.y+lip.x*lip.x*1.946)+.27*abs(lip.x)+.031*fleck);
+	float cut=lip.y+lip.x*lip.x*(outer ? 1.21 : .937)+.004*sin(lip.x*86.)+.002*fleck;
+	float mouth=(1.-smoothstep(.002,.009+.01*scale,abs(cut)+.006*fleck))*(1.-smoothstep(.119,.224,abs(lip.x)));
+	float cracks=mouth*smoothstep(.577,.89,stripe)*smoothstep(.09,.2,abs(lip.x));
+	mouth+=cracks;
 	c = mix(c, vec3(.004,.001,.003), clamp(stain*1.48+ink+mouth*.973*scale+slit*.83*scale,0.,1.));
 	if (outer) {
 		float side = COLOR.r > .5 ? 1. : -1.;
@@ -69,7 +77,8 @@ void fragment(){
 	}
 	float frame = 1.-smoothstep(.023,.03,edge+.009*fleck);
 	c = mix(c,vec3(.74,.69,.582)*paper.r,frame);
-	float glint = 1.-smoothstep(.0015,.013,length(iris * vec2(1.,.74)));
+	vec2 dot_eye=iris-vec2(gaze.x*sign(p.x-.5),gaze.y);
+	float glint = (1.-smoothstep(.0015,.0095,length(dot_eye * vec2(1.,.81))))*(1.-blink);
 	ALBEDO = c;
 	ROUGHNESS = .852;
 	EMISSION = c * (outer ? .233 : .352) + vec3(1.16,.704,.43) * glint * (1.+scale*1.74) + flare * vec3(.784,.663,.594);

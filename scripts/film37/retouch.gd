@@ -11,6 +11,11 @@ const PLATE=4.49
 const READ=6.12
 const BONE_TINT=Color("bdb5a2")
 const Kits=preload("res://scripts/film37/mount.gd")
+const Brush=preload("res://scripts/film37/retouch_brush.gd")
+var brush
+var grip_hand
+var from_side:=1.
+var facing:=.0
 var left_mask:ShaderMaterial
 var inner_mask:ShaderMaterial
 var wet_print:ShaderMaterial
@@ -27,12 +32,9 @@ var initiated:=false
 var elapsed:=.0
 var take:=0
 var rush:=.0
-var exposure:=.0
 var played:=false
-var ended:=false
-var was_shop:=true
-var studio_only:=false
-var short_cut:=false
+var crease:AudioStreamPlayer
+var spotting:AudioStreamPlayer
 
 func make(g)->void:
 	puppet=g.entity.main
@@ -42,6 +44,16 @@ func make(g)->void:
 	invisible=ShaderMaterial.new()
 	invisible.shader=SKIP
 	setting(g.room.lib)
+	brush=Brush.new()
+	contents.get_node("Washing").add_child(brush)
+	brush.make(g.room.lib)
+	grip_hand=Brush.new()
+	add_child(grip_hand)
+	grip_hand.make_grip(g.room.lib)
+	crease=g.sound.player_2d("Effects")
+	crease.stream=g.sound.get_clip("r37_crease")
+	spotting=g.sound.player_2d("Effects")
+	spotting.stream=g.sound.get_clip("r37_spotting")
 	end_shot()
 
 func setting(library_ref)->void:
@@ -128,16 +140,27 @@ func build_dish()->void:
 func catch(g)->void:
 	show()
 	initiated=true
-	was_shop=g.room.visible
 	g.death_from=g.player.head.global_transform
+	# A lunging head can already be beyond the player's shoulder at the
+	# collision frame. Use the feet for direction and leave room for the face.
+	var offset:Vector3=(puppet.global_position-g.player.global_position).slide(Y)
+	var direction:Vector3=offset.normalized() if offset.length()>.046 else -puppet.global_basis.z
+	if offset.length()<.875:
+		puppet.global_position=g.player.global_position+direction*.875
+		puppet.rotation.y=atan2(-direction.x,-direction.z)
+	facing=-g.death_from.basis.z.dot(direction)
+	from_side=1. if g.death_from.basis.x.dot(direction)>=.0 else -1.
 	g.player.set_aim(false,true)
 	g.player.lit=false
 	g.player.animate(.0,false)
 	g.player.viewmodel.hide()
 	g.guide_time=.0
 	g.screen_mode("death","retry_now")
+	if not g.testing:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	g.sound.voice.stop()
-	g.sound.fx("r37_crease",-5.7 if not g.opts.reduced else -11.)
+	crease.volume_db=-5.7 if not g.opts.reduced else -11.
+	crease.play()
+	spotting.volume_db=-9.93 if not g.opts.reduced else -13.8
 	g.shock=.13 if g.opts.reduced else .68
 	g.glare=.26
 	g.player.rumble=1.
@@ -146,14 +169,16 @@ func catch(g)->void:
 	hand_x=.0
 	hand_y=.0
 	played=false
-	ended=false
+	rush=.0
 	elapsed=.0
-	short_cut=false
 	edge.hide()
 	contents.hide()
+	grip_hand.hide()
 	puppet.visible=true
 
 func end_shot()->void:
+	if is_instance_valid(crease):crease.stop()
+	if is_instance_valid(spotting):spotting.stop()
 	if surface_id>=0:original.set_surface_override_material(surface_id,null)
 	initiated=false
 	edge.hide()
@@ -195,6 +220,7 @@ func advance(g,dt:float)->void:
 	var t:=elapsed
 	var cam:Camera3D=g.player.head
 	var reduced:bool=g.opts.reduced
+	if last<READ and t>=READ and not g.testing:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if t<READ+2.:g.scene_refresh=3
 	if last<.242 and t>=.242:
 		g.sound.say("r37_pose")
@@ -209,6 +235,7 @@ func advance(g,dt:float)->void:
 			edge.hide()
 			contents.show()
 			g.sound.fx("liquid",-11.84,1.244)
+			spotting.play(t-PLATE)
 		if last<4.951 and t>=4.951:g.sound.say("r37_perfect")
 		var age:=t-PLATE
 		g.stock.set_shader_parameter("fade",.0)
@@ -219,14 +246,19 @@ func advance(g,dt:float)->void:
 		cam.rotation.z+=.041
 		contents.get_node("Washing").position.y=.001+.002*sin(age*2.91)
 		wet_print.set_shader_parameter("seconds",age)
+		brush.draw_stroke(age,wet_print)
 		return
 	if t<.294:
 		var focus:Vector3=puppet.head.global_position+puppet.head.global_basis.z*.125
 		var wanted:Vector3=focus+puppet.global_basis.z*.484
 		var start:=Transform3D(Basis.looking_at(wanted.direction_to(focus),Y),wanted)
-		cam.global_transform=g.death_from.interpolate_with(start,smoothstep(.0,.239,t) if not reduced else .0)
+		# Don't rotate a fleeing player 180 degrees before the blink.
+		var weight:=smoothstep(.036,.207,t)*smoothstep(.0,.623,facing)
+		cam.global_transform=g.death_from.interpolate_with(start,weight if not reduced else .0)
+		if not reduced:grip_hand.cover(cam,from_side,t)
 		return
 	if not edge.visible:
+		grip_hand.hide()
 		g.room.show()
 		original.set_surface_override_material(surface_id,invisible)
 		edge.show()
@@ -255,7 +287,10 @@ func advance(g,dt:float)->void:
 		move_arm(i,hand_pos,puppet.global_basis,grip)
 	left_mask.set_shader_parameter("separation",spread)
 	left_mask.set_shader_parameter("flare",.41*smoothstep(4.291,4.378,t))
-	inner_mask.set_shader_parameter("grin",smoothstep(3.481,4.12,t))
+	inner_mask.set_shader_parameter("grin",smoothstep(3.665,3.943,t))
+	left_mask.set_shader_parameter("gaze",turn*Vector2(-.061,.057))
+	left_mask.set_shader_parameter("blink",smoothstep(2.347,2.46,t))
+	inner_mask.set_shader_parameter("blink",1.-smoothstep(3.839,3.923,t))
 	inner_mask.set_shader_parameter("flare",.51*smoothstep(4.287,4.359,t))
 	turn=turn.lerp(Vector2(hand_x,hand_y)*(1.-reach),1.-exp(-dt*8.4))
 	var from:=SEAT+Vector3(.009*twitch*sin(t*7.21),.054*approaching,-.021*approaching)
