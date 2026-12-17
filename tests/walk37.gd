@@ -398,6 +398,19 @@ func act_four()->void:
 	if g.mode=="dialogue":key(KEY_ESCAPE)
 	if not interrupted:await act_five()
 
+func watch_to_end(index:int)->void:
+	verify(r.work=="show37" and r.end_index==index,"Start ending "+str(index))
+	if r.work!="show37":return
+	var before_card:float=g.playtime
+	await elapsed(r.DURATION[index]-.27)
+	verify(r.work=="show37","Show the last shots of ending "+str(index))
+	await elapsed(.91)
+	verify(r.work=="cardend" and r.end_index==index,"Finish ending "+str(index))
+	verify(g.playtime==before_card and is_equal_approx(g.playtime,r.review.total()),"Review excludes the film")
+	if "last" not in options and "cold" not in options and "flat" not in options:
+		for chapter in r.review.summary():
+			verify(chapter.active and chapter.seconds>0. and chapter.falls==0,"One unbroken route through each chapter")
+
 func act_five()->void:
 	await visit("trays",-4.203,-1.913)
 	if interrupted:return
@@ -411,8 +424,7 @@ func act_five()->void:
 		else:await visit("shade37",-3.538,-1.296)
 		await elapsed(3.167)
 		keys([KEY_D,KEY_E])
-		await elapsed(22.857)
-		verify(r.work=="cardend","Alternate ending")
+		await watch_to_end(0 if "joinseat" in options else 1)
 		return
 	await visit("recorder",-4.714,-5.625)
 	if interrupted:return
@@ -437,9 +449,7 @@ func act_five()->void:
 	await elapsed(5.203)
 	verify(r.negatives.allowed,"Last moment")
 	key(KEY_E)
-	verify(r.work=="show37" and r.end_index==2,"True ending")
-	await elapsed(28.111)
-	verify(r.work=="cardend","End of the story")
+	await watch_to_end(2)
 	key(KEY_E)
 	await elapsed(.631)
 	verify(g.mode=="title" and r.morning,"Home")
