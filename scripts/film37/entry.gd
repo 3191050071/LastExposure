@@ -155,14 +155,18 @@ func _input(event:InputEvent)->void:
 		roll.plate.drag(ui.point(event.position))
 
 func key_event(event:InputEventKey)->void:
-	if event.pressed and not event.echo and mode=="work" and roll.work=="rhythm" and event.keycode==KEY_SPACE:
+	var key:=event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+	if event.pressed and not event.echo and mode=="work" and roll.work=="book" and key==KEY_X and roll.sleeve.available(roll):
+		roll.action("sleeve37")
+		return
+	if event.pressed and not event.echo and mode=="work" and roll.work=="rhythm" and key==KEY_SPACE:
 		roll.action("tap3")
 		return
-	if event.pressed and mode=="work" and roll.work=="book" and event.keycode in [KEY_M,KEY_TAB] and not event.echo:
-		if event.keycode==KEY_M and roll.section!=3:roll.action("tab37_3")
+	if event.pressed and mode=="work" and roll.work=="book" and key in [KEY_M,KEY_TAB] and not event.echo:
+		if key==KEY_M and roll.section!=3:roll.action("tab37_3")
 		else:back()
 		return
-	if event.pressed and mode=="work" and not event.echo and event.keycode==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm","tail","proofs","basket","zero","bind"]:
+	if event.pressed and mode=="work" and not event.echo and key==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm","tail","proofs","basket","zero","bind"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)
@@ -170,7 +174,8 @@ func key_event(event:InputEventKey)->void:
 func pad_button(event:InputEventJoypadButton)->void:
 	if event.pressed and mode=="work" and roll.active:
 		if event.button_index==JOY_BUTTON_X:
-			roll.prompt_hint()
+			if roll.work=="book" and roll.sleeve.available(roll):roll.action("sleeve37")
+			else:prompt_hint()
 			return
 		if event.button_index==JOY_BUTTON_Y:
 			if roll.work=="book":back()

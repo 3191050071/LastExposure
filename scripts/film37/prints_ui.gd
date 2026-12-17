@@ -21,6 +21,7 @@ func workshop()->void:
 		"backphoto":proof("r37_back","背影","这是我。刚刚站在这里的我。相片下面，还粘着一张影棚的底片。","揭开底片")
 		"double":double_print()
 		"book":notebook()
+		"sleeve37":print_sleeve()
 		"inspect37":enlarged_photo()
 		_:super.workshop()
 
@@ -273,11 +274,25 @@ func double_print()->void:
 
 func journal_photo(id:String,tab:int)->Texture2D:
 	var key:String=("$"+id) if tab==2 else Guide.RECORDS[id][2]
+	if tab!=2 and id=="lostmeal" and not g.roll.prints.has("fish"):key="$news"
 	if key.begins_with("$"):
 		var file:String=g.roll.prints.get(key.substr(1),"")
-		if file!="":return photo_texture(file,FACE)
-		return FACE
+		return g.store.photo(file)
 	return asset(key)
+
+func missing_photo(rect:Rect2)->void:
+	draw_rect(rect,Color("342e25"))
+	corners(rect.grow(-11.),26.,palette(GOLD,.81))
+	centered("原片缺失",rect.get_center().x,rect.get_center().y-23.,27,CREAM,heading)
+	centered("这张相片已不在底片袋里。",rect.get_center().x,rect.get_center().y+26.,19,PALE,HAND)
+
+func paper_key(key:String,words:String,x:float,y:float)->void:
+	var wide:=keycap(key,x,y,18,CREAM)
+	txt(words,x+wide+13.,y,21,CREAM,medium)
+
+func return_from_page(label:String)->void:
+	if hit("back",Rect2(85.,798.,202.,63.)):corners(Rect2(85.,798.,202.,63.),10.,GOLD)
+	paper_key("B" if g.pad_active else "Esc",label,106.,813.)
 
 func notebook()->void:
 	var r=g.roll
@@ -286,6 +301,15 @@ func notebook()->void:
 	var index:=clampi(r.leaf,0,maxi(0,records.size()-1))
 	cover(palette(BLACK,.89))
 	letter("调查手册",101.,74.,36,6.,CREAM,heading)
+	if r.sleeve.available(r):
+		var tag:=Rect2(321.,71.,201.,57.)
+		var over:=hit("sleeve37",tag,true,false)
+		draw_rect(tag,palette(RUST,.88 if over else .45))
+		paper_key("X","空椅夹页",343.,84.)
+		if r.sleeve.pending(r):
+			var at:=Vector2(tag.end.x-12.,tag.position.y+3.)
+			draw_colored_polygon(PackedVector2Array([at,at+Vector2(9.,-9.),at+Vector2(9.,8.)]),GOLD)
+		if over:corners(tag,10.,GOLD)
 	for i in 4:
 		var rect:=Rect2(555.+i*237.,68.,207.,67.)
 		var over:=hit("tab37_"+str(i),rect)
@@ -306,28 +330,69 @@ func notebook()->void:
 			var p:=Rect2(175.,242.,571.,418.)
 			rotate_page(p.get_center(),-.031)
 			photo_print(p,photo,13.,36.)
+			if not photo:missing_photo(Rect2(188.,255.,545.,356.))
 			txt("NO.  %02d   /   %02d"%[index+1,records.size()],197.,625.,18,FIBRE,MONO)
 			restore()
-			hit("enlarge37",p,true,false)
+			hit("photo37",p,true,false)
 			var name_tag:String=Guide.RECORDS[key][0] if tab!=2 else ("随拍　"+key.substr(4) if key.begins_with("shot") else "拍摄记录")
 			letter(name_tag,831.,251.,34,4.,INK,heading)
 			rule(835.,328.,1414.,328.,palette(INK,.46))
 			var desc:String=Guide.RECORDS[key][1] if tab!=2 else "相机里留下的现场。点击照片检查画面。"
 			paragraph(desc,837.,365.,566.,25,FIBRE,HAND,1.68)
-			var replay:bool=tab!=2 and not Guide.RECORDS[key][3].is_empty()
-			soft_button("replay37","重听" if replay else "放大",Rect2(831.,580.,218.,57.),true,true,21)
+			var replay:bool=tab==1
+			soft_button(r.book_button(),"重听" if replay else "放大",Rect2(831.,580.,161.,57.),true,true,21)
+			if tab==0 and not Guide.RECORDS[key][3].is_empty():
+				soft_button("replay37","重听",Rect2(1005.,580.,107.,57.),false,true,20)
 			soft_button("page_prev","上一页",Rect2(1126.,580.,134.,57.),false,true,20)
 			soft_button("page_next","下一页",Rect2(1281.,580.,134.,57.),false,true,20)
 			txt(g.goal_text(),836.,669.,20,OXIDE,medium)
-	back_line("合上")
-	keyhint("← →" if g.pad_active else "A D","分类",502.,804.,PALE)
-	keyhint("LB RB" if g.pad_active else "Q R","翻页",754.,804.,PALE)
-	keyhint("A" if g.pad_active else "E","确认",1021.,804.,PALE)
+	return_from_page("合上")
+	paper_key("← →" if g.pad_active else "A D","分类",502.,813.)
+	if tab!=3:
+		paper_key("LB RB" if g.pad_active else "Q R","翻页",754.,813.)
+		if not records.is_empty():paper_key("A" if g.pad_active else "E","重听" if tab==1 else "放大",1021.,813.)
+	else:paper_key("A" if g.pad_active else "E","切换指路",754.,813.)
 
 func enlarged_photo()->void:
 	cover(palette(BLACK,.948))
-	crop(journal_photo(g.roll.page_id,g.roll.section),Rect2(179.,62.,1242.,699.),WHITE,true)
-	back_line("返回手册")
+	var image:=journal_photo(g.roll.page_id,g.roll.section)
+	if image:crop(image,Rect2(179.,62.,1242.,699.),WHITE,true)
+	else:missing_photo(Rect2(293.,76.,1014.,676.))
+	return_from_page("返回手册")
+
+func print_sleeve()->void:
+	var r=g.roll
+	var roll_view=r.sleeve
+	cover(Color("0a0e0e"))
+	gradient(visible_area,palette(Color("604633"),.28),palette(BLACK,.04),true)
+	var frame:=Rect2(82.,72.,1002.,722.)
+	# Printed edges stay registered between all views. Only the loose copy
+	# carries Ning's pencil ring around the foot of the chair.
+	var inner:=Rect2(98.,88.,970.,970.*2./3.)
+	paper(frame,Color("f6e9ce"))
+	crop(asset(roll_view.texture_key()),inner,Color("fff4df"))
+	crop(PAPER,inner,Color(1.,.79,.47,.045))
+	draw_rect(inner,palette(INK,.68),false,1.4)
+	if roll_view.selected==2:
+		var mark:=inner.position+inner.size*Vector2(.259,.846)
+		for k in 2:
+			draw_arc(mark+Vector2(k*2.,-k*3.),29.+k*2.,-.72-k*.38,5.34+k*.22,45,palette(Color("d24c31"),.847-k*.267),1.91-k*.56,true)
+	letter("永安照相馆    /    九月十七日",112.,748.,21,3.,INK,HAND)
+	txt("Nº   0037",1052.,751.,19,FIBRE,MONO,RIGHT)
+	letter("CONTACT    /    135",1142.,113.,17,2.,GOLD,MONO)
+	letter("空椅",1139.,163.,40,6.,CREAM,heading)
+	for i in 3:
+		var area:=Rect2(1141.,273.+82.*i,364.,66.)
+		var over:=hit("impression"+str(i),area)
+		var here:bool=i==roll_view.selected
+		draw_rect(area,palette(RUST,.55) if here else palette(CREAM,.05))
+		if here or over:corners(area,12.,GOLD)
+		txt(["01","02","—"][i],area.position.x+22.,area.position.y+19.,19,GOLD,MONO)
+		txt(roll_view.LABELS[i],area.position.x+97.,area.position.y+15.,24,CREAM if here else PALE,medium)
+	paragraph(roll_view.note(),1145.,574.,344.,25,CREAM,HAND,1.64)
+	return_from_page("返回手册")
+	paper_key("LB RB" if g.pad_active else "Q R","切换印相",595.,813.)
+	paper_key("A" if g.pad_active else "E","下一张",901.,813.)
 
 func lane_map()->void:
 	paper(Rect2(110.,181.,1381.,557.),Color("e7d7ba"))
@@ -348,10 +413,20 @@ func lane_map()->void:
 	var dir:Vector3=g.player.forward()
 	var f:=Vector2(dir.x,dir.z).normalized()
 	var side:=f.orthogonal()
+	if g.roll.map_trace:
+		var path:=PackedVector2Array([me])
+		for point in g.roll.pencilled:
+			var local:Vector3=point-g.street.ROAD_ORIGIN
+			path.append(start+Vector2(local.x,local.z)*Vector2(47.,36.))
+		if path.size()>1:
+			draw_polyline(path,DEEP_BLUE,3.,true)
+			draw_arc(path[-1],8.,.0,TAU,27,DEEP_BLUE,2.,true)
+			draw_dashed_line(path[-1],marker,OXIDE,1.6,6.,true,true)
 	draw_circle(marker,6.,RUST)
 	draw_arc(marker,16.,.0,TAU,32,RUST,2.)
 	draw_colored_polygon(PackedVector2Array([me+f*19.,me-side*12.-f*11.,me-f*3.,me+side*12.-f*11.]),DEEP_BLUE)
-	txt("红圈　目的地　　　蓝色　你的位置",176.,659.,21,FIBRE,HAND)
+	txt("蓝色箭头是你，红圈是目标。",176.,659.,21,FIBRE,HAND)
+	soft_button("trace","收起路线" if g.roll.map_trace else "画出路线",Rect2(536.,647.,197.,52.),true,true,20)
 	txt(g.goal_text(),1411.,659.,22,OXIDE,HAND,RIGHT)
 
 const DEEP_BLUE=Color("27556b")

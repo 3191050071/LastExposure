@@ -5,6 +5,12 @@ const Guide=preload("res://scripts/film37/guide.gd")
 const Dialog=preload("res://scripts/film37/lines.gd")
 const Wheel=preload("res://scripts/film37/street_items.gd")
 const Foyer=preload("res://scripts/film37/foyer.gd")
+const Sleeve=preload("res://scripts/film37/sleeve.gd")
+const LanePlan=preload("res://scripts/film37/floorplan.gd")
+const PAVEMENT=Rect2(-13.412,.552,25.488,7.29)
+var sleeve=Sleeve.new()
+var alley=LanePlan.new()
+var pencilled:=PackedVector3Array()
 var wheel
 var foyer
 var story_save:Dictionary={}
@@ -63,8 +69,10 @@ func before_start(data:Dictionary,retry:bool)->void:
 		g.street.groups.StreetKey.hide()
 		g.player.lit=data.get("lit",false)
 	library=""
-	leaf=0
+	leaf=maxi(0,int(facts.get("book_page",0)))
 	section=clampi(int(facts.get("tab",0)),0,3)
+	badge=0
+	page_id=""
 	use_photo=false
 	reached=false
 	comparison=0.
@@ -101,7 +109,10 @@ func after_start(data:Dictionary,retry:bool)->void:
 	else:g.teach("Tab　调查手册　　　　H　提示",5.)
 	if not retry:
 		var desk:String=data.get("work","")
-		if desk=="book":book(section)
+		if desk in ["book","sleeve37","inspect37"]:
+			book(section)
+			if desk=="sleeve37" and sleeve.available(self):sleeve.open(self,true)
+			elif desk=="inspect37" and not entries().is_empty():action("enlarge37")
 		elif desk in ["fuse","crop","double","backphoto"] and desk==work_for_stage():
 			show_work(desk)
 		elif stage=="ring" and data.get("facts",{}).get("listening",false):
@@ -112,7 +123,9 @@ func valid_place(values:Array)->bool:
 	var x:float=values[0]
 	var z:float=values[2]
 	var box:=Rect2(-7.7,-8.1,33.,16.25)
-	if g.street.active:box=Rect2(-52.17,.26,24.34,7.69)
+	if g.street.active:
+		box=PAVEMENT.grow(.04)
+		box.position.x+=g.street.ROAD_ORIGIN.x
 	if not box.has_point(Vector2(x,z)):return false
 	if not g.street.active:
 		if stage in ["rain","hook","gate"]:return false
@@ -129,6 +142,8 @@ func state()->Dictionary:
 	data.facts.tab=section
 	data.facts.listening=in_call
 	data.facts.book_page=leaf
+	if work=="sleeve37":data.facts.visit_page=sleeve.selected
+	if replaying:data.work="book"
 	return data
 
 func stop()->void:
@@ -208,20 +223,24 @@ func resume()->void:
 	super.resume()
 
 func add(id:String)->void:
-	if not Guide.RECORDS.has(id):return
+	if not Guide.RECORDS.has(id) or journal.has(id):return
 	journal[id]=true
 	badge=journal.size()
 
 func entries()->Array:
 	var keys:Array=[]
+	if section==3:return keys
+	if section==2:
+		# The file names include time and a padded serial. JSON sorts the
+		# dictionary keys alphabetically and would put shot9 ahead of shot10.
+		keys=prints.keys()
+		keys.sort_custom(func(a,b):return prints[a]>prints[b] if prints[a]!=prints[b] else a.naturalnocasecmp_to(b)>0)
+		return keys
 	# JSON save keys are sorted, but the notebook should always follow the story.
 	for id in Guide.RECORDS:
 		if not id in journal:continue
 		if section==1 and Guide.RECORDS[id][3].is_empty():continue
 		keys.push_front(id)
-	if section==2:
-		keys=prints.keys()
-		keys.reverse()
 	return keys
 
 func book(tab:=-1)->void:
@@ -232,17 +251,39 @@ func book(tab:=-1)->void:
 	g.player.set_aim(false,true)
 	hold_picture(false)
 	g.sound.paper()
-	if tab>=0:
-		section=tab
-		leaf=0
-	else:
-		section=0
-		leaf=0
+	var requested:=tab
+	if requested<0:requested=0 if badge>0 or section==3 else section
+	if requested!=section or (badge>0 and tab<0):leaf=0
+	section=clampi(requested,0,3)
+	leaf=clampi(leaf,0,maxi(0,entries().size()-1))
 	g.hint_time=0.
-	if g.mode!="work":leaf=clampi(int(facts.get("book_page",0)),0,maxi(0,entries().size()-1))
-	if badge>0 and tab<0:leaf=0
-	badge=0
-	panel("book","replay37")
+	if section==0:badge=0
+	reopen_book()
+
+func book_button()->String:
+	return ["enlarge37","replay37","enlarge37","trace"][section]
+
+func reopen_book()->void:
+	trace_lane()
+	panel("book",book_button())
+
+func change_tab(tab:int)->void:
+	section=posmod(tab,4)
+	leaf=0
+	if section==0:badge=0
+	g.ui.chosen=book_button()
+	trace_lane()
+	g.sound.paper()
+
+func trace_lane()->void:
+	pencilled.clear()
+	if not g.street.active or not map_trace or section!=3:return
+	var road:Vector3=g.street.ROAD_ORIGIN
+	if alley.revision==0:alley.build(road,[PAVEMENT],g.street.blocks)
+	var goal:=goal_point()
+	if stage=="hook":goal=road+Vector3(7.826,.015,2.421)
+	elif stage=="gate":goal=road+Vector3(2.37,.015,1.896)
+	pencilled=alley.path(g.player.position,goal)
 
 func voice(name:String)->float:
 	var id:="r37_"+name
@@ -252,7 +293,7 @@ func voice(name:String)->float:
 	return maxf(1.65,take.get_length()+.18)
 
 func play_event(id:String,follow:="",as_replay:=false)->void:
-	add(id)
+	if not as_replay:add(id)
 	speak(Guide.RECORDS[id][3],follow,as_replay)
 	history=id
 
@@ -296,7 +337,7 @@ func next_line(skip:bool)->void:
 	in_call=false
 	if replaying:
 		replaying=false
-		panel("book","replay37")
+		reopen_book()
 		return
 	var end_action:=after_speech
 	after_speech=""
@@ -716,12 +757,10 @@ func switch_circuit(n:int)->void:
 
 func adjust(v:Vector2i)->bool:
 	match work:
+		"sleeve37":return turn(v.x+v.y)
 		"book":
 			if v.y!=0:turn(v.y)
-			else:
-				leaf=0
-				section=posmod(section+v.x,4)
-				g.sound.paper()
+			else:change_tab(section+v.x)
 			return true
 		"fuse":
 			board_index=posmod(board_index+v.x+v.y,3)
@@ -735,6 +774,9 @@ func adjust(v:Vector2i)->bool:
 	return super.adjust(v)
 
 func turn(n:int)->bool:
+	if work=="sleeve37":
+		sleeve.select(self,sleeve.selected+n)
+		return true
 	if work=="book":
 		leaf=posmod(leaf+n,maxi(1,entries().size()))
 		g.sound.paper()
@@ -750,9 +792,8 @@ func primary()->bool:
 		"matched","backphoto","whole":action("take")
 		"fuse":switch_circuit(board_index)
 		"crop","double":action("expose")
-		"book":
-			if section==3:action("trace")
-			else:action("replay37")
+		"book":action(book_button())
+		"sleeve37":turn(1)
 		"inspect37","ticket":action("back")
 		_:return super.primary()
 	return true
@@ -825,18 +866,24 @@ func action(id:String)->void:
 		"book":
 			if id=="page_next":turn(1)
 			elif id=="page_prev":turn(-1)
-			elif id.begins_with("tab37_"):
-				section=clampi(int(id.right(1)),0,3)
-				leaf=0
-			elif id=="trace":map_trace=not map_trace
-			elif id in ["replay37","enlarge37"] and not entries().is_empty():
+			elif id=="sleeve37" and sleeve.available(self):
+				sleeve.open(self)
+			elif id.begins_with("tab37_"):change_tab(int(id.right(1)))
+			elif id=="trace":
+				map_trace=not map_trace
+				trace_lane()
+			elif id in ["replay37","enlarge37","photo37"] and not entries().is_empty():
 				var record:String=entries()[clampi(leaf,0,entries().size()-1)]
 				if id=="replay37" and section!=2 and not Guide.RECORDS[record][3].is_empty():play_event(record,"",true)
 				else:
 					page_id=record
 					panel("inspect37","back")
+		"sleeve37":
+			if id=="back":reopen_book()
+			elif id.begins_with("impression"):sleeve.select(self,int(id.right(1)))
+			return
 		"inspect37":
-			if id=="back":panel("book","replay37")
+			if id=="back":reopen_book()
 			return
 	if id=="back":
 		g.sound.paper()
