@@ -1,7 +1,7 @@
 extends RefCounted
 ## The enlarger counts winding positions, not frames in the save slot.
 ## Store only physical positions, never an audio cursor or a running exposure.
-const PLATE_IDS=["r37_lane","r37_jasmine","family","r37_corner","r37_emptyroom","r37_corrected"]
+const PLATE_IDS=["r37_lane","r37_jasmine","r37_summer","r37_corner","r37_emptyroom","r37_corrected"]
 const SHORT=["妈妈一笑，眼角就有三道纹。","石榴树划过她的脸。","白花是穿坏的舞鞋做的。"]
 const CHOICES=[1,0,1]
 const BITS=["dawneyes","dawnscar","dawnpetal"]

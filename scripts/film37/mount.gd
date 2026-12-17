@@ -14,11 +14,13 @@ const NEXT={
 	"birthday":["r37_ward","r37_bed","r37_desk_ward"],
 	"candles":["r37_seat","r37_stand","r37_shape","ning"],
 	"bed":["r37_approach0"],
-	"fragments":["r37_timer","r37_desk","r37_approach1"],
+	"fragments":["r37_timer","r37_desk","r37_approach1","r37_summer"],
+	"index37":["r37_summer"],
+	"splice":["r37_summer"],
 	"reels":["r37_approach2"],
 	"verify37":["r37_emptyroom","r37_corrected","r37_zero"],
 	"knock37":["r37_lane","r37_official","r37_corner","r37_jasmine"],
-	"film37":["r37_emptyroom","r37_corrected","r37_zero","r37_lane","r37_official","r37_corner","r37_jasmine"]
+	"film37":["r37_emptyroom","r37_corrected","r37_zero","r37_lane","r37_official","r37_corner","r37_jasmine","r37_summer"]
 }
 
 static func anticipate(stage:String,library)->void:

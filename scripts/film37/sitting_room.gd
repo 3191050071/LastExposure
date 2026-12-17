@@ -35,7 +35,7 @@ func sofa_and_frame()->void:
 	plant(Vector3(-1.217,.945,.073),.813)
 	bankers_lamp(Vector3(.99,.948,.015),-.48)
 	bookstack(Vector3(.567,.947,.211),3)
-	framed("@family",Vector3(.0,2.209,-.279),1.474,.982,-1,.097,DARK,.116)
+	framed("@r37_summer",Vector3(.0,2.209,-.279),1.474,.982,-1,.097,DARK,.116)
 	for k in 3:
 		var p:=Vector3(-.829+k*.173,.953,.103)
 		bottle(p,.221,"jade")
@@ -120,7 +120,7 @@ func sitting_room()->void:
 		pop()
 	clock(Vector3(-1.787,2.07,-1.312))
 	framed("@lake",Vector3(.0,1.871,-1.33),1.988,1.138,-1,.079,MAPLE,.121)
-	framed("@family",Vector3(5.237,1.873,-1.336),1.76,1.174,-1,.079,CLOVER,.104)
+	framed("@r37_lane",Vector3(5.237,1.873,-1.336),1.76,1.174,-1,.079,CLOVER,.104)
 	cabinet(Vector3(5.183,.0,-1.019),3.007,.862,.661,3,2,.0,WOOD,false)
 	bankers_lamp(Vector3(4.012,.904,-1.049),.49)
 	for i in 2:bookstack(Vector3(5.8+i*.32,.906,-.997),3+i)

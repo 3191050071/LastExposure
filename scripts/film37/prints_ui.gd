@@ -43,7 +43,7 @@ func reel_entry()->void:
 	restore()
 	letter("LAST EXPOSURE      /      ROLL 37",114.,123.,18,3.,GOLD)
 	letter("第三十七张底片",105.,187.,57,5.,CREAM,heading)
-	paragraph("父亲失踪后的第七天，我收到了一张取件联。拍摄和取件，隔了整整十年。",113.,325.,502.,27,PALE,SERIF,1.68)
+	paragraph("父亲失踪第七天，派出所在照相馆找到一封给我的信。爸爸叫我回来，取一张十年前的照片。",113.,325.,502.,27,PALE,SERIF,1.68)
 	if saved:
 		soft_button("read37","继续调查",Rect2(115.,495.,267.,62.),true)
 		var point=Guide.chapter(r.story_save.stage)

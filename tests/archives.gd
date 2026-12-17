@@ -19,6 +19,14 @@ func finish()->void:
 
 func shelves()->void:
 	var b=r.bench
+	var pictures:Array=b.SOURCES+r.negatives.PLATE_IDS
+	for row in r.Guide.RECORDS.values():
+		# Dollar-prefixed entries resolve to the player's own photographs.
+		if not row[2].is_empty() and not row[2].begins_with("$"):pictures.append(row[2])
+	verify(not pictures.has("family"),"No intact classic family portrait before the reveal")
+	verify(b.SOURCES[b.MATCH[1]]==r.Guide.RECORDS.arcsmile[2] and b.SOURCES[b.MATCH[1]]==r.negatives.PLATE_IDS[2],"One mother and daughter negative across bench, book and reel")
+	for id in pictures:
+		verify(ResourceLoader.exists("res://art/prints/"+id+".png"),"Available print "+id)
 	use("trays",g.RED_LIGHT)
 	verify(r.work=="cuts","Start fragments")
 	await photo("strips")

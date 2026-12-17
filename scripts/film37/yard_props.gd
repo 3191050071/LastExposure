@@ -20,17 +20,25 @@ func pinwheel()->void:
 	for i in 4:
 		push(V,Vector3(.0,.0,i*TAU_4))
 		var s:Color=APPLE if i%2==0 else Color("c9471d")
-		for j in 11:
-			var t:=j/11.
-			var a:=Vector3(-.027,.421,.0).lerp(Vector3(.37,.414,.0),t)
-			var b:=a+X*.036
-			var tip:=Vector3(.035+.134*sin(PI*t),.071*sin(PI*t),.143*sin(PI*t))
-			tri("paint",a,tip,b,s)
-			tri("paint",b,tip,a,s)
-		tri("silk",V,Y*.412,X*.295+Y*.22+Z*.058,s)
-		tri("silk",V,X*.295+Y*.22+Z*.058,Y*.412,s)
+		# A cut corner is folded back and pinned to the centre. The loose
+		# edge curls out towards the camera, continuous even in a close-up.
+		var corner:=Vector3(.389,.411,-.022)
+		var edge:=Vector3(-.009,.417,.0)
+		tri("paint",V,corner,edge,s)
+		tri("paint",V,edge,corner,s)
+		var anchor:=V
+		for j in range(1,17):
+			var t:=float(j)/16.
+			var fold:=sin(PI*t)
+			var next:=Vector3(-.018-.168*fold,.417*(1.-t)+.042*fold,.176*fold+.057*t)
+			var root:=Vector3(-.012*fold,.047*fold,.061*t)
+			quad("paint",anchor,edge,next,root,s)
+			quad("paint",root,next,edge,anchor,s)
+			edge=next
+			anchor=root
 		pop()
-	ell("brass",Z*.032,Vector3(.063,.063,.052),WARM,16)
+	tube("walnut",-Z*.053,Z*.079,.031,WOOD)
+	ell("brass",Z*.079,Vector3(.063,.063,.052),WARM,16)
 	finish()
 
 func cage()->void:
