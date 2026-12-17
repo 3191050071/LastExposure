@@ -7,7 +7,9 @@ const ENDS37=[
 	"拆迁的人带走了一张完美的合影。镜子被留在原地，敲击声又响了一天。",
 	"我把那张没修过的相片放进行李箱。出门时，天已经亮了。",
 	"背面有四个字。三月七日。字下面，爸爸没有再打叉。"]
-const DURATION=[20.2,21.3,26.9]
+const DURATION=[24.17,21.3,26.9]
+const FINAL_CALL=19.541
+var last_knocks:Array=[]
 const SPEECHES=[
 	[[.54,"dawncount"],[8.827,"dawndemolition"],[13.613,"dawnglass"]],
 	[[.49,"dawnfine"],[7.16,"dawnfade"],[14.087,"dawnempty"]],
@@ -41,6 +43,7 @@ func stop()->void:
 	g.sound.score_scene=""
 	g.sound.voice.stop()
 	end_index=-1
+	last_knocks.clear()
 	ending_time=.0
 	cover_checked=false
 	super.stop()
@@ -82,6 +85,7 @@ func commit_choice(side:int)->void:
 	decision=side
 	end_index=side
 	ending_time=.0
+	last_knocks.clear()
 	cue_history.clear()
 	cue_key=""
 	caption_until=.0
@@ -126,6 +130,29 @@ func spoken(t:float)->Array:
 	if t>=caption_until or cue_key=="" or not g.opts.captions:return []
 	return Dialog.LINES[cue_key]
 
+func mirror_call(t:float)->void:
+	# A knock gets the workers' attention. After their voices have died
+	# away, Ning calls Dad using exactly the second word from the flat.
+	if t<FINAL_CALL:
+		var lead:=t-13.203
+		if lead>=.0 and not seen_cue(cue_history,"muffled"):g.sound.fx("r37_frame0",-16.,.813)
+		dawn.mirror_hand(lead if lead>=.0 else 2.,false,g.opts.reduced)
+		return
+	var when:=FINAL_CALL
+	var hand_time:=2.
+	var heavy:=false
+	var caller:Array=taps.last_call()
+	for i in caller.size():
+		if t<when:break
+		var beat:int=caller[i]
+		heavy=beat==1
+		hand_time=t-when
+		if i==last_knocks.size():
+			last_knocks.append(beat)
+			g.sound.fx("r37_frame"+str(beat),-7.8 if heavy else -9.3)
+		when+=taps.interval(heavy)
+	dawn.mirror_hand(hand_time,heavy,g.opts.reduced)
+
 func ending_cut(dt:float)->void:
 	ending_time+=dt
 	var t:=ending_time
@@ -135,8 +162,7 @@ func ending_cut(dt:float)->void:
 		if t>=5.761 and not seen_cue(cue_history,"camera"):
 			g.sound.fx("r37_release1",-6.,1.056)
 			g.flash=.114 if g.opts.reduced else .591
-		for j in 3:
-			if t>16.217+j*.416 and not seen_cue(cue_history,"glass"+str(j)):g.sound.fx("r37_frame"+str(j%2),-11.)
+		mirror_call(t)
 	elif end_index==1:
 		if t>=3.913 and not seen_cue(cue_history,"morning"):
 			g.sound.fx("creak",-10.,.718)

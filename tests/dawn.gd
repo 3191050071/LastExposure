@@ -3,6 +3,9 @@ extends "res://tests/last_roll.gd"
 func go()->void:
 	await setup_game()
 	r.start("film37")
+	if "assist" not in options:
+		r.taps.reset({"first_taps":1,"other_taps":6,"chosen_taps":7})
+		r.taps.snapshot(r.facts)
 	await physics_frame
 	await tail()
 	if errors:done();return
@@ -16,6 +19,7 @@ func go()->void:
 		if errors:done();return
 		r.action("watchend")
 		verify(r.work=="show37","Rewatch")
+		verify(r.last_knocks.is_empty(),"Rewind the last call on replay")
 		tick(2.)
 		key(KEY_ESCAPE)
 		verify(r.work=="cardend","Skip")
@@ -81,7 +85,22 @@ func through(index:int)->void:
 		if moment[0]>r.DURATION[index]-.9:continue
 		tick(moment[0]-r.ending_time)
 		await photo("end"+str(index)+moment[1])
+		if index==0 and moment[1]=="f":
+			verify(r.last_knocks.is_empty(),"Leave room for the last line")
+			var code:=[1,0,0] if "assist" in options else [0,1,1]
+			var when:float=r.FINAL_CALL
+			for i in 3:
+				tick(when-r.ending_time+.004)
+				verify(r.last_knocks==code.slice(0,i+1),"Same call after a fork and a reload")
+				var finger:Node3D=r.dawn.groups.BehindGlass
+				var tip:Vector3=finger.transform*Vector3(-.009,.115,.016)
+				verify(finger.is_visible_in_tree() and tip.z>.072 and tip.z<.084,"Inside the mirror at beat "+str(i))
+				if i==2:await photo("knocking")
+				when+=r.taps.interval(code[i]==1)
+			tick(.483)
+			verify(r.last_knocks.size()==3 and r.dawn.groups.BehindGlass.position.z<.047,"No answering fourth beat")
 	tick(r.DURATION[index]-r.ending_time+1.48)
+	if index>0:verify(r.last_knocks.is_empty(),"The other endings have no trapped reflection")
 	verify(r.work=="cardend" and r.award_ok,"Ending card")
 	verify((g.store.collected()&(1<<index))!=0,"Badge saved")
 	g.checkpoint()

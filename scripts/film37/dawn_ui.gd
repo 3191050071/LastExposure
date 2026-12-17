@@ -44,6 +44,10 @@ func cut37()->void:
 	if not cue.is_empty():
 		centered(cue[0],800.,716.,19,WARM,HAND,1)
 		centered(cue[1],800.,767.,29,CREAM,SERIF,3)
+	elif r.end_index==0 and g.opts.captions and not r.last_knocks.is_empty() and t<r.FINAL_CALL+2.55:
+		var notes:=PackedStringArray()
+		for beat:int in r.last_knocks:notes.append("重" if beat else "轻")
+		centered("〔 镜子里　·　"+"　".join(notes)+" 〕",800.,766.,24,CREAM,HAND,2)
 	if t>1.456:
 		badge_button("skip37",Rect2(1293.,834.,221.,44.),("B" if g.pad_active else "Esc")+"    略过演出",palette(PALE,.746),18)
 	if t<4.91 or r.end_index==0 and t>8.17:

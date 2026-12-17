@@ -42,6 +42,11 @@ def verify_timing(active):
         return ast.literal_eval(source.split("const "+name+"=",1)[1].split("\nconst ",1)[0].split("\nvar ",1)[0])
     tracks=constant("SPEECHES")+[constant("MORNING_CUES")]
     ends=constant("DURATION")+[20.863]
+    # The last call is the player's own three taps. Reserve the gap after
+    # the final spoken line and leave space to wait for an answer.
+    call=constant("FINAL_CALL")
+    assert ends[0]-call > .361*3 + 2.5
+    ends[0]=call
     # The final timer speaks at 8, 5 and 3 seconds remaining. The chair
     # line must end before the snap, the second one continues over the card.
     tracks += [[[2.,"dawnknock"],[5.,"dawnalmost"],[7.,"dawnkeep"]],[[.242,"pose"]]]

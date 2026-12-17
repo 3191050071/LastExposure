@@ -53,6 +53,13 @@ func beats(source:int,word:int)->Array:
 	if source>0:out.append(0)
 	return out
 
+func interval(heavy:bool)->float:
+	return .361 if heavy else .217
+
+# Ning calls, Dad answers. Only he adds the extra beat.
+func last_call()->Array:
+	return beats(0,second if ready() else (first if first>=0 else FIXED))
+
 func play()->void:
 	if not queue.is_empty():return
 	elapsed=.0
@@ -65,7 +72,7 @@ func play()->void:
 		for j in line.size():
 			var heavy:bool=line[j]>0
 			queue.append([when,who,j,line[j]])
-			when+=.361 if heavy else .217
+			when+=interval(heavy)
 		when+=.381
 	queue.append([when,-1,-1,-1])
 

@@ -22,6 +22,7 @@ var shadows:Node3D
 var controls:Array[Node3D]=[]
 var setup_ready:=false
 var compatibility:=false
+var last_pane:ShaderMaterial
 
 func setup(library)->void:
 	if setup_ready:return
@@ -98,18 +99,25 @@ func reflection()->void:
 	poster("r37_official",Vector3(-.181,.0,.021),1.108,.79)
 	trim("brass",Vector3(-.181,.0,.045),1.164,.827,.022,.039,PATINA)
 	text3d("一九九六年　九月十七日",Vector3(-.21,-.484,.026),.048,INK)
-	push(Vector3(.568,.0,.069),Vector3(.0,-.174,-.036))
-	trim("walnut",V,.361,.639,.041,.108,DARK)
-	brick("glass",.0,.0,-.011,.326,.592,.021)
-	poster("ning",Vector3(.0,.014,.013),.274,.488,.0,Color("998775"),Rect2(.282,.0,.466,1.))
-	begin("BehindGlass",Vector3(-.072,-.113,.017),Vector3(.0,.0,-.278))
-	fingered(V,Y,-Z,-1.,Color("b18b69"))
-	tube("silk",V,Vector3(.046,-.171,-.013),.025,INK,11,.047)
-	finish()
-	for k in 8:
-		var a:=Vector3(-.12+chance(.0,.186),-.071+chance(.0,.183),.043)
-		tube("chrome",a,a+Vector3(.007,-.093,.0),.00083,DULL,5)
+	# Both the hand and its glass live in the tilted frame's coordinates.
+	begin("HandMirror",Vector3(.568,.0,.078),Vector3(.0,-.174,-.036))
+	trim("walnut",Z*.031,.371,.639,.046,.14,DARK)
+	trim("brass",Z*.094,.299,.558,.009,.009,PATINA)
+	brick("glass",.0,.0,-.026,.326,.592,.021)
+	poster("ning",Vector3(.0,.0,-.012),.301,.538,.0,Color("bcaa95"),Rect2(.282,.0,.466,1.))
+	last_pane=ShaderMaterial.new()
+	last_pane.shader=preload("res://shaders/frame_pane.gdshader")
+	lib.cache["trap37"]=last_pane
+	plane("trap37",Z*.084,X*.285,Y*.542)
+	begin("BehindGlass",Vector3(-.074,-.133,.047))
+	push(V,Basis.from_scale(Vector3(1.07,1.05,.682)))
+	fingered(V,Y,-Z,1.,Color("d39b75"))
+	tube("paint",V,Vector3(-.018,-.088,-.011),.026,Color("c99370"),14,.033)
+	tube("silk",Vector3(-.007,-.041,-.011),Vector3(-.033,-.171,-.014),.039,Color("423a41"),15,.049)
 	pop()
+	finish()
+	finish()
+	lib.cache.erase("trap37")
 	lamp("last_frame",Vector3(-.64,.457,.987),SKY,1.431,2.726)
 	lamp("glass37",Vector3(.423,.164,.389),Color("89aaaf"),.227,1.133)
 	finish()
@@ -285,6 +293,17 @@ func drama(g,index:int,t:float)->void:
 		2:hold_hand(g,t)
 	people.groups.Markers.hide()
 
+func mirror_hand(age:float,heavy:bool,reduced:bool)->void:
+	var touch:=1.-smoothstep(.055,.235 if heavy else .16,age)
+	var hand:Node3D=groups.BehindGlass
+	hand.position=Vector3(-.07,-.133,.046+.009*touch)
+	hand.rotation=Vector3(-.252+.352*touch,.0,-.166-.13*touch)
+	var pad:=hand.transform*Vector3(-.009,.115,.016)
+	last_pane.set_shader_parameter("mark",Vector2(.5+pad.x/.285,.5-pad.y/.542))
+	last_pane.set_shader_parameter("age",age)
+	last_pane.set_shader_parameter("weight",float(heavy)*(.34 if reduced else 1.))
+	last_pane.set_shader_parameter("contact",touch)
+
 func fill_seat(g,t:float)->void:
 	if t<5.74:
 		people.capture("corrected")
@@ -301,8 +320,6 @@ func fill_seat(g,t:float)->void:
 		people.hide()
 		groups.Reflected.show()
 		var f:=smoothstep(8.17,17.816,t)
-		groups.BehindGlass.position.z=.012+.031*pow(maxf(.0,cos(t*8.3)),7.)
-		groups.BehindGlass.rotation.x=-.23+.082*sin(t*7.2)
 		var anchor:Node3D=groups.Reflected
 		point_camera(g,anchor.to_global(Vector3(-.139+.71*f,.007,1.891-.891*f)),anchor.to_global(Vector3(-.12+.68*f,.021,.0)),39.8-11.*f)
 
