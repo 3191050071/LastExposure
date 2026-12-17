@@ -18,6 +18,8 @@ const NEXT={
 	"index37":["r37_summer"],
 	"splice":["r37_summer"],
 	"reels":["r37_approach2"],
+	"passage37":["r37_dinner","r37_home_sink"],
+	"wash37":["r37_dinner","r37_home_sink","r37_basin"],
 	"verify37":["r37_emptyroom","r37_corrected","r37_zero"],
 	"knock37":["r37_lane","r37_official","r37_corner","r37_jasmine"],
 	"film37":["r37_emptyroom","r37_corrected","r37_zero","r37_lane","r37_official","r37_corner","r37_jasmine","r37_summer"]

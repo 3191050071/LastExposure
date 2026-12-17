@@ -12,6 +12,7 @@ var chunk:=0
 var detail:=-1
 var door_gap:=.0
 var drips:=.0
+var ink_on_water:=.0
 var flake:=.0
 var shown:Dictionary={}
 var attention:=PackedFloat32Array([0.,0.,0.])
@@ -64,6 +65,7 @@ func reset_room()->void:
 	progress=.0
 	flake=.0
 	drips=.0
+	ink_on_water=.0
 	attention.fill(.0)
 	for key in CURTAIN:shown[key]=.0
 	groups.Basin.position=BOWL-Y*.038
@@ -121,10 +123,13 @@ func set_quality(quality:int)->void:
 func alter(name_id:String,amount:float)->void:
 	match name_id:
 		"fish":
-			groups.BluePlate.rotation.y=-.28+amount*PI
-			groups.PrintFish.rotation.x=PI*amount
-			groups.PrintFish.visible=amount<.52
-			groups.PrintFish.scale.y=1.-.89*amount
+			var turn:=clampf(amount*1.147,.0,1.)
+			var fish:Node3D=groups.PrintFish
+			fish.position.y=FISH_LIFT+.112*sin(turn*PI)
+			fish.rotation.x=-turn*TAU_4
+			fish.scale.y=1.-.992*smoothstep(.114,.916,turn)
+			fish.scale.z=1.-.992*smoothstep(.68,.986,turn)
+			fish.visible=turn<.997
 		"bowl":
 			groups.Basin.position=BOWL+Y*(.197*sin(PI*amount)-.038)+Vector3(.596*amount,.0,.147*amount)
 		"tv":
@@ -150,6 +155,11 @@ func tick_room(dt:float,look_at_point:Vector3,flags:Dictionary,situation:String,
 	door_gap=move_toward(door_gap,float(hatch.disabled),delta*1.614)
 	groups.Nursery.position.x=2.435+smoothstep(.0,1.,door_gap)*1.563
 	groups.Stream.visible=drips>.0
+	groups.Stream.scale.y=maxf(.02,smoothstep(.0,.134,1.53-drips))
+	water.set_shader_parameter("phase",elapsed)
+	water.set_shader_parameter("running",smoothstep(.0,.24,drips)*smoothstep(.0,.264,1.53-drips))
+	ink_on_water=maxf(.0,ink_on_water-dt)
+	water.set_shader_parameter("ink",smoothstep(.0,.74,4.68-ink_on_water)*smoothstep(.0,2.921,ink_on_water))
 	drips=maxf(.0,drips-dt)
 	groups.Mounted.visible=posed
 	groups.MountedLamp.visible=posed and (situation=="knock37" or fposmod(watch,.715)<.277)

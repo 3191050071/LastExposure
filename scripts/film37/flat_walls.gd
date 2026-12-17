@@ -29,6 +29,7 @@ const FLOWERS=[6,7,5]
 var lining:ShaderMaterial
 var city:ShaderMaterial
 var tv:ShaderMaterial
+var water:ShaderMaterial
 var hatch:CollisionShape3D
 var material_keys:Array[String]=[]
 
@@ -43,6 +44,7 @@ func bind_surfaces()->void:
 	lining=shader_for("brocade",preload("res://shaders/brocade.gdshader"))
 	city=shader_for("horizon",preload("res://shaders/pool_window.gdshader"))
 	tv=shader_for("paper_boat",preload("res://shaders/paper_boat.gdshader"))
+	water=shader_for("wash_basin",preload("res://shaders/wash_basin.gdshader"))
 
 func foundation()->void:
 	begin("UnderFloor")

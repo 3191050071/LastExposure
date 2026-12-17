@@ -21,6 +21,8 @@ func go()->void:
 	skip_dialogue()
 	flat_use("tap",-2.491,-5.238)
 	verify(r.stage=="call37","Wash")
+	tick(.41)
+	verify(r.apartment.groups.Stream.visible and r.apartment.ink_on_water==.0 and not r.journal.has("washvoice"),"Plain water without the darkroom voice")
 	skip_dialogue()
 	reload_stage()
 	verify(g.current_zone==5 and r.apartment.visible and r.apartment.plan.clear(g.player.position,.16),"Stable kitchen checkpoint")
@@ -106,10 +108,20 @@ func evidence(id:String,x:float,z:float)->void:
 	flat_use(id,x,z)
 	verify(r.look_for==id,"Moved "+id)
 	if r.look_for!=id:return
+	if id=="fish":
+		var fish:Node3D=r.apartment.groups.PrintFish
+		var platter:Node3D=r.apartment.groups.BluePlate
+		var origin:=platter.global_transform
+		tick(.316)
+		verify(fish.visible and fish.position.y>.122 and fish.scale.y<.81 and fish.rotation.x<-.3,"Fish peels up and flattens")
+		await photo("turn_carp")
+		tick(.423)
+		verify(not fish.visible and platter.visible and platter.global_transform.is_equal_approx(origin),"Only the fish disappears")
 	tick(.91)
 	if r.stage=="verify37" and not r.one_sided() and not r.repeating():
 		reload_stage()
 		verify(r.look_for==id and r.apartment.shown[id]>.99,"Save modified object")
+		if id=="fish":verify(not r.apartment.groups.PrintFish.visible,"The fish stays gone across a reload")
 	key(KEY_Q)
 	tick(1.373)
 	verify(g.player.focused and g.focus_data.get("valid",false),"Expose "+id)

@@ -459,6 +459,7 @@ func light_tick(dt:float)->void:
 		word=g.lines[g.line_index][3]
 		shift=clampf(g.line_elapsed-(last_mark if last_word==word else .0),.0,.077)
 		last_mark=g.line_elapsed
+	if word=="tracefingers" and word!=last_word:apartment.ink_on_water=4.68
 	if word=="flatguide":
 		if word!=last_word:
 			g.line_from=g.player.head.global_transform
