@@ -1,4 +1,4 @@
-extends "res://scripts/film37/campaign.gd"
+extends "res://scripts/film37/sidelane.gd"
 ## Chapter two. Keep the physical sets in one world to make a transition
 ## between the two ends of the telephone possible without a loading screen.
 const Party=preload("res://scripts/film37/birthday.gd")

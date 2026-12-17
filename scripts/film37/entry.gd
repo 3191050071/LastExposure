@@ -64,6 +64,7 @@ func prompt_hint()->void:
 	else:super.prompt_hint()
 
 func aim(want:bool)->void:
+	if roll.story() and mode=="play" and street.active and roll.inside_yard:return
 	if roll.story() and mode=="play" and street.active and roll.stage=="rain":
 		roll.hold_picture(want if opts.hold or not want else not roll.use_photo)
 	else:super.aim(want)
@@ -181,7 +182,7 @@ func key_event(event:InputEventKey)->void:
 		if key==KEY_M and roll.section!=3:roll.action("tab37_3")
 		else:back()
 		return
-	if event.pressed and mode=="work" and not event.echo and key==KEY_BACKSPACE and roll.work in ["pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm","tail","proofs","basket","zero","bind"]:
+	if event.pressed and mode=="work" and not event.echo and key==KEY_BACKSPACE and roll.work in ["rope37","pair","lamps","crop","double","fuse","arrange","switchboard","cuts","wheels","splice","reels","rhythm","tail","proofs","basket","zero","bind"]:
 		roll.action("reset37")
 		return
 	super.key_event(event)

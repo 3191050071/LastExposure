@@ -46,10 +46,12 @@ func look(to:Vector3,frames:=12)->void:
 func walk(x:float,z:float,run:=false,exact:=true)->void:
 	if interrupted:return
 	var to:=Vector3(x,.0,z)
-	if g.street.active:to+=g.street.ROAD_ORIGIN
+	if g.street.active:to+=r.Yard.ROOT if r.inside_yard else g.street.ROAD_ORIGIN
 	if r.in_hospital():to+=r.Ward.ROOT
 	var path:PackedVector3Array
-	if r.in_vault():
+	if r.inside_yard:
+		path=r.yard.plan.path(g.player.position,to)
+	elif r.in_vault():
 		to+=r.Vault.ROOT
 		path=r.cold_store.plan.path(g.player.position,to)
 	elif r.in_flat():
@@ -104,6 +106,33 @@ func visit(key_id:String,x:float,z:float,run:=false)->void:
 	key(KEY_E)
 	await elapsed(.083)
 
+func in_court()->void:
+	await visit("yard37",-1.42,6.43)
+	if interrupted:return
+	verify(r.inside_yard and g.mode=="play","Through the laundry")
+	await visit("slots37",-4.147,7.566)
+	key(KEY_E)
+	await visit("slip37",1.21,4.644)
+	key(KEY_ESCAPE)
+	await visit("rope37",.0,4.716)
+	if interrupted:return
+	await elapsed(.73)
+	key(KEY_A)
+	await elapsed(1.421)
+	key(KEY_D)
+	key(KEY_D)
+	await elapsed(2.107)
+	key(KEY_A)
+	await elapsed(2.127)
+	verify(r.journal.has("panes37") and r.journal.has("loose37"),"Four windows and a receiver")
+	key(KEY_E)
+	await visit("out37",-1.46,8.013)
+	verify(not r.inside_yard and r.stage=="rain","Back in North Bridge Lane")
+	if interrupted:return
+	await walk(-1.43,5.128)
+	await walk(5.428,5.217)
+	await visit("payphone",6.872,6.159)
+
 func route()->void:
 	g.execute("roll37")
 	g.execute("begin37")
@@ -112,6 +141,10 @@ func route()->void:
 	await elapsed(.47)
 	key(KEY_ESCAPE)
 	await elapsed(.28)
+	if "courtyard" in options:
+		await in_court()
+		if interrupted:return
+		await walk(5.678,4.918)
 	await walk(4.2,5.62)
 	await look(g.street.ROAD_ORIGIN+r.Wheel.VIEW)
 	key(KEY_Q)
@@ -121,6 +154,9 @@ func route()->void:
 	await visit("key37",7.94,2.65)
 	await visit("street_gate",2.34,1.98)
 	await elapsed(2.32)
+	if "courtyard" in options:
+		verify(r.stage=="power" and not g.street.active,"Optional detour still leads to the dark shop")
+		return
 	await visit("fuse37",1.641,6.011)
 	key(KEY_E)
 	key(KEY_D)

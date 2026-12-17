@@ -11,6 +11,7 @@ const Relative=preload("res://scripts/film37/relative.gd")
 const Sitter=preload("res://scripts/film37/sitter.gd")
 const Brush=preload("res://scripts/film37/retouch_brush.gd")
 const STILL_LIFE={
+	"courtyard":preload("res://scripts/film37/yard_set.gd"),
 	"showcase":preload("res://scripts/film37/showcase.gd"),
 	"candles":preload("res://scripts/film37/birthday.gd"),
 	"enlarger":preload("res://scripts/film37/last_props.gd"),

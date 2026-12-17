@@ -2,16 +2,19 @@ extends SceneTree
 ## Compare authored and packed rigs in the same engine and process.
 const M=preload("res://scripts/film37/mount.gd")
 const Lib=preload("res://scripts/materials.gd")
-const SetList=[
-	preload("res://scripts/film37/ward.gd"),
-	preload("res://scripts/film37/vault_set.gd"),
-	preload("res://scripts/film37/flat_set.gd"),
-	preload("res://scripts/film37/sitter.gd"),
-	preload("res://scripts/film37/birthday.gd"),
-	preload("res://scripts/film37/last_props.gd"),
-	preload("res://scripts/film37/retouch.gd"),
-	preload("res://scripts/film37/retouch_brush.gd"),
-	preload("res://scripts/film37/showcase.gd")]
+const Sitter=preload("res://scripts/film37/sitter.gd")
+const Brush=preload("res://scripts/film37/retouch_brush.gd")
+const MODELS={
+	"ward":preload("res://scripts/film37/ward.gd"),
+	"cold":preload("res://scripts/film37/vault_set.gd"),
+	"home":preload("res://scripts/film37/flat_set.gd"),
+	"studio0":Sitter,"studio1":Sitter,"studio2":Sitter,
+	"candles":preload("res://scripts/film37/birthday.gd"),
+	"enlarger":preload("res://scripts/film37/last_props.gd"),
+	"masks":preload("res://scripts/film37/retouch.gd"),
+	"grip":Brush,"brush":Brush,
+	"showcase":preload("res://scripts/film37/showcase.gd"),
+	"courtyard":preload("res://scripts/film37/yard_set.gd")}
 var library=Lib.new()
 var errors:=0
 var checks:=0
@@ -26,28 +29,25 @@ func verify(condition:bool,what:String)->void:
 	errors+=1
 	if errors<8:printerr("FAILED ",what)
 
-func make(i:int,generated:bool)->Node3D:
+func make(id:String,generated:bool)->Node3D:
 	M.procedural=generated
-	var set_number:=i-2
-	if i<6:set_number=mini(i,3)
-	elif i>9:set_number-=1
-	var s=SetList[set_number].new()
+	var s=MODELS[id].new()
 	root.add_child(s)
 	var t:=Time.get_ticks_usec()
-	match i:
-		0:s.scenery(library)
-		1:
+	match id:
+		"ward":s.scenery(library)
+		"cold":
 			while s.chunk<14:s.generate_part(library,1)
-		2:
+		"home":
 			s.construct(library,2)
 			s.tick_room(.71,s.ROOT+s.VIEW,{"tried_bowl":true,"tried_tv":true},"verify37",0.,[.2,.5,.9],true)
-		6,7,8,11:s.setting(library)
-		9:s.make_grip(library)
-		10:s.make(library)
-		_:
-			s.dress(library,i-3)
+		"grip":s.make_grip(library)
+		"brush":s.make(library)
+		"studio0","studio1","studio2":
+			s.dress(library,int(id.right(1)))
 			s.seat(.732,Vector3(.22,.11,-.02),Vector3(-.31,.07,.1),.63,.23,.1)
 			s.limbs(0,Vector3(-.367,1.239,.325),Vector3(.036,.72,.3))
+		_:s.setting(library)
 	scale=Time.get_ticks_usec()-t
 	return s
 
@@ -89,27 +89,26 @@ func compare(a,b)->void:
 			verify((source==null and copy==null) or (source!=null and copy!=null and source.get_class()==copy.get_class()),"Material "+str(j))
 
 func go()->void:
-	var models:=["ward","cold","home","studio0","studio1","studio2","candles","enlarger","masks","grip","brush","showcase"]
-	for i in models.size():
-		var id:String=models[i]
-		var a=make(i,true)
+	for id in MODELS:
+		var a=make(id,true)
 		var first:=scale
 		M.procedural=false
 		M.warm(id)
 		if id=="home":
 			for j in 3:M.warm("home"+str(j))
-		var b=make(i,false)
+		var b=make(id,false)
 		print("RIG ",id," %.2f ms generated  %.2f ms loaded"%[first*.001,scale*.001])
 		compare(a,b)
-		if i==1:verify(a.floors==b.floors,"Map shelves")
-		if i==2:
+		if id=="cold":verify(a.floors==b.floors,"Map shelves")
+		if id=="courtyard":verify(a.plan.obstacles==b.plan.obstacles,"Laundry basins and walkway")
+		if id=="home":
 			verify(a.plan.obstacles==b.plan.obstacles,"Paths and doors")
 			for index in 3:
 				compare(a.relatives[index],b.relatives[index])
 				verify(a.relatives[index].face_mat!=b.relatives[index].face_mat,"Per-actor skin material")
 		a.free()
 		b.free()
-	verify(M.hits.size()==models.size()+3,"All compiled sets, including the three seated relatives")
+	verify(M.hits.size()==MODELS.size()+3,"All compiled sets, including the three seated relatives")
 	verify(M.queued.is_empty(),"No outstanding loads")
 	print("CAST_CHECK ",checks," checks, ",errors," failures")
 	quit(1 if errors else 0)

@@ -398,15 +398,20 @@ func print_sleeve()->void:
 func lane_map()->void:
 	paper(Rect2(110.,181.,1381.,557.),Color("e7d7ba"))
 	var scale_px:=47.
-	var start:=Vector2(786.,354.)
+	var start:=Vector2(786.,320.)
 	for i in 31:
 		var x:=148.+i*43.
 		rule(x,203.,x,712.,palette(DEEP_BLUE,.101))
 	for row in [[-9.,5.1,"理发店"],[-.08,10.6,"永安照相馆"],[8.18,5.6,"周记自行车行"]]:
-		var rect:=Rect2(Vector2(start.x+(row[0]-.5*row[1])*scale_px,218.),Vector2(row[1]*scale_px-6.,136.))
+		var rect:=Rect2(Vector2(start.x+(row[0]-.5*row[1])*scale_px,211.),Vector2(row[1]*scale_px-6.,109.))
 		draw_rect(rect,palette(DEEP_BLUE,.13))
 		draw_rect(rect,INK,false,2.)
-		centered(row[2],rect.get_center().x,282.,24,INK,HAND)
+		centered(row[2],rect.get_center().x,263.,24,INK,HAND)
+	for loc in [[g.roll.Gate.DOOR.x,"晾衣院"],[g.street.KIOSK.x,"电话亭"]]:
+		var x:float=start.x+loc[0]*scale_px
+		var mark:=Rect2(x-68.,608.,136.,33.)
+		draw_rect(mark,palette(DEEP_BLUE,.134))
+		centered(loc[1],x,625.,21,DEEP_BLUE,HAND)
 	var spot:Vector3=g.roll.goal_point()-g.street.ROAD_ORIGIN
 	var player:Vector3=g.player.position-g.street.ROAD_ORIGIN
 	var marker:=start+Vector2(spot.x,spot.z)*Vector2(47.,36.)

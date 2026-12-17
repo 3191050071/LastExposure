@@ -1,4 +1,4 @@
-extends "res://scripts/film37/prints_ui.gd"
+extends "res://scripts/film37/sidelane_ui.gd"
 ## The same three physical props stay visible while the photographer composes.
 const METAL=Color("805b39")
 const BOARD=Color("352e25")
