@@ -55,10 +55,14 @@ def shorten_pauses(x, pause):
 
 
 def speech():
+    from spool37 import record, SPLICED
     source = Path(__file__).resolve().parents[1] / 'scripts/film37/lines.gd'
     records = json.loads(source.read_text(encoding="utf8").split("const LINES=", 1)[1])
+    prefix = sys.argv[2] if len(sys.argv)>2 and sys.argv[1]=="speech" else ""
+    if any(key.startswith(prefix) for key in SPLICED):
+        record(read_take)
     for ident, (_, words, role, pace) in records.items():
-        if len(sys.argv) > 2 and sys.argv[1] == "speech" and not ident.startswith(sys.argv[2]):
+        if ident in SPLICED or not ident.startswith(prefix):
             continue
         name = "r37_" + ident
         s.restart(name)

@@ -83,7 +83,35 @@ def verify_motion():
     print(f"MOTION {len(tracks)} tracks")
 
 
+def verify_splices():
+    from spool37 import BINS, EDITS, LENGTH, REELS, TARGET, WINDOW, waves
+    data=TARGET.read_text("utf8")
+    def read(key):
+        return json.loads(data.split("const "+key+"=",1)[1].split("\nconst ",1)[0])
+    assert read("BINS")==BINS and read("WINDOW")==WINDOW and read("LENGTH")==LENGTH
+    assert read("REELS")==list(REELS) and read("EDITS")==[list(e) for e in EDITS]
+    bars=waves()
+    assert bars==read("TRACKS")
+    sources,targets=bars[:3],bars[3:]
+    assert len(targets)==3 and all(len(x)==BINS*LENGTH for x in sources)
+    def values(s):
+        return np.array([int(i,36) for i in s])
+    scores=[]
+    for wanted,clip in zip(EDITS,targets,strict=True):
+        assert len(clip)==BINS*WINDOW
+        results=[]
+        for i,track in enumerate(sources):
+            for j in range(LENGTH-WINDOW+1):
+                fragment=track[j*BINS:(j+WINDOW)*BINS]
+                results.append((np.corrcoef(values(clip),values(fragment))[0,1],(i,j)))
+        first,runner_up=sorted(results,reverse=True)[:2]
+        assert first[1]==wanted and first[0]>.8 and first[0]-runner_up[0]>.2, (wanted,first,runner_up)
+        scores.append(round(float(first[0]),3))
+    print("SPLICES three unique matches among 75 positions each",scores)
+
+
 if __name__=="__main__":
     verify_timing(verify_voice())
     verify_keypad()
     verify_motion()
+    verify_splices()
