@@ -100,6 +100,7 @@ var cooldown:=0.
 var countdown:=0.
 var preview_time:=0.
 var preview_tex:Texture2D
+var preview_label:="随拍"
 var zone_time:=0.
 var notice_time:=0.
 var notice:=""

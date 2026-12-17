@@ -4,12 +4,14 @@ extends "res://scripts/film37/performance.gd"
 const Bench=preload("res://scripts/film37/bench.gd")
 const Threshold=preload("res://scripts/film37/threshold.gd")
 const TapeJoin=preload("res://scripts/film37/tape_join.gd")
+const Safelight=preload("res://scripts/film37/safelight.gd")
 const DEVICES=["cuts","wheels","splice","reels","pair"]
 const GLASS_EYE=Vector3(1.539,1.583,-2.19)
 const GLASS_FACE=Vector3(3.87,.0,-3.718)
 const TRIPOD_VIEW=Vector3(.33,1.38,-2.143)
 var bench=Bench.new()
 var splice_box=TapeJoin.new()
+var sill
 var threshold
 var picked:=""
 var proof_elapsed:=.0
@@ -37,6 +39,7 @@ func state()->Dictionary:
 	return super.state()
 
 func stop()->void:
+	if is_instance_valid(sill):sill.clear(g)
 	splice_box.stop(self)
 	if is_instance_valid(threshold):threshold.reset(g)
 	bench.stop()
@@ -91,7 +94,12 @@ func show_archive(instant:bool)->void:
 	g.room.groups.echo_portrait.hide()
 
 func apply_stage(instant:bool)->void:
+	if is_instance_valid(sill):sill.clear(g)
 	super.apply_stage(instant)
+	if story() and stage in ["lights37","apparition","flight"] and not is_instance_valid(sill):
+		sill=Safelight.new()
+		g.room.add_child(sill)
+		sill.make(g)
 	if not story() or Guide.chapter(stage)<3:return
 	if not is_instance_valid(threshold) and stage in ["fragments","index37","passage37"]:
 		threshold=Threshold.new()
@@ -136,10 +144,14 @@ func task_targets()->Dictionary:
 	return tasks
 
 func focus_target()->Vector3:
+	if is_instance_valid(sill) and sill.scene_point.is_finite():return sill.scene_point
 	if is_instance_valid(threshold) and threshold.scene_point.is_finite():return threshold.scene_point
 	return super.focus_target()
 
 func result()->void:
+	if is_instance_valid(sill) and sill.scene_point.is_finite():
+		sill.take(self)
+		return
 	if is_instance_valid(threshold) and threshold.scene_point.is_finite():
 		threshold.take(self)
 		return
@@ -188,6 +200,7 @@ func activate(id:String)->void:
 		_:super.activate(id)
 
 func station(id:String)->void:
+	if is_instance_valid(sill):sill.clear(g)
 	bench.progress=.0
 	bench.placing=false
 	bench.age=.0
@@ -335,8 +348,20 @@ func work_tick(dt:float)->void:
 				advance("release37")
 				g.say_notice("咔哒。相片空了。",3.5)
 
+func survived()->void:
+	# Keep the pursuer's last position before stage setup disarms the figure.
+	if stage!="flight" or not g.entity.main.visible:
+		super.survived()
+		return
+	var origin:Vector3=g.entity.main.position
+	var lag:float=maxf(.0,maxf(g.entity.wait,g.entity.stun))
+	g.entity.main.hide()
+	super.survived()
+	sill.enter(g,origin,lag)
+
 func gameplay(dt:float)->void:
 	super.gameplay(dt)
+	if is_instance_valid(sill) and sill.active:sill.step(self,dt)
 	if is_instance_valid(threshold):threshold.step(self,dt)
 	if stage=="release37":
 		var t:float=g.elapsed_step if dropping else 1.
@@ -356,6 +381,7 @@ func gameplay(dt:float)->void:
 func light_tick(dt:float)->void:
 	super.light_tick(dt)
 	if not story():return
+	if is_instance_valid(sill) and sill.active:sill.lights(g)
 	if is_instance_valid(threshold):threshold.lights(g)
 	if stage in ["reels","splice"]:
 		var lx=g.room.fixtures

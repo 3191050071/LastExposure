@@ -45,6 +45,7 @@ var answer:=0
 var detail_phase:=0.
 var fader:=0.
 var badge:=0
+var update_time:=.0
 var sim_time:=.0
 
 func story()->bool:
@@ -85,6 +86,7 @@ func before_start(data:Dictionary,retry:bool)->void:
 	leaf=maxi(0,int(facts.get("book_page",0)))
 	section=clampi(int(facts.get("tab",0)),0,3)
 	badge=0
+	update_time=.0
 	page_id=""
 	use_photo=false
 	reached=false
@@ -248,6 +250,7 @@ func add(id:String)->void:
 	if not Guide.RECORDS.has(id) or journal.has(id):return
 	journal[id]=true
 	badge=journal.size()
+	update_time=3.16
 
 func entries()->Array:
 	var keys:Array=[]
@@ -614,6 +617,7 @@ func shot()->void:
 	if good:
 		prints[stage]=file
 		g.preview_tex=g.store.photo(file)
+		g.preview_label="现场记录"
 		g.preview_time=3.21
 		g.player.set_aim(false)
 		result()
@@ -641,6 +645,7 @@ func gameplay(dt:float)->void:
 		super.gameplay(dt)
 		return
 	sim_time+=dt
+	if not g.player.aiming:update_time=maxf(.0,update_time-dt)
 	if stage=="crop" and is_instance_valid(photographer):photographer.tick(g,dt)
 	if stage=="offscreen" and not facts.get("turned",false):
 		var away:Vector3=(g.player.eye()-g.TRAY_VIEW).normalized()

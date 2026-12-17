@@ -308,6 +308,7 @@ func shot()->void:
 		return
 	prints[stage]=file
 	g.preview_tex=g.store.photo(file)
+	g.preview_label="试片"
 	g.preview_time=3.7
 	g.player.set_aim(false)
 	if stage=="shadow":

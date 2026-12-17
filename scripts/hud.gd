@@ -97,10 +97,10 @@ func play_screen()->void:
 		txt("已保存" if g.store.can_write else g.store.last_io_error,1481.,72.,18,palette(CREAM if g.store.can_write else SIGNAL,saved),medium,RIGHT,-1.,3)
 	if g.preview_time>.0 and g.preview_tex!=null and aim<.45:
 		var k:=smoothstep(0.,.367,g.preview_time)
-		rotate_page(Vector2(1365.,178.),.058,k+.0001)
-		photo_print(Rect2(1231.,91.,265.,203.),g.preview_tex,10.,24.)
-		txt("No. %02d"%g.store.serial,1250.,257.,16,INK,MONO)
-		txt("随拍",1476.,257.,17,INK,HAND,RIGHT)
+		rotate_page(Vector2(1365.,217.),.058,k+.0001)
+		photo_print(Rect2(1231.,116.,265.,203.),g.preview_tex,10.,24.)
+		txt("No. %02d"%g.store.serial,1250.,282.,16,INK,MONO)
+		txt(g.preview_label,1476.,282.,17,INK,HAND,RIGHT)
 		restore()
 	var words:String=g.notice if g.notice_time>.0 else ""
 	var spoken:String=g.sound.caption if g.sound.caption_time>0. and g.opts.captions else ""

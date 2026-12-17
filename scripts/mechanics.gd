@@ -244,6 +244,7 @@ func snapshot(file:String,show_thumb:=true)->void:
 		store.cache.erase(old.file)
 	if show_thumb:
 		preview_tex=store.photo(file)
+		preview_label="随拍"
 		preview_time=2.62
 
 func shutter()->void:

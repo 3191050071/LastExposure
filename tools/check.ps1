@@ -51,6 +51,8 @@ try {
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
     Test-LastExposureScene 'pursuit' '^PURSUIT .+ 0 failures'
     Test-LastExposureScene 'pursuit' '^PURSUIT .+ 0 failures' @('silent','assist','reduced') '_reduced'
+    Test-LastExposureScene 'safelight' '^SAFELIGHT .+ 0 failures'
+    Test-LastExposureScene 'safelight' '^SAFELIGHT .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures'
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'

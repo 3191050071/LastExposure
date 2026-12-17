@@ -132,8 +132,9 @@ func play_screen()->void:
 		centered(msg,800.,765.,24,palette(JADE if r.reached else CREAM,a),medium)
 		fill(482.,799.,636.*r.wheel_match,3.,JADE)
 		centered("松开或再按 LT 收起" if g.pad_active else ("松开右键收起" if g.opts.hold else "再按右键收起"),800.,846.,19,CREAM,medium,2)
-	elif r.badge>0 and g.save_time>.0 and not g.player.aiming:
-		txt("手册已更新",1520.,122.,18,palette(GOLD,minf(1.,g.save_time*1.4)),medium,RIGHT,-1.,3)
+	elif r.badge>0 and r.update_time>.0 and not g.player.aiming:
+		var y:=343. if g.preview_time>.0 and g.preview_tex!=null else 122.
+		txt("手册已更新",1520.,y,18,palette(GOLD,minf(1.,r.update_time*1.4)),medium,RIGHT,-1.,3)
 
 func intro_screen()->void:
 	if not g.roll.story():super.intro_screen();return
