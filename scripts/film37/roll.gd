@@ -55,6 +55,7 @@ func start(first:String,data:Dictionary={},retry:=false)->void:
 	g.clean_transients()
 	prepare()
 	active=true
+	g.store.in_lab=true
 	slot=Storage.STORY if Storage.Guide.STEPS.has(first) else Storage.TRIAL
 	stage=first
 	g.title_mode=false
@@ -108,6 +109,9 @@ func before_start(_data:Dictionary,_retry:bool)->void:pass
 func after_start(_data:Dictionary,_retry:bool)->void:pass
 
 func stop()->void:
+	g.store.finish_pending(true)
+	g.store.in_lab=false
+	g.store.notify_saved=false
 	lamps.unmount()
 	if is_instance_valid(props):props.hide()
 	plate.slip=false
@@ -160,8 +164,8 @@ func state()->Dictionary:
 func save(feedback:=true)->void:
 	if not active or g.entity.active():return
 	g.autosave=.0
-	var ok:bool=g.store.write_dict(slot,state())
-	if feedback or not ok:g.save_time=2.4 if ok else 5.
+	var draft:bool=not feedback and g.mode=="work" and not g.stop_requested and not g.frozen
+	g.store.record(slot,state(),feedback,draft)
 
 func advance(id:String)->void:
 	stage=id

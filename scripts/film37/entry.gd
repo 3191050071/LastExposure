@@ -26,6 +26,10 @@ func _process(dt:float)->void:
 	if ready_for_input and not stop_requested:
 		Roll.Flat.Mounts.cache_photos(room.lib)
 		sound.pump()
+		store.finish_pending()
+		if store.notify_saved and not store.exposure:
+			store.notify_saved=false
+			save_time=2.4 if store.can_write else 5.
 	if ready_for_input and not frozen and not stop_requested and mode=="work":
 		roll.work_tick(minf(dt,.1))
 	super._process(dt)
@@ -39,7 +43,9 @@ func anchor()->Array:
 	return roll.anchor() if roll.active else super.anchor()
 
 func checkpoint(feedback:=true)->void:
-	if roll.active:roll.save(feedback)
+	if roll.active:
+		roll.save(feedback)
+		store.finish_pending(true)
 	else:super.checkpoint(feedback)
 
 func restore_session(restart_node:=false,from_ending:=false)->void:
@@ -230,6 +236,7 @@ func cover_camera()->void:
 	if not roll.title_camera():super.cover_camera()
 
 func leave(exit_code:=0)->void:
+	store.finish_pending(true)
 	Roll.Flat.Mounts.drain()
 	sound.finish_requests()
 	super.leave(exit_code)

@@ -156,7 +156,7 @@ func advance(id:String)->void:
 	if id=="flight":
 		# This one snapshot is the chase's start. Never overwrite it with
 		# the player's last unsafe position or a frame from the death shot.
-		g.store.write_dict(slot,state())
+		g.store.record(slot,state(),false)
 
 func save(feedback:=true)->void:
 	if story() and (stage=="flight" or g.mode=="death"):return

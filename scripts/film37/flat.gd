@@ -172,7 +172,7 @@ func save(feedback:=true)->void:
 
 func advance(id:String)->void:
 	super.advance(id)
-	if id=="corridor37":g.store.write_dict(slot,state())
+	if id=="corridor37":g.store.record(slot,state(),false)
 
 func point(id:String)->Dictionary:
 	if in_flat():return apartment.interactive.get(id,{})

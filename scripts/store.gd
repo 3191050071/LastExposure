@@ -283,13 +283,16 @@ func save_print(file:String,image:Image,critical:bool)->String:
 		image.resize(1440,roundi(1440.*image.get_height()/image.get_width()),Image.INTERPOLATE_BILINEAR)
 	if image.get_format()!=Image.FORMAT_RGB8:
 		image.convert(Image.FORMAT_RGB8)
+	cache[file]=ImageTexture.create_from_image(image)
+	store_print(file,image,critical)
+	return file
+
+func store_print(file:String,image:Image,critical:bool)->void:
 	var err:=image.save_jpg(root+"prints/"+file,.937 if critical else .861)
 	if err!=OK:
 		warn("照片仅存于本次游戏，请检查存档目录","photos")
 	else:
 		recovered_write("photos")
-	cache[file]=ImageTexture.create_from_image(image)
-	return file
 
 func photo(file:String)->Texture2D:
 	if cache.has(file):

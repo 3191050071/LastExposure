@@ -8,6 +8,66 @@ const STORY="story37"
 const FORK="fork37"
 const MEDALS="collection37"
 
+# A capture belongs to the lab after its preview texture has been created.
+# The worker owns its image exclusively and never touches a node or slot.
+class PrintJob:
+	var task:=-1
+	var success:=false
+	func develop(image:Image,path:String,critical:bool)->void:
+		var pending:=path+".part"
+		if image.save_jpg(pending,.937 if critical else .861)==OK:
+			success=DirAccess.rename_absolute(pending,path)==OK
+		if not success and FileAccess.file_exists(pending):DirAccess.remove_absolute(pending)
+
+var in_lab:=false
+var exposure:PrintJob
+var deferred_slot:=""
+var deferred_content:Dictionary={}
+var notify_saved:=false
+
+func store_print(file:String,image:Image,critical:bool)->void:
+	if not in_lab:
+		super.store_print(file,image,critical)
+		return
+	finish_pending(true)
+	exposure=PrintJob.new()
+	var path:=ProjectSettings.globalize_path(root+"prints/"+file)
+	exposure.task=WorkerThreadPool.add_task(exposure.develop.bind(image,path,critical),false,"Print JPEG")
+
+# Only publish a checkpoint that depends on a photograph after its write.
+# Snapshot the state at the shutter, before the player can move in a chase.
+func record(id:String,data:Dictionary,feedback:bool,draft:=false)->void:
+	assert(deferred_slot.is_empty() or deferred_slot==id)
+	deferred_slot=id
+	deferred_content=data
+	notify_saved=notify_saved or feedback
+	# Several ticks of the same dial may arrive in a single input batch.
+	# Commit its last position at the next frame or earlier on explicit save.
+	if exposure==null and not draft:finish_pending()
+
+func finish_pending(force:=false)->void:
+	if exposure!=null:
+		if not force and not WorkerThreadPool.is_task_completed(exposure.task):return
+		WorkerThreadPool.wait_for_task_completion(exposure.task)
+		if exposure.success:recovered_write("photos")
+		else:
+			warn("照片仅存于本次游戏，请检查存档目录","photos")
+			notify_saved=true
+		exposure=null
+	if not deferred_slot.is_empty():
+		var id:=deferred_slot
+		deferred_slot=""
+		if not write_dict(id,deferred_content):notify_saved=true
+		deferred_content={}
+
+func read_dict(id:String)->Dictionary:
+	if id==deferred_slot:finish_pending(true)
+	return super.read_dict(id)
+
+func write_dict(id:String,content:Dictionary)->bool:
+	if id==deferred_slot:finish_pending(true)
+	return super.write_dict(id,content)
+
 func numbers(items:Variant,n:int,cap:float)->bool:
 	if not items is Array or items.size()!=n:return false
 	for item in items:
