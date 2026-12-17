@@ -81,7 +81,7 @@ Windows 个人目录是 `%APPDATA%\LastExposure`，对应 Godot 的 `user://`。
 python -X utf8 tools/package.py
 ```
 
-- `check.ps1` 会先导入再跑逻辑测试。新篇可用 `-Only walk37,dawn,receipt` 单查连续路线、尾声和取件联。加 `-Extended` 检查经典篇的另一条走法、短篇重载及更多夜班种子。
+- `check.ps1` 会先导入再跑逻辑测试。新篇可用 `-Only lane_guide,walk37,dawn,receipt,return_visit,ending_album` 单查巷内指路、连续路线、尾声、取件联、重访和回放。加 `-Extended` 检查经典篇的另一条走法、短篇重载及更多夜班种子。
 - `build.ps1` 生成许可、图标和带内嵌资源的单文件 Windows x64 程序。加 `-Verify` 进行启动检查，或加 `-Full` 检查实际导入的纹理层级，然后在 Forward+、Mobile 和 Compatibility 下分别实测导出的游戏。
 - `package.py` 使用 Python 3.12 以上标准库，生成 Windows 包、干净源码包与 SHA-256 清单。输出在同级 `LastExposure-build`。可传入 `source`、`windows` 或 `verify` 单独处理。无测试依赖和渲染缓存进入源码包。
 - `preview.ps1` 运行带画面的场景测试。示例为 `.\tools\preview.ps1 -Script integration -Shots all -Size 1280x720 -Limit 240`。输出在 `captures/`。
@@ -95,6 +95,6 @@ python -X utf8 tools/package.py
 
 [第二版《第三十七张底片》剧情、关卡与分阶段实施方案](docs/第三十七张底片.md)（设计草案，含剧透）
 
-[设计和结构](docs/design.md)　·　[验证记录](docs/测试记录.md)　·　[素材和视频复现](docs/素材制作.md)　·　[生成图像及完整提示词](docs/image_prompts.md)
+[新篇测试与帧时间](docs/新篇测试.md)　·　[第一版验证记录](docs/测试记录.md)　·　[设计和结构](docs/design.md)　·　[素材和视频复现](docs/素材制作.md)　·　[生成图像及完整提示词](docs/image_prompts.md)
 
 故事、地点和人物均为虚构。场景几何、交互、材质、配乐、拟音、相册与动画在本项目中制作。六张平面原图来自 OpenAI 图像工具，电话与录音片段使用 Windows 中文离线合成语音并进行声音处理。字体及引擎的原始许可分别见 [OFL.txt](assets/fonts/OFL.txt) 和 [GODOT-LICENSES.txt](docs/GODOT-LICENSES.txt)。
