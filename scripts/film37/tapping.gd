@@ -5,6 +5,7 @@ extends RefCounted
 const NAMES=["我的手","沙发上","相框里"]
 const AUDIO=["door","wood","frame"]
 const FIXED=1
+signal glass(heavy:bool)
 var selected:=FIXED
 var first:=-1
 var second:=-1
@@ -83,5 +84,6 @@ func step(g,dt:float)->bool:
 			return true
 		recent=Vector2i(pulse[1],pulse[2])
 		blink=.197
+		if pulse[1]==2:glass.emit(pulse[3]>0)
 		g.sound.fx("r37_"+AUDIO[pulse[1]]+str(pulse[3]),-7.6)
 	return false

@@ -56,12 +56,12 @@ func album_map()->void:
 func word_row(at:Vector2,word:int,who:int,playing:bool,complete:bool)->void:
 	var model=g.roll.taps
 	var c:Color=RUST if who==0 else DEEP_BLUE
-	txt(model.NAMES[who],at.x,at.y-17.,23,c,HAND)
-	rule(at.x+114.,at.y,at.x+672.,at.y,palette(c,.291),1.)
+	txt(model.NAMES[who],at.x,at.y-17.,22,c,HAND)
+	rule(at.x+86.,at.y,at.x+509.,at.y,palette(c,.291),1.)
 	var code:Array=model.beats(who,maxi(word,0))
 	var hitid:Vector2i=model.recent
 	for i in code.size():
-		var p:=Vector2(at.x+159.+i*142.,at.y)
+		var p:=Vector2(at.x+117.+i*109.,at.y)
 		var heavy:bool=code[i]>0
 		var active:bool=playing and hitid==Vector2i(who,i)
 		var recorded:bool=complete or (playing and (hitid.x>who or (hitid.x==who and hitid.y>=i)))
@@ -69,51 +69,69 @@ func word_row(at:Vector2,word:int,who:int,playing:bool,complete:bool)->void:
 			draw_arc(p,6.,.0,TAU,22,palette(c,.36),1.8)
 			continue
 		if active and model.blink>.0:
-			draw_circle(p,27.,palette(c,.174))
-			draw_arc(p,31.,.0,TAU,42,palette(c,.6),2.)
+			draw_circle(p,22.,palette(c,.174))
+			draw_arc(p,26.,.0,TAU,42,palette(c,.6),2.)
 		if heavy:
 			draw_circle(p,14.,c)
 			draw_circle(p,7.,palette(Color("eee1c0"),.94))
 			draw_circle(p,4.,c)
 		else:draw_circle(p,6.5,c)
-		txt("重" if heavy else "轻",p.x+23.,p.y-15.,19,c,medium)
+		txt("重" if heavy else "轻",p.x+21.,p.y-15.,19,c,medium)
 
 func tapping_board()->void:
 	var r=g.roll
 	var beat=r.taps
 	var playing:bool=not beat.queue.is_empty()
-	wash_board()
+	frame_detail(beat)
 	var help:="我敲什么，爸爸就学什么。最后，他总要多敲一下。"
 	if r.hint==1:help="让第一拍从重变轻，或从轻变重。听完两次，比较两行回答。"
 	if r.hint==2:help="沙发上的人一直在重复第一种敲法。会跟着你换节奏的是相框里的人。"
 	station_title("04    /    玻璃后面","谁是爸爸",help)
-	paper(Rect2(91.,79.,870.,639.),Color("e7d7b5"))
-	letter("宁宁的敲门游戏",149.,118.,34,4.,INK,HAND)
-	txt("●  轻      ◎  重",889.,127.,21,RUST,medium,RIGHT)
-	rule(144.,181.,909.,181.,palette(INK,.592),1.78)
+	paper(Rect2(414.,79.,585.,639.),Color("e7d7b5"))
+	letter("宁宁的敲门游戏",449.,118.,32,3.,INK,HAND)
+	txt("●  轻      ◎  重",956.,127.,21,RUST,medium,RIGHT)
+	rule(448.,181.,962.,181.,palette(INK,.592),1.78)
 	for trial in 2:
 		var y:=211.+trial*237.
 		var active:bool=playing and trial==(1 if beat.first>=0 else 0)
 		var word:int=beat.order if active else (beat.first if trial==0 else beat.second)
-		txt("第 一 次" if trial==0 else "换 一 种",151.,y,18,RUST,medium)
-		rule(245.,y+14.,901.,y+14.,palette(RUST,.287))
-		if active:txt("听…",901.,y,19,RUST,HAND,RIGHT)
+		txt("第 一 次" if trial==0 else "换 一 种",450.,y,18,RUST,medium)
+		rule(542.,y+14.,911.,y+14.,palette(RUST,.287))
+		if active:txt("听…",957.,y,19,RUST,HAND,RIGHT)
 		for who in 3:
-			word_row(Vector2(161.,y+63.+who*57.),word,who,active,word>=0 and not active)
-	var y0:=378.
+			word_row(Vector2(450.,y+63.+who*57.),word,who,active,word>=0 and not active)
+	var y0:=391.
 	txt("点一拍切换轻重",1108.,y0-38.,21,GOLD,medium)
 	for i in 3:
 		var heavy:bool=(beat.selected&(1<<i))!=0
 		var rect:=Rect2(1108.+i*128.,y0,119.,62.)
 		soft_button("tap"+str(i),"◎  重" if heavy else "●  轻",rect,beat.pin==i,not playing,22)
 		if beat.pin==i:draw_rect(rect.grow(3.),GOLD,false,1.6)
-	soft_button("tap3","正在回响" if playing else "敲给他们听",Rect2(1108.,458.,375.,63.),beat.pin==3,not playing,23)
+	soft_button("tap3","正在回响" if playing else "敲给他们听",Rect2(1108.,466.,375.,63.),beat.pin==3,not playing,23)
 	txt("辨认回应     "+str(beat.progress())+"  /  2",1108.,551.,20,GOLD,medium)
 	for i in 2:
 		var rect:=Rect2(1108.+i*192.,594.,181.,64.)
 		soft_button("tap"+str(i+4),"沙发上的" if i==0 else "相框里的",rect,beat.pin==i+4,beat.ready() and not playing,21)
 		if beat.pin==i+4:draw_rect(rect.grow(3.),GOLD,false,1.6)
-	station_foot([["方向键","方向","选择"],["E","A","更改 / 确认"],["H","X","提示"]])
+	var shortcuts:=[["方向键","方向","选择"],["E","A","更改 / 确认"]]
+	if not g.pad_active:shortcuts.append(["空格","A","敲三下"])
+	station_foot(shortcuts)
 
-func wash_board()->void:
-	draw_rect(visible_area,palette(Color("0d100f"),.819))
+func frame_detail(beat)->void:
+	draw_rect(visible_area,Color("151612"))
+	var rect:=Rect2(49.,174.,326.,411.)
+	letter("客厅    /    矮柜上",59.,110.,18,3.,GOLD,medium)
+	rule(60.,152.,357.,152.,palette(GOLD,.37))
+	if not g.headless:
+		var view:Texture2D=g.view.get_texture()
+		var dim:=view.get_size()
+		var src:=rect.size*dim.y/rect.size.y
+		draw_texture_rect_region(view,rect,Rect2((dim-src)*.5,src))
+	corners(rect.grow(5.),16.,palette(GOLD,.85))
+	var active:bool=not beat.queue.is_empty() and beat.recent.x>=0
+	var caption:="我还在听。" if beat.first>=0 else "玻璃里面有只手。"
+	if active:caption=["我的手…","沙发上…","相框里…"][beat.recent.x]
+	if active and beat.blink>.0:
+		var hue:Color=GOLD if beat.recent.x==0 else JADE
+		rule(96.,633.,328.,633.,palette(hue,beat.blink*3.89),2.)
+	centered(caption,212.,676.,22,CREAM,HAND)

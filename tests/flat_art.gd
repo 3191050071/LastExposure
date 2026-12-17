@@ -42,7 +42,7 @@ func go()->void:
 		["home_couch",Vector3(2.321,1.611,.369),home.SOFA+Vector3.UP*.948,52.],
 		["home_door",Vector3(1.668,1.624,.363),Vector3(2.423,1.287,-1.381),57.],
 		["daughter",Vector3(2.87,1.628,-3.024),Vector3(3.123,1.079,-4.74),54.],
-		["home_photo",Vector3(5.626,1.616,1.296),home.MANTEL,49.],
+		["home_photo",Vector3(6.061,1.392,1.55),home.MANTEL,35.],
 		["mirror",Vector3(4.873,1.624,4.811),Vector3(4.873,1.628,6.683),51.],
 		["peel37",Vector3(5.543,1.633,-.124),Vector3(-.2,1.191,6.773),67.],
 	]:
@@ -58,6 +58,9 @@ func go()->void:
 			home.ink_on_water=3.547
 		elif desc[0]=="dinner":home.ink_on_water=.0
 		home.tick_room(.11,cam.global_position,{},step,.0,[.0,.0,.0],true)
+		if desc[0]=="home_photo":
+			home.knock(true)
+			home.press_glass(.022,true,false)
 		if desc[0]=="flipping":home.alter("fish",.419)
 		if desc[0]=="porcelain":home.alter("fish",1.)
 		await photograph(desc[0])

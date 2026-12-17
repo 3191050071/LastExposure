@@ -89,7 +89,7 @@ func last_frame()->void:
 	soft_button("less37","‹   回一格",Rect2(1108.,504.,181.,52.),false,able and n.frame>32,20)
 	soft_button("more37","进一格   ›",Rect2(1302.,504.,181.,52.),false,able and not last,20)
 	soft_button("advance37",action_text,Rect2(1108.,595.,375.,67.),true,not n.removed or n.developed>.871,23)
-	station_foot([["Q R","LB RB","过片"],["E","A","继续"],["H","X","提示"]])
+	station_foot([["Q R","LB RB","过片"],["E","A","继续"]])
 
 func detail_face(rect:Rect2,index:int,original:bool)->void:
 	var source:Rect2=[Rect2(245.,232.,97.,118.),Rect2(209.,281.,106.,129.)][mini(index,1)]
@@ -176,7 +176,7 @@ func marks()->void:
 		txt(n.LABELS[j],at.x+21.,at.y-14.,20,CREAM if j==which else PALE)
 	badge_button("replay37",Rect2(1108.,499.,379.,52.),"再听一次录音",PALE,20)
 	soft_button("identify37","留下试印"+("甲" if n.sample==0 else "乙"),Rect2(1108.,598.,379.,65.),true,true,23)
-	station_foot([["A D","← →","选择"],["E","A","留下"],["H","X","提示"]])
+	station_foot([["A D","← →","选择"],["E","A","留下"]])
 
 func basket()->void:
 	var r=g.roll
@@ -225,7 +225,7 @@ func basket()->void:
 	soft_button("less37","‹   上一袋",Rect2(1108.,499.,181.,53.),false,true,21)
 	soft_button("more37","下一袋   ›",Rect2(1302.,499.,181.,53.),false,true,21)
 	soft_button("inspect37","取出底片" if n.inspected else "翻到正面",Rect2(1108.,595.,375.,67.),true,true,23)
-	station_foot([["A D","← →","选择"],["E","A","查看 / 取出"],["H","X","提示"]])
+	station_foot([["A D","← →","选择"],["E","A","查看 / 取出"]])
 
 func trial_print()->void:
 	var r=g.roll

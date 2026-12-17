@@ -30,6 +30,7 @@ var lining:ShaderMaterial
 var city:ShaderMaterial
 var tv:ShaderMaterial
 var water:ShaderMaterial
+var pane:ShaderMaterial
 var hatch:CollisionShape3D
 var material_keys:Array[String]=[]
 
@@ -45,6 +46,7 @@ func bind_surfaces()->void:
 	city=shader_for("horizon",preload("res://shaders/pool_window.gdshader"))
 	tv=shader_for("paper_boat",preload("res://shaders/paper_boat.gdshader"))
 	water=shader_for("wash_basin",preload("res://shaders/wash_basin.gdshader"))
+	pane=shader_for("frame_pane",preload("res://shaders/frame_pane.gdshader"))
 
 func foundation()->void:
 	begin("UnderFloor")

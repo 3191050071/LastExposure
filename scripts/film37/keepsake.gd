@@ -16,7 +16,7 @@ const MEMORIES={
 	"cake":["r37_party","十二岁","奶油先化了。\n那朵糖花我没舍得吃。"],
 	"stitch":["r37_jasmine","红线","线头要留一点。\n妈说，还得拆下来洗呢。"],
 	"cutout":["r37_empty","空椅","别把椅子收起来。\n我想在这儿坐一会儿。"],
-	"answer37":["r37_alone","暗号","我随手敲了三下。\n爸，你果然多敲了一下。"]}
+	"answer37":["r37_home_photo","暗号","我随手敲了三下。\n爸，你果然多敲了一下。"]}
 const NAMES={
 	"clip":"妈妈的白花","apparition":"关灯以后","dryrun":"十秒试拍",
 	"reverse37":"另一架相机","sill37":"门外的手印","under37":"帘子下面",

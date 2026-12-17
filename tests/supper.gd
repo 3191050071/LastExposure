@@ -131,30 +131,57 @@ func evidence(id:String,x:float,z:float)->void:
 
 func beats()->void:
 	var model=r.taps
-	await photo("knock0")
+	var room=r.apartment
+	tick(.526)
+	verify(r.frame_lens.current and not g.player.head.current,"Switch to a close-up during the puzzle")
+	verify(glass_gap(room)>.02,"Index finger rests behind the pane")
+	await tap_photo("knock0")
+	key(KEY_ESCAPE)
+	tick(.175)
+	verify(g.player.head.current and not r.frame_lens.current and g.mode=="play","Put the picture down")
+	flat_use("framed",5.835,1.614)
+	verify(r.frame_lens.current and r.work=="rhythm","Lift the same picture again")
 	r.action("tap4")
 	verify(r.warning_time>.0 and r.work=="rhythm","No early guessing")
 	key(KEY_SPACE)
 	tick(2.22)
-	await photo("knock1")
-	tick(2.7)
+	await tap_photo("knock1")
+	verify(model.recent.x==1 and room.knock_age>.51 and glass_gap(room)>.02,"The sofa cannot move the hand")
+	var contacts:=[]
+	for i in 40:
+		tick(.064)
+		var recent:Vector2i=model.recent
+		if recent.x!=2 or contacts.has(recent.y):continue
+		contacts.append(recent.y)
+		verify(glass_gap(room)>=-.00005 and glass_gap(room)<.003,"Pad contacts glass without passing through "+str(recent.y))
+		verify(room.knock_strength==float(model.beats(2,model.order)[recent.y]),"Match the physical tap to the sound")
+		if recent.y==0:await tap_photo("finger_heavy")
+		if recent.y==3:await tap_photo("finger_extra")
+	verify(contacts==[0,1,2,3] and glass_gap(room)>.02,"Respond in the glass then add a fourth tap")
 	verify(model.first==1 and model.beats(1,1)==model.beats(2,1),"Initial coincidence")
 	keys([KEY_SPACE])
 	tick(5.21)
 	verify(not model.ready(),"Need a different word")
 	reload_stage()
+	tick(.08)
+	verify(r.frame_lens.current,"Reload under the close-up lens")
 	verify(r.work=="rhythm" and model.first==1,"Keep comparison")
 	tap(JOY_BUTTON_A)
-	key(KEY_SPACE)
+	await tap_photo("frame_pad")
+	tap(JOY_BUTTON_DPAD_DOWN)
+	tap(JOY_BUTTON_A)
+	verify(g.pad_active and not model.queue.is_empty(),"Change the first beat and send it using a pad")
 	tick(5.26)
 	verify(model.ready() and model.first!=model.second,"Answers recorded")
-	await photo("knock2")
+	await tap_photo("knock2")
 	key(KEY_E)
 	verify(g.mode=="dialogue","Wrong answer")
+	verify(g.player.head.current,"Look at the sofa with the player's eyes")
 	skip_dialogue()
 	verify(r.work=="rhythm" and model.ready(),"Retry listening")
 	key(KEY_E)
 	verify(r.journal.has("answer37") and g.mode=="dialogue","Glass")
+	verify(g.player.head.current,"Return to the player before the room changes")
 	key(KEY_ESCAPE)
 	verify(g.mode=="dialogue" and r.stage=="escape37","They notice")
 	tick(1.226)
@@ -162,6 +189,17 @@ func beats()->void:
 	tick(1.941)
 	await photo("turn38")
 	skip_dialogue()
+
+func glass_gap(room)->float:
+	var pad:Vector3=room.groups.Tapper.transform*(room.groups.Finger.transform*room.TIP)
+	return room.PANE_Z-pad.z-room.PAD_RADIUS
+
+func tap_photo(id:String)->void:
+	if g.headless or ("all" not in options and id not in options):return
+	# The simulated clock can advance through a whole phrase before drawing.
+	# Render its current pose once, including an idle frame after a phrase.
+	g.view.render_target_update_mode=SubViewport.UPDATE_ONCE
+	await photo(id)
 
 func doors()->void:
 	flat_use("exit37_0",-4.13,5.223)

@@ -41,18 +41,60 @@ func sofa_and_frame()->void:
 		bottle(p,.221,"jade")
 	pop()
 	begin("FatherFrame",MANTEL,Vector3(-.069,-TAU_4,.0))
-	roundbox("walnut",V,Vector3(.479,.574,.048),.035,MAPLE)
-	trim("walnut",Z*.026,.455,.553,.043,.052,CLOVER)
-	trim("brass",Z*.056,.39,.489,.009,.004,WARM)
-	poster("family",Z*.039,.347,.439,.0,WHITE,Rect2(.559,.173,.256,.492))
+	roundbox("walnut",-Z*.024,Vector3(.479,.574,.048),.035,MAPLE)
+	trim("walnut",Z*.027,.464,.56,.054,.092,CLOVER)
+	trim("brass",Z*.073,.397,.495,.009,.004,WARM)
+	trim("brass",Z*.066,.362,.46,.007,.014,PATINA)
+	poster("family",Z*.005,.368,.466,.0,WHITE,Rect2(.587,.194,.23,.437))
+	plane("frame_pane",Z*.066,X*.36,Y*.458)
 	tube("brass",Y*.152-Z*.027,Vector3(.0,-.281,-.187),.016,PATINA)
-	begin("Tapper",Vector3(.079,-.168,.063),Vector3(.0,.0,.271))
-	ell("paint",V,Vector3(.041,.058,.017),Color("cb996f"))
-	for i in 4:
-		var p:=Vector3(.016*(i-1.5),.036,.0)
-		tube("paint",p,p+Y*(.042 if i!=1 else .092),.008,Color("cb996f"),8,.006)
-	finish()
+	inside_photo()
 	mark("framed",Z*.091,.417,1.818)
+	finish()
+	finish()
+
+# A shallow articulated relief between the emulsion and the glass. The
+# fingertip travels in depth, but never passes through the pane.
+const PALM=Vector3(-.108,-.172,.033)
+const TIP=Vector3(-.004,.077,.015)
+const PANE_Z=.066
+const PAD_RADIUS=.0107
+const HAND_TONE=Color("c98f65")
+
+func finger(points:PackedVector3Array,width:Array,light:float)->void:
+	for i in points.size():
+		var tint:=HAND_TONE.lightened(light+i*.029)
+		var radius:float=width[i]
+		ell("paint",points[i],Vector3.ONE*radius,tint,10,6)
+		if i==0:continue
+		tube("paint",points[i-1],points[i],width[i-1],tint,11,radius,false)
+
+func inside_photo()->void:
+	begin("Tapper",PALM,Vector3(.0,.0,-.139))
+	# Shirt cuff with a button, a palm and a bent thumb.
+	push(Vector3(.001,-.079,-.003),Basis.from_scale(Vector3(1.,1.,.341)))
+	tube("linen",-Y*.009,Y*.041,.059,PLASTER,25,.052)
+	tube("linen",Y*.021,Y*.046,.057,SMOKE,25,.056)
+	ell("porcelain",Vector3(.021,.032,.052),Vector3(.008,.008,.009),WARM)
+	pop()
+	ell("paint",Vector3(.0,-.023,-.002),Vector3(.043,.044,.017),HAND_TONE.darkened(.08),18,9)
+	ell("paint",Vector3(.003,.008,.0),Vector3(.051,.049,.019),HAND_TONE,19,10)
+	ell("paint",Vector3(-.022,-.006,.007),Vector3(.026,.034,.016),HAND_TONE.lightened(.074),14,9)
+	finger([Vector3(-.032,-.012,.005),Vector3(-.05,.004,.011),Vector3(-.054,.028,.014),Vector3(-.039,.043,.017)],[.015,.014,.013,.012],.063)
+	# Middle, ring and little fingers curl back towards the palm.
+	for j in 3:
+		var p:=Vector3(.0+j*.02,.041-j*.008,-.004)
+		var size:=1.-j*.116
+		var knuckle:=p+Vector3(.006,.021,.007)*size
+		var bend:=p+Vector3(.003,.015,.021)*size
+		var tip:=p+Vector3(-.005,-.006,.025)*size
+		finger([p-Y*.009,knuckle,bend,tip],[.013*size,.012*size,.011*size,.01*size],.012)
+		ell("paint",tip+Vector3(-.0008,.001,.008)*size,Vector3(.0066,.0077,.0024)*size,Color("e1b083"))
+		if j==1:ring("brass",knuckle-Y*.011,(knuckle-p).normalized(),.0116,.0022,WARM,12,5)
+	begin("Finger",Vector3(-.023,.037,.001))
+	finger([V,Vector3(-.002,.032,.004),Vector3(-.004,.059,.011),TIP],[.013,.012,.0109,PAD_RADIUS],.063)
+	for p in [Vector3(-.002,.032,.016),Vector3(-.004,.057,.021)]:
+		tube("paint",p-X*.005,p+X*.006,.00087,Color("885337"),6)
 	finish()
 	finish()
 

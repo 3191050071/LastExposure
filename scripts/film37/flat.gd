@@ -22,6 +22,7 @@ var last_mark:=.0
 var flash_home:=.0
 var stepped_in:=false
 var last_alert:=.0
+var frame_lens:Camera3D
 
 func in_flat()->bool:return story() and stage in FLAT_STAGES
 
@@ -31,6 +32,7 @@ func prepare_flat()->void:
 	if not is_instance_valid(apartment):
 		apartment=Flat.new()
 		g.view.add_child(apartment)
+		taps.glass.connect(apartment.knock)
 		apartment.hide()
 
 func before_start(data:Dictionary,retry:bool)->void:
@@ -64,6 +66,7 @@ func after_start(data:Dictionary,retry:bool)->void:
 		g.teach("Shift　快跑到红灯下　　　左键　闪光",5.4)
 
 func stop()->void:
+	close_lens()
 	if is_instance_valid(apartment):apartment.hide()
 	stepped_in=false
 	taps.queue.clear()
@@ -279,6 +282,7 @@ func activate(id:String)->void:
 				g.sound.fx("r37_frame1",-8.)
 				g.player.face(Flat.ROOT+Flat.MANTEL)
 				advance("knock37")
+				apartment.knock(true)
 				play_event("glasshand","listen37")
 			elif stage=="knock37":at_frame()
 			else:sent_back()
@@ -426,6 +430,7 @@ func gameplay(dt:float)->void:
 		knock_t-=dt
 		if knock_t<=.0:
 			knock_t=3.041
+			apartment.knock(true)
 			g.sound.at("r37_frame1",Flat.ROOT+Flat.MANTEL,-6.,.837,15.)
 			g.sound.describe("〔 沙发背后，有人在敲玻璃 〕",2.571)
 			if not journal.has("secret37"):
@@ -475,7 +480,8 @@ func light_tick(dt:float)->void:
 	if stage=="verify37":stare[1]=1.
 	if stage=="seat37" and not facts.get("door_game",false):stare[1]=1.
 	flash_home=maxf(.0,flash_home-shift*2.84)
-	apartment.tick_room(shift,g.player.eye(),facts,stage,watch,stare,false,g.opts.reduced,flash_home)
+	var finger_dt:=dt if g.mode=="work" and work=="rhythm" else shift
+	apartment.tick_room(shift,g.player.eye(),facts,stage,watch,stare,false,g.opts.reduced,flash_home,finger_dt)
 	for actor in apartment.relatives:actor.speak_curve(word,g.line_elapsed)
 	if shift<=.0 or stage=="escape37":return
 	music_tv-=shift
@@ -499,18 +505,42 @@ func survived()->void:
 	advance("film37")
 	play_event("lostmeal","silence37")
 
+func close_lens()->void:
+	if is_instance_valid(frame_lens) and frame_lens.current:
+		g.player.head.make_current()
+		g.scene_refresh=maxi(g.scene_refresh,2)
+
+func frame_view()->void:
+	# Use a second lens in the same viewport, never a second world render.
+	if not is_instance_valid(frame_lens):
+		frame_lens=Camera3D.new()
+		frame_lens.name="BehindTheGlass"
+		frame_lens.cull_mask=1
+		frame_lens.near=.022
+		frame_lens.far=5.8
+		frame_lens.fov=52.
+		apartment.groups.FatherFrame.add_child(frame_lens)
+		frame_lens.position=Vector3(.0,.0,.723)
+	if not frame_lens.current:
+		frame_lens.make_current()
+		g.scene_refresh=maxi(g.scene_refresh,2)
+
 func at_frame()->void:
 	taps.queue.clear()
 	taps.pin=4+taps.choice if taps.ready() else 0
 	taps.recent=Vector2i(-1,-1)
 	panel("rhythm","tap"+str(taps.pin))
+	frame_view()
 
 func work_tick(dt:float)->void:
 	super.work_tick(dt)
-	if work=="rhythm" and taps.step(g,dt):
+	if work!="rhythm":return
+	frame_view()
+	if taps.step(g,dt):
 		if taps.human:warn("还是同一个节奏。换其中一拍，听谁也会换。")
 		else:g.sound.paper()
 		save(false)
+	if apartment.knock_age<.35:g.scene_refresh=maxi(g.scene_refresh,2)
 
 func adjust(v:Vector2i)->bool:
 	if work!="rhythm":return super.adjust(v)
@@ -536,6 +566,7 @@ func primary()->bool:
 func action(id:String)->void:
 	if work!="rhythm":super.action(id);return
 	if id=="back":
+		close_lens()
 		taps.queue.clear()
 		resume()
 		g.say_notice("敲一敲相框上的玻璃，还能再试。",3.6)
@@ -557,12 +588,15 @@ func action(id:String)->void:
 		taps.play()
 	elif not taps.ready():warn("先试两种不同的节奏。")
 	elif n==4:
+		close_lens()
 		g.sound.fx("r37_shear0",-11.,.837)
 		taps.choice=1
 		g.player.face(Flat.ROOT+Flat.SOFA+Vector3.UP*1.247)
 		speak(["flatwrong"],"again37")
 	else:
+		close_lens()
 		add("answer37")
+		apartment.knock(false)
 		g.sound.fx("r37_frame0",-8.,1.06)
 		g.player.face(Flat.ROOT+Flat.MANTEL)
 		speak(["flatreal","flatfather"],"stolen37")

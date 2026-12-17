@@ -21,6 +21,7 @@ const NEXT={
 	"passage37":["r37_dinner","r37_home_sink"],
 	"wash37":["r37_dinner","r37_home_sink","r37_basin"],
 	"verify37":["r37_emptyroom","r37_corrected","r37_zero"],
+	"seat37":["r37_home_photo"],
 	"knock37":["r37_lane","r37_official","r37_corner","r37_jasmine"],
 	"film37":["r37_emptyroom","r37_corrected","r37_zero","r37_lane","r37_official","r37_corner","r37_jasmine","r37_summer"]
 }

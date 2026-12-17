@@ -13,6 +13,8 @@ var detail:=-1
 var door_gap:=.0
 var drips:=.0
 var ink_on_water:=.0
+var knock_age:=2.
+var knock_strength:=.0
 var flake:=.0
 var shown:Dictionary={}
 var attention:=PackedFloat32Array([0.,0.,0.])
@@ -66,6 +68,8 @@ func reset_room()->void:
 	flake=.0
 	drips=.0
 	ink_on_water=.0
+	knock_age=2.
+	knock_strength=.0
 	attention.fill(.0)
 	for key in CURTAIN:shown[key]=.0
 	groups.Basin.position=BOWL-Y*.038
@@ -74,6 +78,7 @@ func reset_room()->void:
 	groups.Door0.hide()
 	groups.Door2.hide()
 	groups.FatherFrame.show()
+	groups.Tapper.hide()
 	open_room(false,true)
 
 func open_room(opened:bool,instant:=false)->void:
@@ -141,7 +146,26 @@ func alter(name_id:String,amount:float)->void:
 			page.rotation.y=.317*amount
 			page.rotation.x=sin(amount*PI)*.392
 
-func tick_room(dt:float,look_at_point:Vector3,flags:Dictionary,situation:String,watch:float,sight:Array,instant:=false,assist:=false,burst:=.0)->void:
+func knock(heavy:bool)->void:
+	knock_age=.0
+	knock_strength=1. if heavy else .0
+
+func press_glass(dt:float,acquired:bool,assist:bool)->float:
+	var hand:Node3D=groups.Tapper
+	var index:Node3D=groups.Finger
+	hand.visible=acquired
+	knock_age=minf(2.,knock_age+dt)
+	var contact:=1.-smoothstep(.046,.163+.073*knock_strength,knock_age) if acquired else .0
+	hand.position=PALM-Z*.004*(1.-contact)
+	index.rotation=Vector3(lerpf(-.274,.078,contact),.0,lerpf(-.398,.0,contact))
+	var pad:Vector3=hand.transform*(index.transform*TIP)
+	pane.set_shader_parameter("mark",Vector2(.5+pad.x/.36,.5-pad.y/.458))
+	pane.set_shader_parameter("contact",contact)
+	pane.set_shader_parameter("weight",knock_strength*(.369 if assist else 1.))
+	pane.set_shader_parameter("age",knock_age if acquired else 2.)
+	return contact
+
+func tick_room(dt:float,look_at_point:Vector3,flags:Dictionary,situation:String,watch:float,sight:Array,instant:=false,assist:=false,burst:=.0,hand_dt:=-1.)->void:
 	elapsed+=dt
 	var gone:=situation=="escape37"
 	var acquired:=situation in ["seat37","watch37","knock37","escape37"]
@@ -166,8 +190,7 @@ func tick_room(dt:float,look_at_point:Vector3,flags:Dictionary,situation:String,
 	groups.Door0.visible=gone
 	groups.Door2.visible=gone
 	groups.FatherFrame.visible=not gone
-	groups.Tapper.visible=acquired
-	groups.Tapper.rotation.x=.813*pow(absf(cos(elapsed*3.48)),9.)
+	var pressed:=press_glass(dt if hand_dt<.0 else hand_dt,acquired,assist)
 	groups.pendulum.rotation.z=.281*sin(progress*3.14)
 	for key in CURTAIN:
 		var goal:=1. if flags.get("tried_"+key,false) else .0
@@ -204,7 +227,7 @@ func tick_room(dt:float,look_at_point:Vector3,flags:Dictionary,situation:String,
 	if not gone:
 		var pulse:=.5+.5*cos(progress*3.262)
 		fixtures.tv37.light_energy=.438+(.073 if assist else .222)*pulse
-		fixtures.tap37.light_energy=(.375+.318*pulse if acquired else .0)
+		fixtures.tap37.light_energy=(.397+(.057 if assist else .172)*pressed if acquired else .0)
 	else:
 		fixtures.tap37.light_energy=.0
 	fixtures.frameflash.light_energy=burst*(2. if assist else 7.114)
