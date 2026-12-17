@@ -7,6 +7,7 @@ const BOOTH="710917"
 const CONNECT_TIME=.71
 const CANCEL="put_down37"
 const BUTTON="dial37_"
+const Sunday=preload("res://scripts/film37/sunday.gd")
 var digits:=""
 var pending:=.0
 var down:=-1
@@ -14,9 +15,11 @@ var pressed:=.0
 var response:=0
 var reminder:=.0
 var lifted:=false
+var sunday
 
 func open(r,restoring:=false)->void:
 	var g=r.g
+	Sunday.Sitter.Mounts.warm("studio2")
 	r.hold_picture(false)
 	r.wheel_match=.0
 	r.comparison=.0
@@ -109,6 +112,10 @@ func tick(r,dt:float)->void:
 	pending=maxf(.0,pending-dt)
 	if pending>.0:return
 	if digits==STUDIO:
+		if not is_instance_valid(sunday):
+			sunday=Sunday.new()
+			r.g.room.add_child(sunday)
+			sunday.build(r.g)
 		lifted=true
 		r.play_event("bridge37",CANCEL)
 		r.save(false)
@@ -126,6 +133,9 @@ func follow(g)->void:
 	# A journal replay may occur in any chapter. Only the physical call
 	# borrows the receiver and stretches its lead out to the listener.
 	if not lifted or not g.street.active or g.mode!="dialogue":return
+	if g.line_index>0:
+		sunday.shot(g)
+		return
 	var phone=g.street.groups.StreetPhone
 	var receiver=g.street.groups.Receiver
 	var cam:Camera3D=g.player.head
@@ -138,6 +148,7 @@ func follow(g)->void:
 	g.street.follow_receiver(cam)
 
 func rest(g)->void:
+	if is_instance_valid(sunday):sunday.close(g)
 	if lifted:g.street.rest_phone()
 	lifted=false
 	pending=.0

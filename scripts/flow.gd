@@ -76,7 +76,7 @@ func _process(dt:float)->void:
 	elif view.render_target_update_mode!=SubViewport.UPDATE_DISABLED:
 		view.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	film_tick(dt)
-	if street.active and draw_world:
+	if street.active and street.visible and draw_world:
 		street.present(dt if update else 0.)
 	if mode=="deck":
 		deck.update(dt)

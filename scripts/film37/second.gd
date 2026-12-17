@@ -120,7 +120,7 @@ func apply_stage(instant:bool)->void:
 		g.room.hide()
 	else:
 		if is_instance_valid(ward):ward.hide()
-		g.room.show()
+		g.room.visible=not g.street.active
 	if stage in ["lights37","apparition"]:
 		lamps.mount(g.room)
 		if stage=="apparition":
