@@ -338,7 +338,8 @@ func notebook()->void:
 			var name_tag:String=Guide.RECORDS[key][0] if tab!=2 else ("随拍　"+key.substr(4) if key.begins_with("shot") else "拍摄记录")
 			letter(name_tag,831.,251.,34,4.,INK,heading)
 			rule(835.,328.,1414.,328.,palette(INK,.46))
-			var desc:String=Guide.RECORDS[key][1] if tab!=2 else "相机里留下的现场。点击照片检查画面。"
+			var desc:="相机里留下的现场。按 A 放大照片。" if g.pad_active else "相机里留下的现场。按 E 或点击照片检查画面。"
+			if tab!=2:desc=Guide.RECORDS[key][1]
 			paragraph(desc,837.,365.,566.,25,FIBRE,HAND,1.68)
 			var replay:bool=tab==1
 			soft_button(r.book_button(),"重听" if replay else "放大",Rect2(831.,580.,161.,57.),true,true,21)

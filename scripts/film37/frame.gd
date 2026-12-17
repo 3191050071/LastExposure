@@ -6,6 +6,59 @@ const PLATE_SIZE=Vector2(800.,600.)
 const WARM=Color("ffd886")
 const COLD=Color("82ced0")
 const OIL=Color("111513")
+const Manual=preload("res://scripts/film37/field_manual.gd")
+
+func pause_screen()->void:
+	var r=g.roll
+	if not r.active:
+		super.pause_screen()
+		return
+	cover(palette(BLACK,.733))
+	gradient(visible_area,palette(DARK,.871),palette(DARK,.076),true)
+	letter("YONG AN     /     37",152.,126.,18,3.,GOLD)
+	letter("暂停",145.,172.,72,14.,CREAM,heading)
+	pause_commands("重试当前节点")
+	keyhint("B" if g.pad_active else "Esc","继续",154.,796.)
+	var slip:=Rect2(665.,146.,799.,539.)
+	paper(slip,Color("ecdfc4"))
+	var clue:int=g.pause_hint
+	var blue:=Color("254c56")
+	rule(724.,234.,1405.,234.,palette(INK,.426),1.8)
+	rule(725.,242.,1405.,242.,palette(INK,.188),1.)
+	letter("第三十七张底片" if r.story() else "独立试片",727.,180.,22,5.,RUST,heading)
+	letter("09  /  17",1394.,181.,22,3.,INK,MONO,RIGHT)
+	letter(g.chapter_text(),724.,265.,43,4.,INK,heading)
+	txt(bindings(g.goal_text()),729.,348.,27,blue,medium)
+	rule(728.,402.,1399.,402.,palette(blue,.27),1.)
+	if clue>0:
+		txt("线索" if clue==1 else "做法",728.,439.,22,RUST,heading)
+		paragraph(bindings(r.objective()[clue]),806.,435.,582.,24,INK,HAND,1.51)
+	elif r.story():
+		txt("手册",728.,438.,22,RUST,heading)
+		txt("现场记录　%02d　　　照片　%02d"%[r.journal.size(),r.prints.size()],806.,439.,24,INK,HAND)
+		paragraph(Manual.reminder(g),805.,492.,586.,22,palette(INK,.917),HAND,1.4)
+	else:
+		txt("试片时可以反复调整。返回标题后仍能继续试片。",729.,439.,23,INK,HAND)
+	rule(728.,574.,1399.,574.,palette(blue,.27),1.)
+	txt("调查时间　"+time_stamp(g.playtime),729.,608.,21,blue,medium)
+	var btn:=Rect2(1152.,595.,249.,56.)
+	var label:String=["查看线索","显示做法","收起提示"][clue]
+	var over:=hit("pause_hint37",btn)
+	draw_rect(btn,RUST if over else blue)
+	keycap("X" if g.pad_active else "H",1202.,607.,19,CREAM)
+	txt(label,1251.,607.,22,WHITE,medium)
+	if over:corners(btn.grow(4.),9.,RUST)
+	txt(Manual.progress(g),1464.,730.,21,GOLD if g.store.can_write else SIGNAL,medium,RIGHT)
+
+func help_screen()->void:
+	if not g.roll.active:
+		super.help_screen()
+		return
+	section_heading("YONG AN     /     37","操作说明","GAMEPAD" if g.pad_active else "35 mm")
+	help_rows(Manual.instructions(g))
+
+func confirm_text(message:String)->String:
+	return Manual.confirm(g,message)
 
 func _draw()->void:
 	if g==null or not g.ready_for_input:return

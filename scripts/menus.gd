@@ -119,14 +119,8 @@ func pause_screen()->void:
 	var tag:String="NIGHT SHIFT" if g.night.active else "PAUSED  /  %02d"%g.phase
 	letter("CALL BACK" if g.callback.active else tag,152.,126.,18,3.,GOLD)
 	letter("暂停",145.,172.,72,14.,CREAM,heading)
-	var y:=327.
 	var retry_caption:="重新抽单" if g.night.active else ("重新回拨" if g.callback.active else "重试当前节点")
-	for row in [["resume","继续游戏"],["retry",retry_caption],["help","操作说明"],["settings","设置"],["title","返回标题"],["quit","退出游戏"]]:
-		var selected:=hit(row[0],Rect2(141.,y-5.,431.,57.))
-		if selected:
-			rule(149.,y+21.,187.,y+21.,SIGNAL,2.1)
-		letter(row[1],206. if selected else 176.,y,28,3.,CREAM if selected else PALE,heading if selected else SERIF)
-		y+=65.
+	pause_commands(retry_caption)
 	letter("永安照相馆",1448.,149.,22,5.,PALE,SERIF,RIGHT)
 	rule(932.,219.,1448.,219.,palette(GOLD,.52))
 	txt(g.chapter_text(),1448.,245.,45,CREAM,heading,RIGHT)
@@ -141,6 +135,15 @@ func pause_screen()->void:
 		save_info="短篇按拍摄节点单独保存，主线进度已保留"
 	txt(save_info,1448.,731.,19,GOLD if g.store.can_write else SIGNAL,SANS,RIGHT)
 	keyhint("B" if g.pad_active else "Esc","继续",154.,796.)
+
+func pause_commands(retry_caption:String)->void:
+	var y:=327.
+	for row in [["resume","继续游戏"],["retry",retry_caption],["help","操作说明"],["settings","设置"],["title","返回标题"],["quit","退出游戏"]]:
+		var selected:=hit(row[0],Rect2(141.,y-5.,431.,57.))
+		if selected:
+			rule(149.,y+21.,187.,y+21.,SIGNAL,2.1)
+		letter(row[1],206. if selected else 176.,y,28,3.,CREAM if selected else PALE,heading if selected else SERIF)
+		y+=65.
 
 func option_groups()->Array:
 	return GROUPS[g.settings_tab]
@@ -212,7 +215,9 @@ func settings_screen()->void:
 
 func help_screen()->void:
 	section_heading("INSTRUCTIONS","操作说明","GAMEPAD" if g.pad_active else "35 mm")
-	var rows:Array=PAD_HELP if g.pad_active else HELP
+	help_rows(PAD_HELP if g.pad_active else HELP)
+
+func help_rows(rows:Array)->void:
 	for i in rows.size():
 		var row:Array=rows[i]
 		var y:=218.+68.*i
@@ -244,9 +249,12 @@ func confirm_screen()->void:
 			question="清除本次短篇进度，从第一张照片重新拍起吗？"
 	letter("永安照相馆",800.,295.,18,6.,GOLD,SERIF,MID)
 	centered(label,800.,383.,38,CREAM,heading)
-	centered(question,800.,464.,22,PALE,medium)
+	centered(confirm_text(question),800.,464.,22,PALE,medium)
 	soft_button("cancel","取消",Rect2(534.,537.,241.,62.))
 	soft_button("ok","确认",Rect2(825.,537.,241.,62.),true)
+
+func confirm_text(message:String)->String:
+	return message
 
 func contact_button(rect:Rect2)->void:
 	var over:=hit("contacts",rect)

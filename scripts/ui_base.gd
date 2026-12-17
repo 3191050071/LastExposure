@@ -112,9 +112,11 @@ func line_width(msg:String,font:Font,sz:int) -> float:
 # their original typography, even if the player switches devices mid-sentence.
 const PAD_WORDS={
 	"鼠标左键":" RT ","鼠标右键":" LT ","按左键":"按 RT ","按右键":"按 LT ",
-	"左键":"RT","右键":"LT","滚轮":"方向键上下","Esc":"菜单键","Shift":"按下左摇杆",
+	"左键":"RT","右键":"LT","滚轮":"方向键上下","Esc":"菜单键","Shift":"按住左摇杆",
 	"按 E":"按 A","E　交互":"A　交互","W A S D":"左摇杆","鼠标":"右摇杆","F　手电":"X　手电",
 	"Tab　查看地图":"Y　查看地图","Tab　地图":"方向键左　地图","Tab":"Y",
+	"M　地图":"方向键左　地图","M　院内地图":"方向键左　院内地图",
+	"Q/R 换片":"LB/RB 换片","H 可以看":"X 可以看",
 	"H　提示":"方向键右　提示","H　查看目标":"方向键右　查看目标","H　显示目标":"方向键右　显示目标",
 	"移动键":"左摇杆"
 }

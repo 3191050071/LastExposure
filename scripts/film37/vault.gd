@@ -72,8 +72,11 @@ func apply_stage(instant:bool)->void:
 		prepare_vault()
 		cold_store.construct(g.room.lib,g.opts.quality)
 
+func vault_unsafe()->bool:
+	return in_vault() and (lookout.incited or lookout.alert>.65)
+
 func save(feedback:=true)->void:
-	if in_vault() and (lookout.incited or lookout.alert>.65):return
+	if vault_unsafe():return
 	super.save(feedback)
 
 func task_targets()->Dictionary:

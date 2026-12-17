@@ -4,6 +4,7 @@ extends "res://scripts/game.gd"
 const Roll=preload("res://scripts/film37/dawn.gd")
 const Frame=preload("res://scripts/film37/dawn_ui.gd")
 var roll=Roll.new()
+var pause_hint:=0
 var mechanism=preload("res://scripts/film37/shutter.gd").new()
 
 func _init()->void:
@@ -59,9 +60,18 @@ func chapter_text()->String:
 	return roll.chapter() if roll.active else super.chapter_text()
 
 func prompt_hint()->void:
-	if roll.work=="book" and roll.section==3:roll.action("trace")
+	if mode=="pause" and roll.active:
+		pause_hint=(pause_hint+1)%3
+		sound.paper()
+	elif roll.work=="book" and roll.section==3:roll.action("trace")
 	elif roll.active:roll.prompt_hint()
 	else:super.prompt_hint()
+
+func pause_game()->void:
+	if mode=="play":
+		pause_hint=0
+		if roll.story() and roll.use_photo:roll.hold_picture(false)
+	super.pause_game()
 
 func aim(want:bool)->void:
 	if roll.story() and mode=="play" and street.active and roll.inside_yard:return
@@ -141,7 +151,8 @@ func execute(id:String)->void:
 				restore_session(true)
 		elif id=="back":title()
 		return
-	if mode=="title" and id=="roll37":roll.load_menu()
+	if mode=="pause" and roll.active and id=="pause_hint37":prompt_hint()
+	elif mode=="title" and id=="roll37":roll.load_menu()
 	elif mode=="work":roll.action(id)
 	else:super.execute(id)
 
@@ -196,6 +207,9 @@ func key_event(event:InputEventKey)->void:
 	super.key_event(event)
 
 func pad_button(event:InputEventJoypadButton)->void:
+	if event.pressed and mode=="pause" and roll.active and event.button_index==JOY_BUTTON_X:
+		prompt_hint()
+		return
 	if event.pressed and mode=="work" and roll.active:
 		if event.button_index==JOY_BUTTON_X:
 			if roll.work=="book" and roll.sleeve.available(roll):roll.action("sleeve37")
