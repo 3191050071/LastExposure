@@ -1,5 +1,10 @@
 extends "res://scripts/film37/supper.gd"
 
+## Centre and full extents, shared with the listener's footstep test.
+const LOUNGE_MAT=Vector4(2.317,1.662,3.284,4.832)
+const DOOR_MAT=Vector4(.307,5.965,1.82,1.016)
+const BED_MAT=Vector4(3.866,-3.787,3.337,2.806)
+
 func sofa_and_frame()->void:
 	begin("Lounge")
 	push(SOFA+X*.333,-TAU_4)
@@ -81,8 +86,10 @@ func receiver()->void:
 	mark("tv",p+Z*.479,.679,2.49)
 	finish()
 
-func mat(p:Vector3,w:float,d:float,yaw:float,tone:Color)->void:
-	push(p,yaw)
+func mat(rect:Vector4,tone:Color)->void:
+	var w:=rect.z
+	var d:=rect.w
+	push(Vector3(rect.x,.0,rect.y),.0)
 	brick("rug",.0,.006,.0,w,.012,d,tone)
 	for s:float in [-1.,1.]:
 		for k in [.076,.134,.197]:
@@ -100,8 +107,8 @@ func mat(p:Vector3,w:float,d:float,yaw:float,tone:Color)->void:
 
 func sitting_room()->void:
 	begin("LivingThings")
-	mat(Vector3(2.317,.0,1.662),3.284,4.832,.0,Color("914638"))
-	mat(Vector3(.307,.0,5.965),1.82,1.016,.0,Color("3e6255"))
+	mat(LOUNGE_MAT,Color("914638"))
+	mat(DOOR_MAT,Color("3e6255"))
 	cabinet(Vector3(-1.393,.0,6.386),1.531,.984,.557,3,3,PI,WOOD,false)
 	plant(Vector3(-1.843,1.021,6.298),.787)
 	mug(Vector3(-1.043,1.027,6.221),WHITE)
@@ -131,7 +138,7 @@ func sitting_room()->void:
 
 func bedroom()->void:
 	begin("GirlRoom")
-	mat(Vector3(3.866,.0,-3.787),3.337,2.806,.0,Color("758477"))
+	mat(BED_MAT,Color("758477"))
 	table(Vector3(3.173,.0,-4.422),1.738,.742,.65,PI,MAPLE,true)
 	chair(CHAIRS[1],.0,.349)
 	block(CHAIRS[1]+Y*.484,Vector3(.341,.959,.36))

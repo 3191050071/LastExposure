@@ -97,6 +97,7 @@ func start(first:String,data:Dictionary={},retry:=false)->void:
 	resume()
 	g.teach(g.WELCOME,7.5)
 	after_start(data,retry)
+	g.sound.acoustics.tick(g,.0)
 	if not retry and data.get("work","") in ["lamps","pair"] and stage==data.work:
 		enter_work(stage)
 	if stage=="done":panel("done","back")
@@ -109,6 +110,7 @@ func before_start(_data:Dictionary,_retry:bool)->void:pass
 func after_start(_data:Dictionary,_retry:bool)->void:pass
 
 func stop()->void:
+	g.sound.acoustics.restore()
 	g.store.finish_pending(true)
 	g.store.in_lab=false
 	g.store.notify_saved=false

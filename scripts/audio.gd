@@ -177,9 +177,10 @@ func select_3d()->AudioStreamPlayer3D:
 			return p
 	return locations[g.randi_range(0,locations.size()-1)]
 
-func fx(key:String,db:float=-10.,pitch:=1.,offset:=0.) -> void:
+func fx(key:String,db:float=-10.,pitch:=1.,offset:=0.,bus:="Effects") -> void:
 	var s:=select_2d()
 	s.stop()
+	s.bus=bus
 	s.stream=get_clip(key)
 	s.pitch_scale=pitch
 	s.volume_db=db
@@ -215,20 +216,28 @@ func describe(words:String,seconds:float=1.81)->void:
 	caption=words
 	caption_time=seconds
 
-func foot(pos:Vector3,loud:float,outside:=false)->void:
+func underfoot(pos:Vector3,outside:bool)->String:
+	if outside:return "wet"
 	var id:=Story.room(pos)
-	var wood:=id in [2,3,5]
+	if (id==2 and absf(pos.x-1.72)<1.97 and absf(pos.z+5.011)<1.72) or (id==5 and absf(pos.x-21.584)<1.4 and absf(pos.z+3.632)<1.1):return "rug"
+	return "wood" if id in [2,3,5] else "tile"
+
+func step_bus()->String:return "Effects"
+
+func foot(pos:Vector3,loud:float,outside:=false)->void:
+	var flooring:=underfoot(pos,outside)
 	var variant:=g.randi_range(0,4)
 	if variant==prev_step:
 		variant=(variant+1)%5
 	prev_step=variant
 	var db:float=-13.9+linear_to_db(maxf(loud,.186))
-	if outside:
-		fx("wet"+str(variant),db+.78,g.randf_range(.91,1.08))
+	if flooring=="wet":
+		fx("wet"+str(variant),db+.78,g.randf_range(.91,1.08),.0,step_bus())
 		return
-	if wood and ((id==2 and absf(pos.x-1.72)<1.97 and absf(pos.z+5.011)<1.72) or (id==5 and absf(pos.x-21.584)<1.4 and absf(pos.z+3.632)<1.1)):
+	if flooring=="rug":
 		db-=5.16
-	fx(("wood" if wood else "tile")+str(variant),db,g.randf_range(.864,1.069))
+		flooring="wood"
+	fx(flooring+str(variant),db,g.randf_range(.864,1.069),.0,step_bus())
 
 func ghost_step(pos:Vector3)->void:
 	at("drag"+str(g.randi_range(0,2)),pos,-9.98,g.randf_range(.699,.903),3.18)

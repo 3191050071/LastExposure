@@ -20,6 +20,14 @@ var loading:Dictionary={}
 var planned:=-1
 var completed:=0
 var pursuit=preload("res://scripts/film37/pursuit_sound.gd").new()
+var acoustics=preload("res://scripts/film37/acoustics.gd").new()
+
+func step_bus()->String:
+	return "Reflections" if acoustics.tail else super.step_bus()
+
+func underfoot(pos:Vector3,outside:bool)->String:
+	var special:String=acoustics.surface(pos)
+	return special if not special.is_empty() else super.underfoot(pos,outside)
 
 func ghost_step(pos:Vector3)->void:
 	if pursuit.running:pursuit.foot(pos)

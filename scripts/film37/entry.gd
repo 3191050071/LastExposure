@@ -35,6 +35,7 @@ func _process(dt:float)->void:
 		roll.work_tick(minf(dt,.1))
 	super._process(dt)
 	if ready_for_input and roll.active and not stop_requested:
+		sound.acoustics.tick(self,minf(.1,dt))
 		mechanism.tick(self,minf(.1,dt))
 		sound.pursuit.update(minf(.1,dt))
 	if ready_for_input and not frozen and not stop_requested:roll.title_tick(minf(dt,.1))
