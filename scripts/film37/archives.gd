@@ -2,11 +2,13 @@ extends "res://scripts/film37/performance.gd"
 ## Chapter three. Starting in the same darkroom, recover four memories, an
 ## impossible interview and finally a physical object from a photograph.
 const Bench=preload("res://scripts/film37/bench.gd")
+const Threshold=preload("res://scripts/film37/threshold.gd")
 const DEVICES=["cuts","wheels","splice","reels","pair"]
 const GLASS_EYE=Vector3(1.539,1.583,-2.19)
 const GLASS_FACE=Vector3(3.87,.0,-3.718)
 const TRIPOD_VIEW=Vector3(.33,1.38,-2.143)
 var bench=Bench.new()
+var threshold
 var picked:=""
 var proof_elapsed:=.0
 var trial_turn:=.0
@@ -32,6 +34,7 @@ func state()->Dictionary:
 	return super.state()
 
 func stop()->void:
+	if is_instance_valid(threshold):threshold.reset(g)
 	bench.stop()
 	super.stop()
 
@@ -83,6 +86,11 @@ func show_archive(instant:bool)->void:
 func apply_stage(instant:bool)->void:
 	super.apply_stage(instant)
 	if not story() or Guide.chapter(stage)<3:return
+	if not is_instance_valid(threshold) and stage in ["fragments","index37","passage37"]:
+		threshold=Threshold.new()
+		g.room.add_child(threshold)
+		threshold.build(g)
+	if is_instance_valid(threshold):threshold.arm(self)
 	show_archive(instant)
 	g.saved_sanctuary=true
 	props.groups.timer.visible=stage=="release37"
@@ -119,6 +127,16 @@ func task_targets()->Dictionary:
 		"glass37":tasks["mirror"]="打开镜门"
 		"passage37":tasks["home"]="回家"
 	return tasks
+
+func focus_target()->Vector3:
+	if is_instance_valid(threshold) and threshold.scene_point.is_finite():return threshold.scene_point
+	return super.focus_target()
+
+func result()->void:
+	if is_instance_valid(threshold) and threshold.scene_point.is_finite():
+		threshold.take(self)
+		return
+	super.result()
 
 func goal_point()->Vector3:
 	var key:String={"fragments":"trays","index37":"records","splice":"board","reels":"recorder","reverse":"trays","release37":"base37","dryrun":"large_camera","glass37":"mirror","passage37":"home"}.get(stage,"")
@@ -310,6 +328,7 @@ func work_tick(dt:float)->void:
 
 func gameplay(dt:float)->void:
 	super.gameplay(dt)
+	if is_instance_valid(threshold):threshold.step(self,dt)
 	if stage=="release37":
 		var t:float=g.elapsed_step if dropping else 1.
 		var height:float=.22*maxf(.0,1.-pow(t/.235,2.))
@@ -328,6 +347,7 @@ func gameplay(dt:float)->void:
 func light_tick(dt:float)->void:
 	super.light_tick(dt)
 	if not story():return
+	if is_instance_valid(threshold):threshold.lights(g)
 	if stage in ["reels","splice"]:
 		var lx=g.room.fixtures
 		lx.tape_light.light_energy=1.21 if stage=="splice" else 2.48+.28*sin(5.687*sim_time)

@@ -249,8 +249,12 @@ func activate(id:String)->void:
 			apartment.drips=1.53
 			g.sound.at("r37_water",Flat.ROOT+Flat.FAUCET,-9.,1.,4.)
 			if stage=="wash37":
+				if facts.get("heard_under37",false):add("washvoice")
+				add("flowerpot")
 				advance("call37")
-				play_event("flowerpot","dinner")
+				if journal.has("washvoice"):
+					speak(Guide.RECORDS.washvoice[3]+Guide.RECORDS.flowerpot[3],"dinner")
+				else:play_event("flowerpot","dinner")
 			else:g.say_notice("我把手伸进水里，手背还是干的。",3.)
 		"melon":speak(["flatnews"])
 		"mum":speak(["flathello"])

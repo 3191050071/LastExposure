@@ -275,6 +275,7 @@ func double_print()->void:
 func journal_photo(id:String,tab:int)->Texture2D:
 	var key:String=("$"+id) if tab==2 else Guide.RECORDS[id][2]
 	if tab!=2 and id=="lostmeal" and not g.roll.prints.has("fish"):key="$news"
+	if tab!=2 and id=="washvoice" and g.roll.prints.has("under37"):key="$under37"
 	if key.begins_with("$"):
 		var file:String=g.roll.prints.get(key.substr(1),"")
 		return g.store.photo(file)

@@ -39,6 +39,8 @@ try {
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures' @('silent','assist','reduced') '_silent'
+    Test-LastExposureScene 'threshold' '^THRESHOLD .+ 0 failures'
+    Test-LastExposureScene 'threshold' '^THRESHOLD .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures'
     Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures' @('early') '_early'
     Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures' @('other','silent','assist','reduced') '_other'
