@@ -148,6 +148,7 @@ func open_album(tab:int=-1)->void:
 	super.open_album(tab)
 
 func review_available()->bool:
+	if roll.album.watching and not roll.album.personal:return false
 	return roll.story() and (mode=="pause" or (mode=="work" and roll.work=="cardend"))
 
 func execute(id:String)->void:

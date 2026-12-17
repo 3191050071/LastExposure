@@ -75,6 +75,8 @@ try {
     Test-LastExposureScene 'dawn' '^DAWN .+ 0 failures' @('silent','assist','reduced') '_assist'
     Test-LastExposureScene 'receipt' '^RECEIPT .+ 0 failures'
     Test-LastExposureScene 'return_visit' '^RETURN_VISIT .+ 0 failures'
+    Test-LastExposureScene 'ending_album' '^ENDING_ALBUM .+ 0 failures'
+    Test-LastExposureScene 'ending_album' '^ENDING_ALBUM .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures' @('flash','assist','reduced') '_flash'
     Test-LastExposureScene 'walk37' '^WALK_37 .+ 0 failures' @('last','sun') '_sun'

@@ -28,6 +28,7 @@ var morning:=false
 var music_on:=false
 var cover_checked:=false
 var receipt=preload("res://scripts/film37/keepsake.gd").new()
+var album=preload("res://scripts/film37/ending_album.gd").new()
 
 func create_dawn()->void:
 	if is_instance_valid(dawn):return
@@ -36,6 +37,7 @@ func create_dawn()->void:
 	dawn.setup(g.room.lib)
 
 func stop()->void:
+	album.close()
 	receipt.reset()
 	receipt.orders.clear()
 	stop_title()
@@ -47,6 +49,10 @@ func stop()->void:
 	ending_time=.0
 	cover_checked=false
 	super.stop()
+
+func save(feedback:=true)->void:
+	if album.watching:return
+	super.save(feedback)
 
 func before_start(data:Dictionary,retry:bool)->void:
 	stop_title()
@@ -80,6 +86,9 @@ func end_projection()->void:
 	g.scene_refresh=4
 
 func commit_choice(side:int)->void:
+	play_film(side,false)
+
+func play_film(side:int,again:bool)->void:
 	if not last_roll() or side<0 or side>2 or work in ["show37","cardend","slipprint"]:return
 	g.sound.voice.stop()
 	decision=side
@@ -89,7 +98,8 @@ func commit_choice(side:int)->void:
 	cue_history.clear()
 	cue_key=""
 	caption_until=.0
-	award_ok=g.store.collect(side)
+	if album.watching:award_ok=true
+	elif not again:award_ok=g.store.collect(side,album.souvenir(self))
 	medals=g.store.collected()
 	create_dawn()
 	dawn.mount(g)
@@ -109,8 +119,8 @@ func show_card()->void:
 	soundtrack("")
 	g.sound.score_scene="quiet"
 	dawn.restore(g)
-	if not award_ok:
-		award_ok=g.store.collect(end_index)
+	if not award_ok and not album.watching:
+		award_ok=g.store.collect(end_index,album.souvenir(self))
 		medals=g.store.collected()
 	g.transition=.718
 	panel("cardend","take37")
@@ -222,6 +232,12 @@ func primary()->bool:
 	return super.primary()
 
 func action(id:String)->void:
+	if work=="roll" and id=="album37":
+		album.open(self)
+		return
+	if work=="archive37":
+		album.select(self,id)
+		return
 	if work=="slipprint":
 		receipt.answer(id)
 		return
@@ -231,12 +247,15 @@ func action(id:String)->void:
 	if work=="cardend":
 		match id:
 			"receipt37":receipt.open(self)
-			"take37","back":g.title()
-			"fork37":request_fork()
+			"take37","back":
+				if album.watching:album.leave(self)
+				else:g.title()
+			"fork37":
+				if not album.watching:request_fork()
 			"watchend":
 				var index:=end_index
 				work=""
-				commit_choice(index)
+				play_film(index,true)
 		return
 	super.action(id)
 

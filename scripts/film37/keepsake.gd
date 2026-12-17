@@ -29,10 +29,13 @@ var memory:=0
 var note:=""
 var label:=""
 var orders:Dictionary={}
+var missing:=false
+var stock:=false
 
 func open(r)->void:
 	setup(r.g)
 	edition=r.end_index
+	stock=false
 	own=r.photo_keys()
 	past=[ENDINGS[edition]]
 	for id in MEMORIES:
@@ -68,10 +71,11 @@ func printed()->void:
 
 func preview()->void:
 	reset()
+	missing=false
 	caption=past[memory][1]
 	note=past[memory][2]
 	var photo:Texture2D
-	if own.is_empty():
+	if own.is_empty() or stock:
 		label="北桥巷旧照"
 		photo=g.room.lib.tex("r37_lane")
 	else:
@@ -79,8 +83,9 @@ func preview()->void:
 		label=NAMES.get(id,"随拍 "+id.substr(4) if id.begins_with("shot") else "现场记录")
 		photo=g.store.photo(g.roll.prints[id])
 	if not photo:
-		g.ui.reset_focus("back")
-		error="这张原片不在底片袋里。换一张试试。"
+		missing=true
+		g.ui.reset_focus("stock37")
+		error="这张原片不在底片袋里。可以换一张，也可以选店里的存底。"
 		return
 	photos=[photo,g.room.lib.tex(past[memory][0])]
 	saved=orders.get(pair_key(),"")
@@ -90,8 +95,10 @@ func preview()->void:
 func choose(personal:bool,n:int)->void:
 	if busy:return
 	var count:int=own.size() if personal else past.size()
-	if count<2 or n==0:return
-	if personal:selected=posmod(selected+n,count)
+	if n==0 or (count<2 and not (personal and stock)):return
+	if personal:
+		selected=(0 if n>0 else count-1) if stock else posmod(selected+n,count)
+		stock=false
 	else:memory=posmod(memory+n,count)
 	g.sound.paper()
 	preview()
@@ -103,6 +110,12 @@ func answer(id:String)->void:
 			orders.clear()
 			g.roll.panel("cardend","receipt37")
 		"stamp37":save()
+		"stock37":
+			if not missing or busy:return
+			stock=true
+			selected=own.size()
+			g.sound.paper()
+			preview()
 		"folder37":folder()
 		"shot_prev":choose(true,-1)
 		"shot_next":choose(true,1)

@@ -104,6 +104,7 @@ func clock(t:float)->String:
 
 func caption(r)->String:
 	var label:="重访 · " if r.revisiting() else ""
+	if r.album.watching:label="重访回放 · " if r.album.was_visit else "回放 · "
 	if r.work=="cardend":return label+"结局 · "+r.TITLES37[r.end_index]
 	return label+r.chapter()
 

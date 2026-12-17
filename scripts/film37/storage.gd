@@ -115,6 +115,13 @@ func readable(id:String,data:Variant)->bool:
 func collected()->int:
 	return int(read_dict(MEDALS).get("mask",0))
 
-func collect(index:int)->bool:
+func collect(index:int,edition:Dictionary={})->bool:
 	if index<0 or index>2:return false
-	return write_dict(MEDALS,{"version":1,"mask":collected()|(1<<index)})
+	var earlier:=read_dict(MEDALS)
+	var copies:Dictionary={}
+	if earlier.get("editions") is Dictionary:
+		for key in ["0","1","2"]:
+			if earlier.editions.get(key) is Dictionary:copies[key]=earlier.editions[key]
+	if not edition.is_empty():copies[str(index)]=edition
+	var mask:int=int(earlier.get("mask",0))|(1<<index)
+	return write_dict(MEDALS,{"version":1,"mask":mask,"editions":copies})
