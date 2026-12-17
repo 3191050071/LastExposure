@@ -266,6 +266,26 @@ func arm(side:float) -> void:
 	finish()
 	finish()
 
+## Two-link solve in world space. The grip is independent of elbow angle.
+func reach_hand(idx:int,target:Vector3,hint:Vector3,grip:Basis)->void:
+	var arm:Node3D=sleeves[idx]
+	var elbow:Node3D=elbows[idx]
+	var hand:Node3D=palms[idx]
+	var start_point:=arm.global_position
+	var first:=elbow.position.length()
+	var second:=hand.position.length()
+	var forward:=start_point.direction_to(target)
+	var scale_d:=clampf(start_point.distance_to(target),.136,first+second-.005)
+	var l:=clampf((first*first+scale_d*scale_d-second*second)/(2.*scale_d),.001,first)
+	var height:=sqrt(maxf(.0,first*first-l*l))
+	var joint:=start_point+forward*l+hint.slide(forward).normalized()*height
+	var goal:=start_point+forward*scale_d
+	var one:Basis=Basis(Quaternion(elbow.position.normalized(),start_point.direction_to(joint)))
+	arm.global_basis=one
+	var two:=Basis(Quaternion(hand.position.normalized(),joint.direction_to(goal)))
+	elbow.global_basis=two
+	hand.global_basis=grip
+
 func pose(delta:float,speed:float,reach:float,still:=false) -> void:
 	age+=delta
 	blink=move_toward(blink,0.,delta*3.217)

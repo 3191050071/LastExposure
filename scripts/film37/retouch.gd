@@ -194,25 +194,9 @@ func can_retry()->bool:
 	return elapsed>READ or (take>1 and elapsed>.593)
 
 func move_arm(idx:int,target:Vector3,axis:Basis,grip:float)->void:
-	var arm:Node3D=puppet.sleeves[idx]
-	var elbow:Node3D=puppet.elbows[idx]
-	var hand:Node3D=puppet.palms[idx]
 	var side:float=-1. if idx==0 else 1.
-	var start_point:=arm.global_position
-	var first:=elbow.position.length()
-	var second:=hand.position.length()
-	var forward:=start_point.direction_to(target)
-	var scale_d:=clampf(start_point.distance_to(target),.136,first+second-.005)
-	var l:=clampf((first*first+scale_d*scale_d-second*second)/(2.*scale_d),.001,first)
-	var height:=sqrt(maxf(.0,first*first-l*l))
 	var hint:=axis*Vector3(side*.77,-.86,-.057)
-	var joint:=start_point+forward*l+hint.slide(forward).normalized()*height
-	var goal:=start_point+forward*scale_d
-	var one:Basis=Basis(Quaternion(elbow.position.normalized(),start_point.direction_to(joint)))
-	arm.global_basis=one
-	var two:=Basis(Quaternion(hand.position.normalized(),joint.direction_to(goal)))
-	elbow.global_basis=two
-	hand.global_basis=axis*Basis(Vector3.FORWARD,(-.512-grip*.43)*side)*Basis(Vector3.RIGHT,-1.047-grip*.387)
+	puppet.reach_hand(idx,target,hint,axis*Basis(Vector3.FORWARD,(-.512-grip*.43)*side)*Basis(Vector3.RIGHT,-1.047-grip*.387))
 
 func advance(g,dt:float)->void:
 	var last:=elapsed

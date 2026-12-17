@@ -17,6 +17,8 @@ var meters:=.0
 var indirect:=false
 var cue:=""
 var cue_detail:=""
+var snip_time:=.0
+var snip_at:=.0
 
 func begin(g,studio:bool)->void:
 	end()
@@ -105,7 +107,9 @@ func snap(origin:Vector3)->void:
 	muted_by_flash=false
 	locate(origin)
 	var close_call:bool=recovering and not indirect and meters<3.82
-	place(blades,1.12,-6.39,5.94,1.039 if first else .817,.835 if close_call else .0)
+	snip_at=.835 if close_call else .0
+	snip_time=game.entity.clock
+	place(blades,1.12,-6.39,5.94,1.039 if first else .817,snip_at)
 	label("剪刀开合" if not indirect else "隔墙的剪刀声",.68 if close_call else 1.77)
 	next_breath=.104 if close_call else 1.337
 
