@@ -27,6 +27,11 @@ func advance_playtime(dt:float)->void:
 	if roll.story() and not roll.review.track(roll,dt):return
 	super.advance_playtime(dt)
 
+func dialogue_paused()->bool:
+	# The post-credits recording lives on the title's clock. A menu stops
+	# that clock, so it must stop the tape too, even across a focus change.
+	return super.dialogue_paused() or (roll.morning and title_mode and mode!="title")
+
 func _process(dt:float)->void:
 	if ready_for_input and not stop_requested:
 		Roll.Flat.Mounts.cache_photos(room.lib)
@@ -172,6 +177,10 @@ func execute(id:String)->void:
 		elif id=="back":title()
 		return
 	if mode=="pause" and roll.active and id=="pause_hint37":prompt_hint()
+	elif mode=="gallery" and id=="gallery37":roll.album.open(roll,-1,true)
+	elif mode=="title" and id=="collection":
+		super.execute(id)
+		if roll.medals>0 and store.endings.is_empty():ui.reset_focus("gallery37")
 	elif mode=="title" and id=="roll37":roll.load_menu()
 	elif mode=="work":roll.action(id)
 	else:super.execute(id)

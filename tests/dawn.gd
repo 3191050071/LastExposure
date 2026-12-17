@@ -61,6 +61,15 @@ func go()->void:
 	tick(5.)
 	verify(r.cue_key=="dawnrecord","Hidden tape begins")
 	await photo("dawntape")
+	var age:float=r.title_age
+	var speaking:bool=g.sound.voice.playing
+	g.execute("collection")
+	tick(.91)
+	verify(g.mode=="gallery" and g.sound.is_paused and r.title_age==age,"The morning voice pauses with the subtitle clock behind the album")
+	if speaking:verify(g.sound.voice.stream_paused,"Pause the playing voice itself")
+	key(KEY_ESCAPE)
+	verify(g.mode=="title" and not g.sound.is_paused and r.title_age==age,"Resume the same line")
+	if speaking:verify(not g.sound.voice.stream_paused,"Resume voice output")
 	tick(14.)
 	verify(r.music_on and r.underscoring=="piano","Piano after tape")
 	g.execute("roll37")

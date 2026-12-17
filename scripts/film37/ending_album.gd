@@ -7,6 +7,10 @@ var entries:Dictionary={}
 var watching:=false
 var personal:=false
 var was_visit:=false
+var from_gallery:=false
+
+func count(mask:int)->int:
+	return (mask&1)+((mask>>1)&1)+((mask>>2)&1)
 
 func souvenir(r)->Dictionary:
 	var record:Dictionary={"seconds":r.g.playtime,"review":r.review.snapshot(),"journal":r.journal.duplicate(),
@@ -22,10 +26,11 @@ func projection(copy:Dictionary)->Dictionary:
 		data[key]=copy.get(key,.0 if key=="seconds" else {})
 	return data
 
-func open(r,focus:=-1)->void:
+func open(r,focus:=-1,gallery:=false)->void:
 	var book:Dictionary=r.g.store.read_dict(r.Storage.MEDALS)
 	r.medals=int(book.get("mask",0))
 	if r.medals==0:return
+	from_gallery=gallery
 	entries.clear()
 	var first:="back"
 	for i in 3:
@@ -44,8 +49,14 @@ func unlocked(r,index:int)->bool:
 
 func select(r,id:String)->void:
 	if id=="back":
-		r.load_menu()
-		r.g.ui.reset_focus("album37")
+		var gallery:=from_gallery
+		close()
+		if gallery:
+			r.work=""
+			r.g.screen_mode("gallery","gallery37")
+		else:
+			r.load_menu()
+			r.g.ui.reset_focus("album37")
 		return
 	var index:=IDS.find(id)
 	if not unlocked(r,index):return
@@ -60,12 +71,13 @@ func select(r,id:String)->void:
 
 func leave(r)->void:
 	var selected:int=r.end_index
+	var gallery:=from_gallery
 	r.g.title()
-	r.load_menu()
-	open(r,selected)
+	open(r,selected,gallery)
 
 func close()->void:
 	watching=false
 	personal=false
 	was_visit=false
+	from_gallery=false
 	entries.clear()

@@ -333,4 +333,4 @@ func _notification(what:int)->void:
 		action_lock=.16
 		sound.configure(opts)
 		deck.focus(true)
-		sound.pause_dialogue(mode in ["pause","settings","confirm","help"])
+		sound.pause_dialogue(dialogue_paused())

@@ -61,6 +61,12 @@ func enter()->void:
 	verify(g.mode=="confirm" and g.ui.action_id()=="cancel","Confirm before leaving")
 	await click("ok")
 	verify(g.mode=="title" and not r.active,"Title again")
+	await click("collection")
+	await painted()
+	verify(g.mode=="gallery" and not g.ui.regions.has("gallery37"),"No unusable button before a first ending")
+	await photo("first_gallery")
+	key(KEY_ESCAPE)
+	verify(g.mode=="title" and g.ui.action_id()=="collection","Back from empty gallery")
 
 func resume()->void:
 	var saved:Dictionary=g.store.read_dict(r.Storage.STORY)

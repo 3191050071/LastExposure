@@ -10,10 +10,23 @@ func workshop()->void:
 		"slipprint":receipt_preview()
 		_:super.workshop()
 
+func gallery_screen()->void:
+	super.gallery_screen()
+	var r=g.roll
+	var kept:int=r.album.count(r.medals)
+	if kept>0:
+		var area:=Rect2(1125.,89.,367.,68.)
+		var over:=soft_button("gallery37","新篇结局底片　 %d / 3"%kept,area,false,true,22)
+		var ink:=INK if over else GOLD
+		aperture(Vector2(1160.,123.),11.,ink,.134)
+		rule(1455.,114.,1464.,123.,ink,2.3)
+		rule(1464.,123.,1455.,132.,ink,2.3)
+	else:txt("看过新篇结局后，也能从这里重放。",1491.,118.,21,PALE,medium,RIGHT)
+
 func ending_album()->void:
 	var r=g.roll
 	var album=r.album
-	var count:int=(r.medals&1)+((r.medals>>1)&1)+((r.medals>>2)&1)
+	var count:int=album.count(r.medals)
 	cover(Color("0e1211"))
 	gradient(visible_area,palette(Color("723c28"),.417),palette(Color("27302e"),.067),true)
 	crop(GRAIN,visible_area,Color(.7,.65,.52,.06))

@@ -293,6 +293,9 @@ func apply_settings()->void:
 	stock.set_shader_parameter("noise_level",.589 if opts.reduced else .94)
 	stock.set_shader_parameter("optics",.527 if opts.reduced else .91)
 
+func dialogue_paused()->bool:
+	return mode in ["pause","settings","help","confirm"]
+
 func screen_mode(next:String,first:="")->void:
 	var before:=mode
 	mode=next
@@ -320,7 +323,7 @@ func screen_mode(next:String,first:="")->void:
 			Input.mouse_mode=mouse_mode
 	ui.reset_focus(first)
 	ui.queue_redraw()
-	sound.pause_dialogue(mode in ["pause","settings","help","confirm"])
+	sound.pause_dialogue(dialogue_paused())
 
 func say_notice(text:String,seconds:=2.647,ink:=IVORY)->void:
 	notice=text

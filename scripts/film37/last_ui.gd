@@ -34,7 +34,7 @@ func reel_entry()->void:
 	if r.medals>0 and not r.fork.is_empty():
 		badge_button("return_fork",Rect2(397.,666.,276.,57.),"回到第 37 张",JADE,20)
 	if r.medals>0:
-		badge_button("album37",Rect2(397.,737.,276.,52.),"结局底片   %d / 3"%[(r.medals&1)+((r.medals>>1)&1)+((r.medals>>2)&1)],GOLD,20)
+		badge_button("album37",Rect2(397.,737.,276.,52.),"结局底片   %d / 3"%r.album.count(r.medals),GOLD,20)
 
 func perf(rect:Rect2,tone:Color,amount:int=15)->void:
 	var w:float=(rect.size.x-15.)/amount

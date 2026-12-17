@@ -106,7 +106,7 @@ func title_screen()->void:
 			var x:=1441.+j*19.
 			draw_circle(Vector2(x,856.),4.6,SIGNAL if j in g.store.endings else palette(CREAM,.241))
 	else:
-		txt("35 mm     1.0",1489.,844.,15,palette(CREAM,.52),MONO,RIGHT)
+		txt("35 mm   /   ROLL 37" if "roll" in g else "35 mm     1.0",1489.,844.,15,palette(CREAM,.52),MONO,RIGHT)
 
 func palette_line(x:float,y:float,opacity:float)->void:
 	for i in 9:
@@ -271,7 +271,9 @@ func contact_button(rect:Rect2)->void:
 	txt("%d / 4"%n,rect.end.x-20.,y-13.,19,SIGNAL if n==4 else hue,MONO,RIGHT)
 
 func gallery_screen()->void:
-	section_heading("THE PRINTS","留影簿","%d / 03"%g.store.endings.size())
+	var amount:="%d / 03"%g.store.endings.size()
+	section_heading("THE PRINTS","留影簿","" if "roll" in g else amount)
+	if "roll" in g:txt("经典篇　"+amount,324.,118.,22,GOLD,medium)
 	for i in 3:
 		var x:=145.+i*450.
 		var rect:=Rect2(x,255.,407.,387.)
@@ -293,7 +295,7 @@ func gallery_screen()->void:
 		if over:
 			corners(rect.grow(16.),18.,GOLD)
 	if g.store.endings.is_empty():
-		centered("每个结局都会留下相片。收下第一张后，解锁短篇「回拨」。",800.,725.,21,PALE,SANS)
+		centered("收下第一张经典篇结局相片后，解锁短篇「回拨」。" if "roll" in g else "每个结局都会留下相片。收下第一张后，解锁短篇「回拨」。",800.,725.,21,PALE,SANS)
 	else:
 		var title:="通关短篇　·　回拨"
 		if g.store.interlude.step>0:
@@ -310,10 +312,12 @@ func gallery_screen()->void:
 
 func credits_screen()->void:
 	section_heading("CREDITS","制作信息")
+	var method:=RenderingServer.get_current_rendering_method()
+	var renderer:String={"gl_compatibility":"OpenGL 兼容模式","forward_plus":"Forward+","mobile":"Mobile"}.get(method,method)
 	var info:=[
-		["游戏","《留影》   LAST EXPOSURE　　1.0"],
-		["设计与制作","Codex　·　原创独立短篇"],
-		["引擎","Godot Engine 4.8　·　GDScript　·　Forward+"],
+		["游戏","《留影》   LAST EXPOSURE　　"+("第三十七张底片　·　开发版" if "roll" in g else "1.0")],
+		["设计与制作","Codex　·　原创独立游戏"],
+		["引擎","Godot Engine 4.8　·　GDScript　·　"+renderer],
 		["影像","原创三维场景与程序材质　·　人像及布景由 OpenAI 图像工具生成"],
 		["音乐与音效","原创合成音乐、物件拟音、空间混响及磁带效果"],
 		["角色语音","Windows 中文离线合成语音后期处理"],
