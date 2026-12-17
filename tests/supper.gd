@@ -30,9 +30,18 @@ func go()->void:
 	verify(r.apartment.hatch.disabled and r.apartment.door_gap>.99,"Bedroom unlocked")
 	await physics_frame
 	flat_use("little",3.083,-3.336)
+	var kin:Array=r.apartment.relatives
+	tick(.184)
+	verify(kin[1].opening>.61 and kin[0].opening==.0 and kin[2].opening==.0,"Only the child asks who's here")
 	tick(1.1)
 	await photo("home_who")
+	key(KEY_E)
+	tick(1.599)
+	verify(g.lines[g.line_index][3]=="flatstay" and kin[1].opening>.54 and kin[0].opening<.12,"The child mouths the reply before her mother")
+	await photo("echo37")
 	skip_dialogue()
+	tick(.067)
+	verify(kin[1].opening==.0 and kin[0].opening==.0,"Skip resets both faces")
 	verify(r.stage=="verify37","Girl")
 	if errors:finish();return
 	keys([KEY_M,KEY_H])

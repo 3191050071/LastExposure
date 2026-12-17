@@ -9,6 +9,28 @@ uniform float decay=0.;
 uniform float smile=0.;
 uniform float print_strength=.1;
 uniform float remember=0.;
+uniform float speaking=0.;
+uniform float lip_level=61.8;
+
+// The portrait is tilted on the paper. Use coordinates along the eyes so
+// the jaw opens vertically in the face, even when the head is turned.
+vec2 face_point(vec2 uv){
+	vec2 eye_axis=normalize(right_eye-left_eye);
+	vec2 d=uv*vec2(900.,600.)-.5*(left_eye+right_eye);
+	return vec2(dot(d,eye_axis),dot(d,vec2(-eye_axis.y,eye_axis.x)));
+}
+
+void vertex(){
+	if(speaking>.001){
+		vec2 p=face_point(UV);
+		float hinge=smoothstep(lip_level-2.9,lip_level+7.6,p.y)*(1.-smoothstep(15.,78.,abs(p.x)));
+		float angle=.069*speaking*hinge;
+		mat2 pitch=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
+		vec2 pivot=vec2(.077,.024);
+		VERTEX.yz=pivot+pitch*(VERTEX.yz-pivot);
+		NORMAL.yz=pitch*NORMAL.yz;
+	}
+}
 
 float pencil(vec2 p, vec2 a, vec2 b, float width){
 	vec2 path=b-a;
@@ -31,6 +53,13 @@ void fragment(){
 	uv.y+=smile*lip_edge*.0114;
 	uv.x-=sign(cheek.x)*smile*lip_edge*.0043;
 	vec3 c=texture(album,uv).rgb;
+	if(speaking>.001){
+		vec2 p=face_point(uv);
+		float v=p.y-lip_level+.0037*p.x*p.x;
+		float opening=(1.-smoothstep(7.,22.,abs(p.x)))*speaking;
+		float inside=1.-smoothstep(1.56*opening,1.56*opening+.83,abs(v-.61));
+		c=mix(c,vec3(.036,.009,.006),inside*min(1.,opening*1.9));
+	}
 	// On the test exposure the retoucher's ink is lifting. These are the
 	// same three creases and the little diagonal mark as on the enlargements.
 	if(remember>.001){

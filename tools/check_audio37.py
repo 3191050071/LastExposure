@@ -71,6 +71,19 @@ def verify_keypad():
     print("KEYPAD 12 pairs of tones")
 
 
+def verify_motion():
+    data=(HERE/"mouth_curve.gd").read_text("utf8")
+    tracks=ast.literal_eval(data.split("const TRACKS=",1)[1])
+    for name,(person,level) in tracks.items():
+        assert RECORDS[name][2] in (("mother","copy"),("little",),("dad",))[person], name
+        audio=sf.info(OUT/f"r37_{name}.ogg")
+        assert 0<=len(level)-audio.duration*24<1, (name,len(level))
+        assert level.isdecimal() and max(level)>="8" and level[-1]=="0", name
+    assert not tracks["lanelate"][1][:49].strip("0")
+    print(f"MOTION {len(tracks)} tracks")
+
+
 if __name__=="__main__":
     verify_timing(verify_voice())
     verify_keypad()
+    verify_motion()

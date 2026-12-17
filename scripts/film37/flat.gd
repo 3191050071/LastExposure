@@ -480,6 +480,7 @@ func light_tick(dt:float)->void:
 	if stage=="seat37" and not facts.get("door_game",false):stare[1]=1.
 	flash_home=maxf(.0,flash_home-shift*2.84)
 	apartment.tick_room(shift,g.player.eye(),facts,stage,watch,stare,false,g.opts.reduced,flash_home)
+	for actor in apartment.relatives:actor.speak_curve(word,g.line_elapsed)
 	if shift<=.0 or stage=="escape37":return
 	music_tv-=shift
 	if music_tv<=.0:

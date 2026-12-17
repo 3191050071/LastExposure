@@ -2,6 +2,7 @@ extends "res://scripts/film37/sitting.gd"
 ## Build a curved photographic likeness from the original family sitting.
 ## The measured pupil positions determine the projection for each person.
 const SKIN_SHADER=preload("res://shaders/silver_skin.gdshader")
+const Mouth=preload("res://scripts/film37/mouth_curve.gd")
 const EYES=[[Vector2(224.,282.),Vector2(281.,274.)],[Vector2(415.,155.),Vector2(464.,148.)],[Vector2(599.,257.),Vector2(656.,250.)]]
 const COLOR_SKIN=Color("ce9670")
 const LACQUER=Color("261b15")
@@ -14,6 +15,7 @@ var eyes_center:=Vector2.ZERO
 var head:Node3D
 var print_key:=""
 var pivot_up:=.082
+var opening:=.0
 
 func photo_material(index:int)->void:
 	person=index
@@ -22,6 +24,7 @@ func photo_material(index:int)->void:
 	face_mat.set_shader_parameter("album",lib.tex("family"))
 	face_mat.set_shader_parameter("left_eye",EYES[person][0])
 	face_mat.set_shader_parameter("right_eye",EYES[person][1])
+	face_mat.set_shader_parameter("lip_level",54.25 if person==1 else 61.8)
 	print_key="family37_"+str(get_instance_id())
 	lib.cache[print_key]=face_mat
 	eyes_center=(EYES[person][0]+EYES[person][1])*.5
@@ -29,6 +32,23 @@ func photo_material(index:int)->void:
 		var shade:=ShaderMaterial.new()
 		shade.shader=LOCKS
 		lib.cache[HAIR_KEY]=shade
+
+func speak_curve(key:String,seconds:float)->void:
+	var value:=.0
+	if Mouth.TRACKS.has(key):
+		var row:Array=Mouth.TRACKS[key]
+		# In the nursery both sets of lips move on Mum's reply. The child
+		# knows it a little too early, including the long pause in the middle.
+		var echo:=person==1 and key=="flatstay"
+		if row[0]==person or echo:
+			var s:float=(seconds+(.237 if echo else .0))*Mouth.HZ
+			var sample:=floori(s)
+			var track:String=row[1]
+			if sample>=0 and sample+1<track.length():
+				value=(lerpf(float(track.unicode_at(sample)),float(track.unicode_at(sample+1)),s-sample)-48.)/9.
+	if opening!=value:
+		opening=value
+		face_mat.set_shader_parameter("speaking",value)
 
 func build_likeness()->void:
 	push(Vector3(.0,pivot_up,.024))

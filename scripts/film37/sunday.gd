@@ -93,6 +93,7 @@ func listen(g,seconds:float,known:float,smile:float)->void:
 	var blink:=1.-smoothstep(.017,.138,absf(fposmod(seconds,4.867)-2.657))
 	father.face_light(.0,.407*smile,blink)
 	father.follow_eye(Vector2(sin(seconds*.726)*.042,-.16+.16*known),blink,.0)
+	father.speak_curve(g.lines[g.line_index][3],g.line_elapsed)
 	# The earpiece follows the head. Its weight pulls the cord tight at the
 	# mouthpiece, while the left wrist follows the centre of the grip.
 	var axis:=Vector3(.343,.558,-.77).normalized()
