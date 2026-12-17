@@ -64,6 +64,7 @@ func prompt_hint()->void:
 		pause_hint=(pause_hint+1)%3
 		sound.paper()
 	elif roll.work=="book" and roll.section==3:roll.action("trace")
+	elif roll.work=="align37":roll.action("hint37")
 	elif roll.active:roll.prompt_hint()
 	else:super.prompt_hint()
 
@@ -171,6 +172,7 @@ func primary(source:String)->void:
 
 func lift(source:String)->void:
 	if mode=="work" and source=="mouse":roll.plate.release()
+	if mode=="work" and roll.work=="align37" and source=="mouse":roll.splice_box.dragging=false
 	super.lift(source)
 
 func _input(event:InputEvent)->void:
@@ -178,6 +180,11 @@ func _input(event:InputEvent)->void:
 		roll.retouch.steer(event.screen_relative*.00171)
 	super._input(event)
 	if not ready_for_input or frozen or stop_requested or mode!="work":return
+	if roll.work=="align37":
+		if event is InputEventMouseMotion and roll.splice_box.dragging:roll.splice_box.drag_to(roll,ui.action_at(ui.pointer))
+		if event is InputEventJoypadMotion and event.axis==JOY_AXIS_LEFT_X and absf(event.axis_value)<.38:roll.splice_box.held=0
+		if event is InputEventJoypadButton and not event.pressed and event.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT]:roll.splice_box.held=0
+		if event is InputEventKey and not event.pressed and (event.keycode in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT] or event.physical_keycode in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT]):roll.splice_box.held=0
 	if event is InputEventMouseMotion and roll.plate.slip:
 		roll.plate.drag(ui.point(event.position))
 
@@ -191,8 +198,12 @@ func key_event(event:InputEventKey)->void:
 			roll.dial.press(roll,11)
 			return
 		if not event.alt_pressed and not event.ctrl_pressed and roll.dial.number(roll,key):return
-	if event.pressed and not event.echo and mode=="work" and roll.work=="book" and key==KEY_X and roll.sleeve.available(roll):
-		roll.action("sleeve37")
+	if event.pressed and not event.echo and mode=="work" and roll.work=="book" and key==KEY_X:
+		if roll.sleeve.available(roll):roll.action("sleeve37")
+		elif roll.splice_box.available(roll):roll.action("align37")
+		return
+	if event.pressed and not event.echo and mode=="work" and roll.work=="align37" and key==KEY_SPACE:
+		roll.action("reset37")
 		return
 	if event.pressed and not event.echo and mode=="work" and roll.work=="rhythm" and key==KEY_SPACE:
 		roll.action("tap3")
@@ -213,6 +224,7 @@ func pad_button(event:InputEventJoypadButton)->void:
 	if event.pressed and mode=="work" and roll.active:
 		if event.button_index==JOY_BUTTON_X:
 			if roll.work=="book" and roll.sleeve.available(roll):roll.action("sleeve37")
+			elif roll.work=="book" and roll.splice_box.available(roll):roll.action("align37")
 			else:prompt_hint()
 			return
 		if event.button_index==JOY_BUTTON_Y:

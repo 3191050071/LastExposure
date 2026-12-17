@@ -29,6 +29,8 @@ static func reminder(g)->String:
 	if r.journal.has("repeat") and r.sleeve.pending(r):
 		return "手册的现场记录里，按 X 翻开空椅夹页。"
 	if r.stage=="watch37":return "倒计时已经暂停。继续游戏时，剩余时间不变。"
+	if r.splice_box.pending(r) and not r.vault_unsafe():
+		return "手册的声音回放里，按 X 比对柜台来电和旧磁带。"
 	return "在声音回放里，可以重听记录过的对话。"
 
 static func confirm(g,message:String)->String:

@@ -22,7 +22,7 @@ def backdrop(name):
     x=.0048*noise(t,564,8276)+.0025*sine(100.,t)
     if name=="arcrain":
         # Rain under the school awning. Electric bell with rapid re-strikes.
-        x+=.017*noise(t,510,5723)*(1.+.193*sine(.78,t))
+        x+=.010*noise(t,510,5723)*(1.+.193*sine(.78,t))
         for _ in range(88):
             u=time(.098)
             drop=ring(u,s.rng.uniform(582,1808),.012)+.35*noise(u,260,3300)*env(u,.001,.009)
@@ -30,7 +30,7 @@ def backdrop(name):
         u=time(.673)
         for i in range(19):
             bell=ring(u,1215.4+i%2*4,.117)+.66*ring(u,2016.,.139)+.27*ring(u,3226.,.08)
-            mix(x,bell,4.47+i*.087,.039*(.94+.17*sine(3.,i*.087)))
+            mix(x,bell,4.47+i*.087,.024*(.94+.17*sine(3.,i*.087)))
     elif name=="arcmelon":
         # A wall clock, the second hand alternates in pitch.
         for i in range(14):
@@ -54,6 +54,10 @@ def family(read_take, name, offset):
     s.restart("r37_"+name)
     raw,sr=sf.read(RAW/f"r37_{name}.wav",dtype="float32")
     voice=read_take(raw,sr,"mother",name)
+    if name=="arcrain":
+        # The last two syllables are 16 dB below her opening exclamation.
+        # Lift them before adding the school's bell and the rain.
+        voice*=s.shape(time(len(voice)/SR),(0.,1.),(4.,1.),(4.48,4.83))
     x=backdrop(name)
     assert frames(offset)+len(voice)<len(x)
     mix(x,np.tanh(1.45*normal(fs(voice,128,6967))),offset)

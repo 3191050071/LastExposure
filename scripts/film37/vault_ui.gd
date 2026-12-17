@@ -1,4 +1,4 @@
-extends "res://scripts/film37/archives_ui.gd"
+extends "res://scripts/film37/spools_ui.gd"
 
 func play_screen()->void:
 	super.play_screen()

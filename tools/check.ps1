@@ -53,6 +53,8 @@ try {
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures' @('silent','assist','reduced') '_silent'
+    Test-LastExposureScene 'tape_join' '^TAPE_JOIN .+ 0 failures'
+    Test-LastExposureScene 'tape_join' '^TAPE_JOIN .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'threshold' '^THRESHOLD .+ 0 failures'
     Test-LastExposureScene 'threshold' '^THRESHOLD .+ 0 failures' @('silent','assist','reduced') '_silent'
     Test-LastExposureScene 'supper' '^SUPPER .+ 0 failures'

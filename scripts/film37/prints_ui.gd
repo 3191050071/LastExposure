@@ -302,12 +302,14 @@ func notebook()->void:
 	var index:=clampi(r.leaf,0,maxi(0,records.size()-1))
 	cover(palette(BLACK,.89))
 	letter("调查手册",101.,74.,36,6.,CREAM,heading)
-	if r.sleeve.available(r):
+	var audio_tag:bool=r.splice_box.available(r)
+	if r.sleeve.available(r) or audio_tag:
 		var tag:=Rect2(321.,71.,201.,57.)
-		var over:=hit("sleeve37",tag,true,false)
+		var over:=hit("align37" if audio_tag else "sleeve37",tag,true,false)
 		draw_rect(tag,palette(RUST,.88 if over else .45))
-		paper_key("X","空椅夹页",343.,84.)
-		if r.sleeve.pending(r):
+		paper_key("X","比对磁带" if audio_tag else "空椅夹页",343.,84.)
+		var pending:bool=r.splice_box.pending(r) if audio_tag else r.sleeve.pending(r)
+		if pending:
 			var at:=Vector2(tag.end.x-12.,tag.position.y+3.)
 			draw_colored_polygon(PackedVector2Array([at,at+Vector2(9.,-9.),at+Vector2(9.,8.)]),GOLD)
 		if over:corners(tag,10.,GOLD)

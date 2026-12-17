@@ -3,11 +3,13 @@ extends "res://scripts/film37/performance.gd"
 ## impossible interview and finally a physical object from a photograph.
 const Bench=preload("res://scripts/film37/bench.gd")
 const Threshold=preload("res://scripts/film37/threshold.gd")
+const TapeJoin=preload("res://scripts/film37/tape_join.gd")
 const DEVICES=["cuts","wheels","splice","reels","pair"]
 const GLASS_EYE=Vector3(1.539,1.583,-2.19)
 const GLASS_FACE=Vector3(3.87,.0,-3.718)
 const TRIPOD_VIEW=Vector3(.33,1.38,-2.143)
 var bench=Bench.new()
+var splice_box=TapeJoin.new()
 var threshold
 var picked:=""
 var proof_elapsed:=.0
@@ -31,9 +33,11 @@ func before_start(data:Dictionary,retry:bool)->void:
 
 func state()->Dictionary:
 	if story() and Guide.chapter(stage)>=3:bench.snapshot(facts)
+	if work=="align37":splice_box.snapshot(self)
 	return super.state()
 
 func stop()->void:
+	splice_box.stop(self)
 	if is_instance_valid(threshold):threshold.reset(g)
 	bench.stop()
 	super.stop()
@@ -42,6 +46,9 @@ func after_start(data:Dictionary,retry:bool)->void:
 	super.after_start(data,retry)
 	if not story() or retry:return
 	var id:String=data.get("work","")
+	if id=="align37" and splice_box.available(self):
+		book(1)
+		splice_box.open(self)
 	if id=="separated" and stage=="splice" and bench.layer>0:
 		panel("separated","take")
 		voice(Bench.RECORDS[bench.layer-1])
@@ -216,6 +223,7 @@ func after_words(id:String)->void:
 			advance("reverse")
 			g.sound.at("creak",Vector3(-6.229,1.33,-4.),-8.,.66)
 			g.say_notice("档案室的侧门开了。红灯在门后。",4.7)
+			if splice_box.pending(self):g.teach("调查手册　·　声音回放　　X　比对磁带",8.)
 		"go_studio":g.say_notice("十秒。从前爸爸总是来不及跑进来。",4.1)
 		"exit_proof":
 			g.player.place(Vector3(1.521,.017,-2.688),point("mirror").pos)
@@ -294,6 +302,7 @@ func end_proof()->void:
 func work_tick(dt:float)->void:
 	super.work_tick(dt)
 	if not story():return
+	if work=="align37":splice_box.tick(self,dt);return
 	if work=="proof37":proof_tick(dt);return
 	if work not in DEVICES:return
 	bench.tick(dt)
@@ -358,6 +367,10 @@ func light_tick(dt:float)->void:
 		g.room.fixtures.studio_key.light_energy=3.06
 
 func adjust(v:Vector2i)->bool:
+	if work=="align37":
+		if v.y:splice_box.listen(self,"call" if v.y<0 else "tape")
+		else:splice_box.shuttle(self,v.x)
+		return true
 	if work=="pair":return super.adjust(v)
 	if work not in DEVICES:return super.adjust(v)
 	if bench.placing or confirm_wait>0.:return true
@@ -380,6 +393,7 @@ func adjust(v:Vector2i)->bool:
 
 func turn(n:int)->bool:
 	match work:
+		"align37":splice_box.switch(self,n)
 		"cuts":
 			bench.index=posmod(bench.index+n,3)
 			g.sound.fx("ui",-17.)
@@ -394,6 +408,7 @@ func turn(n:int)->bool:
 	return true
 
 func primary()->bool:
+	if work=="align37":splice_box.attempt(self);return true
 	if work in ["card37","separated"]:action("take")
 	elif work in ["proof37","cuts","wheels","splice","reels"]:action("try37")
 	else:return super.primary()
@@ -437,6 +452,12 @@ func attempt()->void:
 
 func action(id:String)->void:
 	if not story():super.action(id);return
+	if work=="book" and id=="align37" and splice_box.available(self):
+		splice_box.open(self)
+		return
+	if work=="align37":
+		splice_box.action(self,id)
+		return
 	if work=="proof37":
 		if id in ["try37","back"] and proof_elapsed>.651 and proof_elapsed<9.8:proof_elapsed=9.67
 		elif proof_elapsed>=11.3:end_proof()

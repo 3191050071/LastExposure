@@ -84,6 +84,7 @@ const RECORDS={
 	"arcfinger":["手指上的线","她伸着手，是因为原来的照片里有我。","r37_jasmine",["arcfinger"]],
 	"cutout":["拆开的人","去掉了父亲借来的眼睛、笑容、披肩和手，生日的椅子上就什么也没有了。","r37_empty",["arcreveal","arcbefore","arclater"]],
 	"tape37":["没拍下的事","她记得照片里的每一件事。可爸爸一问他们是怎么相识的，她竟问有没有照片。磁带空转以后，我身后又响起了一个声音。","r37_extra",["questions","answer","arcrest","stop"]],
+	"seams37":["她借走了三句话","在校门口叫我的名字，留了西瓜等爸爸回家，拍着手让我往前走。隔着那么多年，妈妈的三句话被接成了一通电话。","r37_extra",["arcrain","arcmelon","arcstep","arcborrow"]],
 	"operation":["取回的办法","下层放原底，上层是多了东西的那一张。把两个角都对齐，再曝光。让发条先回来。","r37_timer",["arcweight","arcnegative"]],
 	"clockwork":["十秒发条","现在它在我手里了。照片上只剩两个圆形的压痕。爸爸说，要是发条能回来，照片里的人也能。","r37_desk",["arcmirror","arclook"]],
 	"pivot":["她转向了镜头","她追着快门转头，等一个人来给她拍照。镜子背面还有一间装满底片的库房。","$dryrun",["arcsit","arcguide"]],
