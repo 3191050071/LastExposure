@@ -23,6 +23,10 @@ func clean_transients()->void:
 	roll.work=""
 	super.clean_transients()
 
+func advance_playtime(dt:float)->void:
+	if roll.story() and not roll.review.track(roll,dt):return
+	super.advance_playtime(dt)
+
 func _process(dt:float)->void:
 	if ready_for_input and not stop_requested:
 		Roll.Flat.Mounts.cache_photos(room.lib)
@@ -62,8 +66,10 @@ func chapter_text()->String:
 	return roll.chapter() if roll.active else super.chapter_text()
 
 func prompt_hint()->void:
+	if roll.review.opened:return
 	if mode=="pause" and roll.active:
 		pause_hint=(pause_hint+1)%3
+		if roll.story() and pause_hint>0:roll.review.clue(roll.stage,pause_hint+1)
 		sound.paper()
 	elif roll.work=="book" and roll.section==3:roll.action("trace")
 	elif roll.work=="align37":roll.action("hint37")
@@ -141,7 +147,17 @@ func open_album(tab:int=-1)->void:
 		return
 	super.open_album(tab)
 
+func review_available()->bool:
+	return roll.story() and (mode=="pause" or (mode=="work" and roll.work=="cardend"))
+
 func execute(id:String)->void:
+	if roll.review.opened:
+		if id=="review_copy":roll.review.copy(roll)
+		elif id in ["review_back","back","review37"]:roll.review.close(self)
+		return
+	if id=="review37" and review_available():
+		roll.review.show(self)
+		return
 	if mode=="death" and roll.story():
 		if not roll.retouch.can_retry():return
 		if id=="retry_now":restore_session(true)
@@ -160,12 +176,16 @@ func execute(id:String)->void:
 	else:super.execute(id)
 
 func back()->void:
-	if roll.story() and mode=="death":execute("back")
+	if roll.review.opened:roll.review.close(self)
+	elif roll.story() and mode=="death":execute("back")
 	elif roll.story() and mode=="play" and roll.use_photo:roll.hold_picture(false)
 	elif mode=="work":roll.action("back")
 	else:super.back()
 
 func primary(source:String)->void:
+	if roll.review.opened or (review_available() and ui.action_id()=="review37"):
+		execute(ui.action_id())
+		return
 	if roll.story() and mode=="death":
 		execute("assist_retry" if ui.action_id()=="assist_retry" else "retry_now")
 		return
@@ -192,6 +212,13 @@ func _input(event:InputEvent)->void:
 
 func key_event(event:InputEventKey)->void:
 	var key:=event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+	if event.pressed and not event.echo and review_available():
+		if key==KEY_TAB:
+			execute("review37")
+			return
+		if roll.review.opened and key==KEY_P:
+			back()
+			return
 	if event.pressed and not event.echo and mode=="work" and roll.work=="cardend" and key==KEY_P:
 		roll.action("receipt37")
 		return
@@ -223,6 +250,10 @@ func key_event(event:InputEventKey)->void:
 	super.key_event(event)
 
 func pad_button(event:InputEventJoypadButton)->void:
+	if event.pressed and event.button_index==JOY_BUTTON_Y and review_available():
+		execute("review37")
+		return
+	if event.pressed and event.button_index==JOY_BUTTON_X and roll.review.opened:return
 	if event.pressed and mode=="pause" and roll.active and event.button_index==JOY_BUTTON_X:
 		prompt_hint()
 		return
@@ -240,14 +271,23 @@ func pad_button(event:InputEventJoypadButton)->void:
 	super.pad_button(event)
 
 func menu_direction(delta:Vector2i)->void:
+	if roll.review.opened:
+		ui.focus_change(delta.y if delta.y!=0 else delta.x)
+		return
 	if mode=="work" and roll.adjust(delta):return
 	super.menu_direction(delta)
 
 func menu_scroll(step:int,p:Vector2)->void:
+	if roll.review.opened:
+		ui.focus_change(-step)
+		return
 	if mode=="work" and roll.turn(-step):return
 	super.menu_scroll(step,p)
 
 func sheet(direction:int)->void:
+	if roll.review.opened:
+		ui.focus_change(direction)
+		return
 	if mode=="work" and roll.turn(direction):return
 	super.sheet(direction)
 

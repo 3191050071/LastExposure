@@ -77,6 +77,7 @@ func activate(id:String)->void:
 
 func taken()->void:
 	if g.mode!="play":return
+	review.caught(stage)
 	chase_lights.end(g)
 	if is_instance_valid(shears):shears.put_away()
 	g.sound.pursuit.end()

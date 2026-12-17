@@ -47,6 +47,7 @@ var fader:=0.
 var badge:=0
 var update_time:=.0
 var sim_time:=.0
+var review=preload("res://scripts/film37/play_record.gd").new()
 
 func story()->bool:
 	return active and slot==Storage.STORY
@@ -61,6 +62,7 @@ func load_menu()->void:
 	panel("roll","begin37" if story_save.is_empty() else "read37")
 
 func before_start(data:Dictionary,retry:bool)->void:
+	review.restore(data)
 	if not story():return
 	if not is_instance_valid(foyer):
 		foyer=Foyer.new()
@@ -153,6 +155,7 @@ func valid_place(values:Array)->bool:
 func state()->Dictionary:
 	var data:=super.state()
 	if not story():return data
+	data.review=review.snapshot()
 	data.facts=facts.duplicate()
 	data.facts.tab=section
 	data.facts.listening=in_call
@@ -162,6 +165,7 @@ func state()->Dictionary:
 	return data
 
 func stop()->void:
+	review.opened=false
 	if is_instance_valid(display_case):display_case.uninstall(g.street)
 	if is_instance_valid(photographer):photographer.stop()
 	g.room.counter_bulb.emission_energy_multiplier=4.6
@@ -234,6 +238,24 @@ func advance(id:String)->void:
 
 func chapter()->String:
 	return Guide.TITLES[Guide.chapter(stage)] if story() else super.chapter()
+
+func restart(retry:bool)->void:
+	if not story() or not retry:
+		super.restart(retry)
+		return
+	# Roll back the game world, not the time spent on a failed attempt.
+	var previous:Dictionary=g.store.read_dict(slot)
+	if previous.is_empty():previous=state()
+	previous.review=review.snapshot()
+	previous.seconds=g.playtime
+	start(previous.stage,previous,true)
+
+func prompt_hint()->void:
+	super.prompt_hint()
+	if not story():return
+	if g.mode=="play" and g.hint_time>.0:review.clue(stage,g.hint_level+1)
+	elif g.mode=="work" and work in review.DESKS and hint>0:
+		review.clue(stage,2 if work in ["double","tail"] else hint+1)
 
 func objective()->Array:
 	if not story():return super.objective()

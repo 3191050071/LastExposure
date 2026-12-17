@@ -48,7 +48,7 @@ func reel_entry()->void:
 		soft_button("read37","继续调查",Rect2(115.,495.,267.,62.),true)
 		var point=Guide.chapter(r.story_save.stage)
 		txt(Guide.TITLES[point],411.,510.,22,CREAM,heading)
-		txt(time_stamp(r.story_save.seconds),411.,541.,16,GOLD,MONO)
+		txt(r.review.clock(r.story_save.seconds),411.,541.,16,GOLD,MONO)
 	soft_button("begin37","重新开始" if saved else "拆开来信",Rect2(115.,577. if saved else 501.,267.,62.),not saved)
 	badge_button("trial_menu",Rect2(114.,666.,262.,57.),"独立试片　·　含谜底",GOLD,20)
 	txt("新篇和经典篇各自保存进度。",114.,751.,18,PALE)

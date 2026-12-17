@@ -1,0 +1,177 @@
+extends "res://tests/reel_run.gd"
+## One test sandbox per renderer. The clipboard command is simulated in tests.
+var logbook
+
+func drawn()->void:
+	if g.headless:return
+	for i in 4:await RenderingServer.frame_post_draw
+
+func click(id:String)->void:
+	if g.headless:
+		g.execute(id)
+		return
+	await drawn()
+	verify(g.ui.regions.has(id),"Live button "+id)
+	if g.ui.regions.has(id):g.cursor_button(g.ui.regions[id].get_center())
+
+func investigate()->void:
+	r.start("rain")
+	key(KEY_E)
+	var intro:float=g.playtime
+	tick(7.)
+	verify(g.mode=="intro" and g.playtime==intro and is_equal_approx(logbook.total(),intro),"Exclude intro on both clocks")
+	key(KEY_ESCAPE)
+	tick(7.)
+	verify(logbook.total()>=6.99 and logbook.counter("rain")[1]==0,"No automatic goal counts as help")
+	key(KEY_H)
+	verify(logbook.counter("rain")[1]==1,"Goal")
+	key(KEY_H)
+	verify(logbook.counter("rain")[1]==2,"Clue")
+	key(KEY_TAB)
+	var time:float=logbook.total()
+	tick(3.)
+	key(KEY_ESCAPE)
+	verify(logbook.total()>=time+2.99,"Reading time")
+	key(KEY_P)
+	var mark:float=logbook.total()
+	verify(is_equal_approx(mark,g.playtime),"One play clock for pause and review")
+	await photo("review_start")
+	await click("review37")
+	verify(g.mode=="pause" and logbook.opened and g.ui.action_id()=="review_back","Pause overlay")
+	await photo("review_pause")
+	key(KEY_H)
+	tick(17.)
+	verify(logbook.total()==mark and g.pause_hint==0,"Freeze during pause and ignore help")
+	var text:String=logbook.content(r)
+	verify(not "空椅" in text and not "全家福" in text and not "user://" in text and not "底片库" in text,"No spoilers or paths")
+	verify("序章" in text and "线索" in text and text.count("停留最久")==1,"Only active chapters")
+	await click("review_copy")
+	verify(logbook.copied and logbook.opened and g.testing,"Explicit simulated copy")
+	key(KEY_P)
+	verify(not logbook.opened and g.mode=="pause","Close one layer with P")
+	tap(JOY_BUTTON_Y)
+	verify(logbook.opened and not logbook.copied,"Pad opens cleanly")
+	tap(JOY_BUTTON_X)
+	verify(logbook.opened and g.pause_hint==0,"Pad X cannot leak through")
+	tap(JOY_BUTTON_B)
+	verify(not logbook.opened and g.mode=="pause","Pad close")
+	key(KEY_H)
+	key(KEY_H)
+	key(KEY_H)
+	verify(logbook.counter("rain")[1]==3,"Solution remains recorded after folding")
+	key(KEY_TAB)
+	key(KEY_TAB)
+	key(KEY_ESCAPE)
+	verify(g.mode=="play","Resume")
+	r.advance("hook")
+	tick(1.5)
+	var row:Dictionary=logbook.summary()[0]
+	verify(row.longest=="rain" and row.depth==3 and row.seconds>row.peak,"Aggregate two objectives")
+	reload_stage()
+	verify(is_equal_approx(logbook.total(),g.playtime),"Clocks agree after load")
+	verify(absf(logbook.total()-row.seconds)<.01 and logbook.counter("rain")[1]==3,"Checkpoint round trip")
+	r.start("knock37")
+	verify(r.work=="rhythm","Open the frame")
+	if r.work!="rhythm":return
+	await click("hint37")
+	verify(r.hint==1 and logbook.counter("knock37")[1]==2,"Clickable rhythm hint")
+	key(KEY_H)
+	verify(logbook.counter("knock37")[1]==3,"Rhythm solution")
+
+func compatible()->void:
+	r.start("power")
+	var old:Dictionary=r.state()
+	old.erase("review")
+	old.seconds=92.1
+	r.start("power",old)
+	verify(logbook.steps.is_empty() and is_equal_approx(logbook.total(),92.1),"Old save has only total time")
+	tick(3.)
+	reload_stage()
+	verify(is_equal_approx(logbook.earlier,92.1) and logbook.total()>=95.09,"Old time counted once")
+	key(KEY_P)
+	key(KEY_TAB)
+	verify("01:32" in logbook.content(r),"Identify earlier time")
+	await photo("review_legacy")
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	var bad:Dictionary={"seconds":23.,"review":{"earlier":1.,"steps":{"rain":[1.,0,-3],"crop":[88,6,8],"gate":[NAN,0,0],"waking37":[14.,0,0],"foo":[7.,0,0],"bed":[[],0,0],"join37":[1]}}}
+	logbook.restore(bad)
+	verify(logbook.steps.is_empty() and logbook.total()==23.,"Ignore broken or unknown optional data")
+	logbook.caught("waking37")
+	logbook.clue("none",2)
+	verify(logbook.steps.is_empty() and logbook.summary().size()==6,"Six playable chapters only")
+	verify(logbook.clock(4489.)=="1:14:49" and logbook.clock(59.99)=="00:59","Clock format")
+
+func attempt()->void:
+	r.start("lights37")
+	r.advance("flight")
+	tick(1.69)
+	key(KEY_H)
+	r.taken()
+	var first:float=logbook.total()
+	verify(g.mode=="death" and logbook.counter("flight")[2]==1,"One catch")
+	tick(9.)
+	verify(logbook.total()==first,"Do not time capture sequence")
+	g.restore_session(true)
+	verify(g.mode=="play" and r.stage=="flight","Retry from start of chase")
+	verify(is_equal_approx(logbook.total(),first) and logbook.counter("flight")[2]==1,"Keep time and catches")
+	tick(.85)
+	r.taken()
+	g.restore_session(true)
+	verify(logbook.total()>first+.8 and logbook.summary()[2].falls==2,"Repeated retries accumulate")
+
+func ending()->void:
+	r.start("negative37")
+	var lengths:=[7,13,19,17,14,6]
+	for i in 6:
+		var stage:String=["rain","crop","lights37","splice","knock37","negative37"][i]
+		var sample:Array=logbook.counter(stage)
+		sample[0]=lengths[i]*60+i*9
+		sample[1]=i%4
+		sample[2]=[0,0,2,3,1,0][i]
+	r.add("cake")
+	r.add("stitch")
+	r.add("whole")
+	g.playtime=logbook.total()
+	g.checkpoint(false)
+	r.backup_fork()
+	r.commit_choice(2)
+	tick(1.84)
+	key(KEY_ESCAPE)
+	verify(r.work=="cardend","Ending")
+	var story:Dictionary=g.store.read_dict(r.Storage.STORY)
+	var fork:Dictionary=g.store.read_dict(r.Storage.FORK)
+	await photo("review_card")
+	tap(JOY_BUTTON_Y)
+	verify(logbook.opened and "结局 · 全家福" in logbook.content(r) and logbook.content(r).count("停留最久")==6,"All rows")
+	await photo("review_all")
+	tick(6.7)
+	verify(is_equal_approx(g.playtime,logbook.total()),"Exclude ending screen on both clocks")
+	tap(JOY_BUTTON_X)
+	verify(r.work=="cardend" and logbook.opened,"Do not open the receipt")
+	if g.headless:g.ui.reset_focus("review_copy")
+	else:
+		await drawn()
+		tap(JOY_BUTTON_DPAD_RIGHT)
+	tap(JOY_BUTTON_A)
+	verify(logbook.copied and logbook.opened,"Simulated pad copy")
+	await click("review_back")
+	verify(not logbook.opened and r.work=="cardend","Return to ending")
+	verify(g.store.read_dict(r.Storage.STORY)==story and g.store.read_dict(r.Storage.FORK)==fork,"Read-only ending review")
+	g.title()
+	r.start("lamps")
+	key(KEY_P)
+	key(KEY_TAB)
+	verify(not logbook.opened and logbook.steps.is_empty() and not r.state().has("review"),"Trial isolated")
+	g.title()
+	verify(g.store.read_dict("last")==before,"Classic save untouched")
+
+func go()->void:
+	await setup_game()
+	logbook=r.review
+	await investigate()
+	await compatible()
+	attempt()
+	await ending()
+	print("PLAY_RECORD ",checks," checks, ",errors," failures")
+	g.leave(1 if errors else 0)

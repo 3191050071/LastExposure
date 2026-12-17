@@ -565,6 +565,7 @@ func primary()->bool:
 
 func action(id:String)->void:
 	if work!="rhythm":super.action(id);return
+	if id=="hint37":prompt_hint();return
 	if id=="back":
 		close_lens()
 		taps.queue.clear()

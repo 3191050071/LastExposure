@@ -24,6 +24,9 @@ func _physics_process(dt:float)->void:
 		player.place(home[0],home[1])
 	entity.tick(dt)
 
+func advance_playtime(dt:float)->void:
+	playtime+=dt
+
 func _process(dt:float)->void:
 	if not ready_for_input or stop_requested or frozen:
 		return
@@ -36,7 +39,7 @@ func _process(dt:float)->void:
 		if hold_settings<=.0:
 			store.save_options()
 	if not title_mode and mode not in ["pause","settings","help","confirm","ending","death","intro","proof"]:
-		playtime+=dt
+		advance_playtime(dt)
 	if title_mode and mode=="title":
 		cover_camera()
 	elif mode=="play":

@@ -40,7 +40,8 @@ func pause_screen()->void:
 	else:
 		txt("试片时可以反复调整。返回标题后仍能继续试片。",729.,439.,23,INK,HAND)
 	rule(728.,574.,1399.,574.,palette(blue,.27),1.)
-	txt("调查时间　"+time_stamp(g.playtime),729.,608.,21,blue,medium)
+	var elapsed:String=r.review.clock(g.playtime) if r.story() else time_stamp(g.playtime)
+	txt("调查时间　"+elapsed,729.,608.,21,blue,medium)
 	var btn:=Rect2(1152.,595.,249.,56.)
 	var label:String=["查看线索","显示做法","收起提示"][clue]
 	var over:=hit("pause_hint37",btn)
@@ -48,7 +49,61 @@ func pause_screen()->void:
 	keycap("X" if g.pad_active else "H",1202.,607.,19,CREAM)
 	txt(label,1251.,607.,22,WHITE,medium)
 	if over:corners(btn.grow(4.),9.,RUST)
+	if r.story():badge_button("review37",Rect2(665.,712.,224.,56.),("Y" if g.pad_active else "Tab")+"   本卷回顾",CREAM,21)
 	txt(Manual.progress(g),1464.,730.,21,GOLD if g.store.can_write else SIGNAL,medium,RIGHT)
+
+func review_page()->void:
+	var r=g.roll
+	var sheet=r.review
+	var chapter:int=sheet.Guide.chapter(r.stage)
+	var rows:Array=sheet.summary()
+	var blue:=Color("235362")
+	var pale:=palette(INK,.609)
+	cover(Color("121715"))
+	gradient(visible_area,palette(Color("764426"),.413),palette(BLACK,.0),true)
+	paper(Rect2(87.,66.,1426.,675.),Color("e8dabc"))
+	letter("永安照相馆     /     本卷回顾",146.,99.,32,4.,INK,heading)
+	letter("37   •   "+sheet.caption(r),1453.,111.,20,3.,RUST,medium,RIGHT)
+	rule(146.,164.,1451.,164.,palette(INK,.72),1.8)
+	letter("调查时长",148.,188.,20,2.,blue,heading)
+	txt(sheet.clock(sheet.total()),277.,184.,26,blue,MONO)
+	txt("手册　%d 条      ·      照片　%d 张"%[r.journal.size(),r.prints.size()],1451.,187.,21,blue,medium,RIGHT)
+	var high:=1.
+	for row in rows:high=maxf(high,row.seconds)
+	fill(142.,246.,1316.,41.,palette(blue,.088))
+	for data in [["章节",161.],["用时",421.],["提示",720.],["被抓",835.],["停留最久的目标",935.]]:
+		txt(data[0],data[1],253.,19,blue,medium)
+	for i in sheet.LENGTH:
+		var entry:Dictionary=rows[i]
+		var y:float=290.+59.*i
+		rule(142.,y+58.,1458.,y+58.,palette(INK,.216))
+		if not entry.active:
+			txt("序章" if i==0 else "第 %d 章"%i,161.,y+14.,21,pale,medium)
+			txt("未记录",424.,y+15.,19,pale,medium)
+			continue
+		if chapter==i:
+			fill(127.,y+16.,4.,25.,RUST)
+		txt(sheet.Guide.TITLES[i],161.,y+13.,22,RUST if chapter==i else INK,heading)
+		txt(sheet.clock(entry.seconds),423.,y+14.,21,blue,MONO)
+		fill(552.,y+26.,132.,5.,palette(blue,.157))
+		fill(552.,y+26.,maxf(1.,132.*entry.seconds/high),5.,blue)
+		txt(sheet.LABELS[entry.depth],719.,y+15.,20,RUST if entry.depth>=2 else INK,medium)
+		txt(str(entry.falls),849.,y+14.,21,RUST if entry.falls>0 else pale,MONO)
+		if entry.longest.is_empty():continue
+		var goal:String=sheet.Guide.STEPS[entry.longest][1]
+		var size:=20
+		while size>15 and line_width(goal,medium,size)>390.:size-=1
+		txt(goal,935.,y+16.,size,INK,medium)
+		txt(sheet.clock(entry.peak),1441.,y+16.,19,blue,MONO,RIGHT)
+	var note:="含探索、对白、手册和重试时间。提示显示各章查看的最深一级。"
+	if sheet.earlier>.0:note+="　另有 "+sheet.clock(sheet.earlier)+" 来自旧存档，已计入总时长。"
+	txt(note,148.,675.,20,pale,medium)
+	badge_button("review_back",Rect2(87.,784.,195.,57.),("B" if g.pad_active else "Esc")+"   返回",CREAM,22)
+	var status:="仅保存在本机。复制的文字会包含已到达的章节和目标。"
+	if sheet.copied:status="已复制回顾文字，你可以选择要分享的内容。"
+	if sheet.unavailable:status="当前平台不支持复制文字，可以在这里截图。"
+	txt(status,1181.,799.,20,SIGNAL if sheet.unavailable else PALE,medium,RIGHT)
+	soft_button("review_copy","复制文字",Rect2(1225.,781.,275.,62.),false,not sheet.unavailable,23)
 
 func help_screen()->void:
 	if not g.roll.active:
@@ -62,6 +117,11 @@ func confirm_text(message:String)->String:
 
 func _draw()->void:
 	if g==null or not g.ready_for_input:return
+	if g.roll.review.opened and g.review_available():
+		begin_paint()
+		wash.visible=false
+		review_page()
+		return
 	if g.mode!="work":
 		super._draw()
 		return

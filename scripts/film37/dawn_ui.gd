@@ -90,7 +90,7 @@ func end_card37()->void:
 	soft_button("fork37","回到第 37 张",Rect2(121.,688.,369.,58.),false,ok,22)
 	badge_button("watchend",Rect2(123.,768.,367.,47.),"再看一次",GOLD,20)
 	badge_button("receipt37",Rect2(702.,775.,286.,62.),("X" if g.pad_active else "P")+"　加印取件联",GOLD,23)
-	txt("LAST EXPOSURE       /       2006.09.18",1461.,817.,16,PALE,MONO,RIGHT)
+	badge_button("review37",Rect2(1196.,775.,286.,62.),("Y" if g.pad_active else "Tab")+"　本卷回顾",CREAM,22)
 
 func receipt_row(area:Rect2,kind:String,keys:String,title:String,index:int,count:int)->void:
 	var can_switch:=count>1

@@ -159,6 +159,7 @@ func action(r,id:String)->void:
 		"hint37":
 			info=""
 			help_level=(help_level+1)%3
+			if help_level>0:r.review.clue(r.stage,help_level+1)
 			r.g.sound.paper()
 		_:
 			if id.begins_with("notch_"):
