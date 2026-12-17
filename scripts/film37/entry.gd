@@ -36,6 +36,7 @@ func _process(dt:float)->void:
 	super._process(dt)
 	if ready_for_input and roll.active and not stop_requested:
 		mechanism.tick(self,minf(.1,dt))
+		sound.pursuit.update(minf(.1,dt))
 	if ready_for_input and not frozen and not stop_requested:roll.title_tick(minf(dt,.1))
 	if roll.active and not frozen and not stop_requested:
 		roll.light_tick(minf(dt,.1) if mode in ["work","play"] else .0)

@@ -7,7 +7,7 @@ const COMMON_WAV="paper0 focus cycle keys paper1 paper2 button lever torch locks
 const EFFECTS=[
 	["wet0 wet1 wet2 wet3 wet4","rollgate disconnected thunder"],
 	["tile0 tile1 tile2 tile3 tile4","burn"],
-	["r37_match r37_shear0 r37_shear1 wood0 wood1 wood2 wood3 wood4 breath0 breath1 breath2 drag0 drag1 drag2",
+	["r37_match r37_shear0 r37_shear1 r37_hem0 r37_hem1 r37_snip r37_inhale wood0 wood1 wood2 wood3 wood4 breath0 breath1 breath2 drag0 drag1 drag2",
 	"r37_musicbox r37_clinic r37_break r37_crease r37_spotting blackout scare moan0 moan1 moan2"],
 	["r37_brass","r37_tap r37_silver glass clockbell"],
 	["","r37_launch r37_evening r37_broken r37_wood0 r37_wood1 r37_water r37_door0 r37_door1 r37_ceramic"],
@@ -19,6 +19,22 @@ var waiting:Dictionary={}
 var loading:Dictionary={}
 var planned:=-1
 var completed:=0
+var pursuit=preload("res://scripts/film37/pursuit_sound.gd").new()
+
+func ghost_step(pos:Vector3)->void:
+	if pursuit.running:pursuit.foot(pos)
+	else:super.ghost_step(pos)
+
+func scream(pos:Vector3)->void:
+	if pursuit.running:pursuit.snap(pos)
+	else:super.scream(pos)
+
+func aim_mix(key:String,db:float)->void:
+	super.aim_mix(key,pursuit.score(key,db) if pursuit.running else db)
+
+func stop_all()->void:
+	pursuit.end()
+	super.stop_all()
 
 func schedule(key:String,ext:=".ogg")->void:
 	if not streams.has(key) and not loading.has(key):

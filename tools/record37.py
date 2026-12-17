@@ -311,6 +311,50 @@ def cues():
     write("r37_tap",space(x,.324,1.132),.743)
 
 
+def pursuit():
+    # The source positions are advanced in Godot. Keep these sounds mono and
+    # dry so two separate channels don't fight the 3D panning.
+    for i in (0,1):
+        s.restart("hem"+str(i))
+        t=time(.527+i*.043)
+        rub=shape(t,(0.,0.),(.023,.33),(.068,.08),(.16,.88),(.238,.46),(.352,.079),(.47,0.))
+        weave=tone(223.+385.*rub+31.*noise(t,0.,17.),t)
+        fibres=noise(t,832,6711)*(.84+.16*weave)+.68*noise(t,226,1256)
+        y=rub*fibres*(1.+.32*noise(t,9.,87.))
+        y+=.68*noise(t,95,686)*env(t,.0007,.016)+ring(t,186.,.032)
+        for n in range(18):
+            u=time(.051)
+            chip=noise(u,1838,7215)*env(u,.00014,.0019)
+            mix(y,chip,.081+n*.012+s.rng.uniform(.0,.008),s.rng.uniform(.18,.65))
+        write("r37_hem"+str(i),y,.79,.094)
+    # Finger holes rocking loose before the blades close. Leave space for
+    # the player to turn around just before the first footfall.
+    s.restart("snip")
+    y=silence(1.682)
+    for at,k in [(.023,.68),(.197,.85),(.888,1.11)]:
+        t=time(.691)
+        scrape=env(t,.013,.131)*(noise(t,1370,8109)+.317*tone(1600+1149*t,t))
+        scrape+=noise(t,419,4106)*env(t,.0003,.008)
+        mix(y,scrape,at,k)
+        for f,amp in [(887,.21),(2781,.174),(4503,.121),(5327,.078)]:
+            mix(y,ring(t,f*k**.134,.097+k*.095,amp),at,k)
+    u=time(.487)
+    shear=noise(u,1600,5337)*env(u,.005,.06)+.28*tone(2439.+1637*u,u)*env(u,.018,.09)
+    mix(y,shear[::-1],.415,.71)
+    mix(y,ring(u,491,.042)+.416*ring(u,1531,.083),.897,.894)
+    write("r37_snip",y,.77,.075)
+    # A once-per-stride inhale that gradually acquires a pitched whistle.
+    s.restart("behind")
+    t=time(1.714)
+    flow=shape(t,(0.,0.),(.088,.146),(.263,.734),(.316,.314),(.479,.799),(.937,.964),(1.183,.137),(1.551,.016),(1.714,0.))
+    flutter=noise(t,3.6,24.)*.073
+    body=noise(t,207,511)*.377+noise(t,783,1233)*.278+noise(t,1651,4892)*.236
+    hiss=tone(741.+flow*139.+flutter*111.,t)
+    y=(body+.058*hiss+.14*noise(t,91,222))*(flow*(1.+flutter))**2
+    y+=noise(t,262,2682)*env(t,.031,.154)*.14
+    write("r37_inhale",y,.767,.098)
+
+
 def spotting():
     # The bristles land at the mole, lift, then pull one line across wet paper.
     # Keep the middle clear for the second voice line.
@@ -340,6 +384,6 @@ def spotting():
 
 
 if __name__=="__main__":
-    for name, fn in (("camera",camera),("cues",cues),("spotting",spotting),("keypad",keypad),("speech",speech),("motion",motion)):
+    for name, fn in (("camera",camera),("cues",cues),("pursuit",pursuit),("spotting",spotting),("keypad",keypad),("speech",speech),("motion",motion)):
         if len(sys.argv)==1 or name in sys.argv:
             fn()

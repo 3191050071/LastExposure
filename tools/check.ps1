@@ -49,6 +49,8 @@ try {
     Test-LastExposureScene 'sleeve' '^SLEEVE .+ 0 failures'
     Test-LastExposureScene 'sleeve' '^SLEEVE .+ 0 failures' @('silent','reduced','assist') '_silent'
     Test-LastExposureScene 'second_reel' '^SECOND_REEL .+ 0 failures'
+    Test-LastExposureScene 'pursuit' '^PURSUIT .+ 0 failures'
+    Test-LastExposureScene 'pursuit' '^PURSUIT .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures'
     Test-LastExposureScene 'exposure' '^EXPOSURE .+ 0 failures' @('silent','assist','reduced') '_reduced'
     Test-LastExposureScene 'archives' '^ARCHIVES .+ 0 failures'

@@ -8,6 +8,7 @@ var loop_record:=false
 var death_stage:=""
 
 func stop()->void:
+	g.sound.pursuit.end()
 	if is_instance_valid(retouch):retouch.end_shot()
 	soundtrack("")
 	super.stop()
@@ -35,6 +36,8 @@ func prepare_sitting()->void:
 func apply_stage(instant:bool)->void:
 	super.apply_stage(instant)
 	if not story():return
+	if stage in ["flight","corridor37"]:g.sound.pursuit.begin(g,stage=="flight")
+	else:g.sound.pursuit.end()
 	if stage in ["lights37","apparition","flight"]:prepare_sitting()
 	if stage=="candles":soundtrack("musicbox",-13.5)
 	elif in_hospital():soundtrack("clinic",-15.,true,"Weather")
@@ -58,6 +61,7 @@ func activate(id:String)->void:
 
 func taken()->void:
 	if g.mode!="play":return
+	g.sound.pursuit.end()
 	death_stage=stage
 	soundtrack("")
 	g.sound.score_scene="quiet"
