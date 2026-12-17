@@ -17,7 +17,7 @@ var material:ShaderMaterial
 var muslin:MeshInstance3D
 var idx:=-1
 
-func mount(room)->void:
+func prepare(room)->void:
 	if material==null:
 		muslin=room.groups.PortraitStudio.get_node("Geometry")
 		idx=muslin.mesh.surface_find_by_name("@lake")
@@ -27,6 +27,9 @@ func mount(room)->void:
 		var images={"picture":"lake","seat":"r37_seat","stand":"r37_stand","figure":"r37_shape"}
 		for id in images:
 			material.set_shader_parameter(id,room.lib.tex(images[id]))
+
+func mount(room)->void:
+	prepare(room)
 	muslin.set_surface_override_material(idx,material)
 
 func unmount()->void:

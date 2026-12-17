@@ -32,12 +32,16 @@ func soundtrack(id:String,db:=-14.,again:=true,bus:="Score")->void:
 	loop_record=again
 	record_player.play()
 
-func prepare_sitting()->void:
-	if is_instance_valid(retouch):return
+func prepare_shears()->void:
+	if is_instance_valid(shears):return
 	chase_lights.make(g)
 	shears=Shears.new()
 	g.entity.main.palms[0].add_child(shears)
 	shears.make(g)
+
+func prepare_sitting()->void:
+	if is_instance_valid(retouch):return
+	prepare_shears()
 	retouch=Retouch.new()
 	g.view.add_child(retouch)
 	retouch.make(g)

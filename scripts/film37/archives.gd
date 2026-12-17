@@ -93,13 +93,25 @@ func show_archive(instant:bool)->void:
 		if instant:g.room.update_nav()
 	g.room.groups.echo_portrait.hide()
 
+func prepare_sill()->void:
+	if is_instance_valid(sill):return
+	sill=Safelight.new()
+	g.room.add_child(sill)
+	sill.make(g)
+
+# The operator takes 1.114 s to connect. Build one hidden prop at a time
+# while the switchboard covers the room. Direct restores still build on demand.
+func prepare_return()->void:
+	if timeout<.112:return
+	if not is_instance_valid(shears):prepare_shears()
+	elif timeout>=.318 and not is_instance_valid(sill):prepare_sill()
+	elif timeout>=.536 and not is_instance_valid(retouch):prepare_sitting()
+	elif timeout>=.764 and lamps.material==null:lamps.prepare(g.room)
+
 func apply_stage(instant:bool)->void:
 	if is_instance_valid(sill):sill.clear(g)
 	super.apply_stage(instant)
-	if story() and stage in ["lights37","apparition","flight"] and not is_instance_valid(sill):
-		sill=Safelight.new()
-		g.room.add_child(sill)
-		sill.make(g)
+	if story() and stage in ["lights37","apparition","flight"]:prepare_sill()
 	if not story() or Guide.chapter(stage)<3:return
 	if not is_instance_valid(threshold) and stage in ["fragments","index37","passage37"]:
 		threshold=Threshold.new()
@@ -315,6 +327,7 @@ func end_proof()->void:
 func work_tick(dt:float)->void:
 	super.work_tick(dt)
 	if not story():return
+	if work=="switchboard":prepare_return();return
 	if work=="align37":splice_box.tick(self,dt);return
 	if work=="proof37":proof_tick(dt);return
 	if work not in DEVICES:return
