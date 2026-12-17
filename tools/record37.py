@@ -10,6 +10,50 @@ from soundlab import (np, sig, sf, env, tone, ring, shape, write, space, echo, w
                       sine, SR, RAW)
 
 
+def read_take(a, sr, role, ident):
+    """Keep the last syllable when the tape plays more slowly than it was cut."""
+    samples = np.flatnonzero(abs(a) > .005)
+    if not len(samples):
+        raise ValueError(f"{ident}: no speech")
+    source = a[max(0, samples[0] - int(sr*.04)):samples[-1]+int(sr*.1)]
+    source = sig.resample_poly(source, SR, sr)
+    ratio = {"self": .966, "little": 1.178, "mother": 1.039, "phone": .978, "dad": .912,
+             "hospital": 1.016, "copy": .981, "close": .915}[role]
+    # Close only the two long pauses in the chair cue. The paper tears at 3.88 s.
+    if ident == "pose":
+        source = shorten_pauses(source, .187)
+    # Rate is a function of output time. An array as long as the input loses
+    # its end for a rate below 1. Leave enough room for the slowest modulation.
+    t = time(len(source)/SR/max(.05, min(1.,ratio*.936)))
+    speed = ratio * (1 + .009*sine(1.18, t) + .011*sine(.32, t, 1.74))
+    if role in ("phone", "close", "copy"):
+        speed *= 1.-.03*sine(.25, t, .37) + .003*sine(22.4, t)
+    end = np.cumsum(speed, dtype=np.float64)
+    last = np.searchsorted(end, len(source)-1)
+    if last >= len(end):
+        raise ValueError(f"{ident}: incomplete source")
+    # Keep the original pause for recordings sped up for a child's voice.
+    frames_out = max(len(source), int(last)+1)
+    if ratio > 1.:
+        return warp(source, speed[:frames_out])
+    return np.interp(end[:frames_out],np.arange(len(source)),source,right=0.).astype('f')
+
+
+def shorten_pauses(x, pause):
+    hop = frames(.01)
+    silent = abs(x[:len(x)//hop*hop].reshape(-1,hop)).max(axis=1) < .003
+    changes = np.diff(np.r_[False,silent,False].astype(int))
+    keep = np.ones(len(x),bool)
+    for start, stop in zip(np.flatnonzero(changes==1),np.flatnonzero(changes==-1)):
+        if start == 0 or stop == len(silent) or (stop-start)*hop < frames(.31):
+            continue
+        left = start*hop+frames(pause*.5)
+        right = stop*hop-frames(pause*.5)
+        if right > left:
+            keep[left:right]=False
+    return x[keep]
+
+
 def speech():
     source = Path(__file__).resolve().parents[1] / 'scripts/film37/lines.gd'
     records = json.loads(source.read_text(encoding="utf8").split("const LINES=", 1)[1])
@@ -19,15 +63,7 @@ def speech():
         name = "r37_" + ident
         s.restart(name)
         a, sr = sf.read(RAW / (name + ".wav"), dtype="float32")
-        samples = np.flatnonzero(abs(a) > .005)
-        a = sig.resample_poly(a[max(0, samples[0] - int(sr*.04)):samples[-1]+int(sr*.1)], SR, sr)
-        ratio = {"self": .966, "little": 1.178, "mother": 1.039, "phone": .978, "dad": .912,
-                 "hospital": 1.016, "copy": .981, "close": .915}[role]
-        t = time(len(a)/SR)
-        speed = ratio * (1 + .009*sine(1.18, t) + .011*sine(.32, t, 1.74))
-        if role in ("phone", "close", "copy"):
-            speed *= 1.-.03*sine(.25, t, .37) + .003*sine(22.4, t)
-        x = normal(fs(warp(a, speed), 81, 10100))
+        x = normal(fs(read_take(a,sr,role,ident), 81, 10100))
         x = np.tanh(x*1.44)
         if role in ("phone", "hospital"):
             blend = .13 if role == "hospital" else .57
@@ -48,18 +84,31 @@ def speech():
             y = fs(y, 123, 6854)
             y += .12*fs(y, 231, 781) + .0051*noise(y, 763, 7541)
             y = space(y, .11, .983, True)
-        elif role in ("copy","close"):
+        elif role=="close":
+            # A close whisper crosses from one ear to the other. Keep the
+            # consonants together instead of delaying a second entire reading.
             breath = vocode(x)
-            y = np.zeros((len(x)+frames(.86), 2), "f")
-            mix(y, warp(fs(x, 0, 3363), .831), .092, .136, .28)
+            y = np.zeros((len(x)+frames(.42), 2), "f")
+            t = time(len(x)/SR)
+            side = .61*sine(.22,t,-.186)
+            mix(y, pan(x,side), .031, .714)
+            mix(y, pan(breath,-side), .022, .477)
+            mix(y, fs(x, 136, 1317), .073, .211, .35)
+            mix(y, fs(breath, 574, 4631), .082, .261, -.491)
+            y = space(y, .104, .713)
+        elif role=="copy":
+            breath = vocode(x)
+            shadow = warp(fs(x, 0, 3363), .831)
+            y = np.zeros((max(len(x)+frames(.86),len(shadow)+frames(.399)), 2), "f")
+            mix(y, shadow, .092, .136, .28)
             mix(y, breath, .019, .43, -.74)
-            mix(y, x, .067, .84, -.33 if role=="close" else .12)
+            mix(y, x, .067, .84, .12)
             mix(y, warp(x, .968), .086, .258, .79)
             mix(y, warp(breath, .939), .144, .23, .94)
-            y = space(y, .114 if role=="close" else .27, 1.415)
+            y = space(y, .27, 1.415)
         else:
             y = space(np.pad(x, (frames(.043), frames(.29))), .059, .72, True)
-        write(name, y, .76, .135, ogg=True)
+        write(name, y, .76, .135, ogg=True, keep_identical=True)
 
 
 def camera():

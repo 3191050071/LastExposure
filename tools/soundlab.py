@@ -132,7 +132,7 @@ def loop_fade(x,seconds=.4):
     if x.ndim>1:ramp=ramp[:,None]
     out[-n:]=out[-n:]*np.sqrt(1.-ramp)+x[:n]*np.sqrt(ramp)
     return out
-def write(name,x,vol=.834,rms=None,ogg=None,cut=True,master_path=None):
+def write(name,x,vol=.834,rms=None,ogg=None,cut=True,master_path=None,keep_identical=False):
     x=np.nan_to_num(x.astype('f'))
     if cut:
         x=fade(fs(x,26),.00068,.012)
@@ -146,9 +146,21 @@ def write(name,x,vol=.834,rms=None,ogg=None,cut=True,master_path=None):
         master_path.parent.mkdir(parents=True,exist_ok=True)
         sf.write(master_path,x,SR,subtype='FLOAT')
     elif ogg:
-        with sf.SoundFile(path,mode='w',samplerate=SR,channels=1 if x.ndim==1 else 2,subtype='VORBIS',format='OGG',compression_level=.51) as out:
+        import io
+        dest=io.BytesIO() if keep_identical else path
+        with sf.SoundFile(dest,mode='w',samplerate=SR,channels=1 if x.ndim==1 else 2,subtype='VORBIS',format='OGG',compression_level=.51) as out:
             for start in range(0,len(x),8192):
                 out.write(x[start:start+8192])
+        # Vorbis uses a random stream serial. Match decoded audio to avoid
+        # changing files or reimporting dozens of identical voice recordings.
+        if keep_identical:
+            same=False
+            if path.is_file():
+                dest.seek(0)
+                a,sr=sf.read(path,dtype="float32")
+                b,_=sf.read(dest,dtype="float32")
+                same=sr==SR and np.array_equal(a,b)
+            if not same:path.write_bytes(dest.getvalue())
     else:sf.write(path,x,SR,subtype='PCM_16')
     print('%-17s %6.2fs  %.1fdB'%(name,len(x)/SR,20*np.log10(1e-6+np.std(x))),flush=True)
     return x
